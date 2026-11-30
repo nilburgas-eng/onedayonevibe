@@ -210,6 +210,68 @@
      "artista": "D-Charged"
     }
    ]
+  },
+  {
+   "data": "2026-11-30T16:48:53+00:00",
+   "setmana": "Week of November 30, 2026",
+   "genere": "hardstyle",
+   "tracks": [
+    {
+     "pos": 1,
+     "nom": "BLOW IT UP (USH Remix)",
+     "artista": "Vieze Asbak"
+    },
+    {
+     "pos": 2,
+     "nom": "PSYCHEDELICS (REACTIVATED)",
+     "artista": "Mutilator"
+    },
+    {
+     "pos": 3,
+     "nom": "Love Is Not Enough",
+     "artista": "Project One"
+    },
+    {
+     "pos": 4,
+     "nom": "Fireman",
+     "artista": "The Straikerz"
+    },
+    {
+     "pos": 5,
+     "nom": "PRAISE THE BASS",
+     "artista": "Mish"
+    },
+    {
+     "pos": 6,
+     "nom": "Nightmare",
+     "artista": "Forsaken Two"
+    },
+    {
+     "pos": 7,
+     "nom": "Showdown",
+     "artista": "D-Charged"
+    },
+    {
+     "pos": 8,
+     "nom": "Expand & Evolve (Spoontech Society 2026 Anthem)",
+     "artista": "Vasto"
+    },
+    {
+     "pos": 9,
+     "nom": "LIKE THAT",
+     "artista": "The Purge"
+    },
+    {
+     "pos": 10,
+     "nom": "RUNNIN'",
+     "artista": "Revelation"
+    },
+    {
+     "pos": 11,
+     "nom": "GIVE IT TO ME",
+     "artista": "Darren Styles"
+    }
+   ]
   }
  ]
 }
