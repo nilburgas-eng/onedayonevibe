@@ -29,6 +29,11 @@ DURADA_OUTRO = 2.0
 FADE_DURADA  = 0.3
 PADDING      = 2.0   # marge de seguretat al baixar cada tram exacte
 
+# Limits de temps (segons): cada clip dura uns 10 s, aixi que tot el que passi d'aqui vol dir que alguna cosa s'ha encallat
+TIMEOUT_BAIXADA = 480    # baixar un tram de YouTube (per intent)
+TIMEOUT_CLIP    = 600    # codificar un clip
+TIMEOUT_FINAL   = 1200   # muntatge final
+
 # Qualitat: els clips intermedis es guarden gairebe sense perdua (crf 12) i el video final es codifica una sola vegada mes (crf 16)
 VIDEO_OPTS = "-c:v libx264 -preset slow -crf 16 -profile:v high -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart"
 VIDEO_OPTS_CLIP = "-c:v libx264 -preset fast -crf 12 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709"
@@ -167,9 +172,19 @@ def baixar_tram(url, inici, durada_tram, output_path):
             f'--merge-output-format mp4 --cookies cookies.txt --js-runtime node '
             f'--remote-components ejs:github -o "{output_path}" "{url}"'
         )
-        r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+        t0 = time.time()
+        print(f"   Baixant tram (intent {n}/{len(intents)}, maxim {TIMEOUT_BAIXADA//60} min)...", flush=True)
+        try:
+            r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=TIMEOUT_BAIXADA)
+        except subprocess.TimeoutExpired as e:
+            # abans, una baixada encallada deixava el proces penjat durant hores sense escriure res al log
+            print(f"   AVIS: la baixada porta mes de {TIMEOUT_BAIXADA//60} min i s'ha tallat (intent {n}/{len(intents)})", flush=True)
+            sortida = (e.stderr.decode(errors='ignore') if isinstance(e.stderr, bytes) else (e.stderr or ""))
+            r = subprocess.CompletedProcess(cmd, 124, "", "TIMEOUT. " + sortida)
+            continue
         ok = r.returncode == 0 and os.path.exists(output_path) and os.path.getsize(output_path) > 10000
         if ok:
+            print(f"   Tram baixat en {time.time() - t0:.0f}s", flush=True)
             return True
     print(f"   YT-DLP STDERR: {r.stderr[-1500:]}")
     print(f"   YT-DLP STDOUT: {r.stdout[-500:]}")
@@ -254,8 +269,9 @@ for i, track in enumerate(tracks_ordenats):
         pos_visual = 5 - n
         y_pos = Y_BASE + pos_visual * Y_SEP + 12
         canco_net = noms_nets.get(n, '')
-        posicio_aparicio = TOP_N - n + 1
-        if posicio >= posicio_aparicio and canco_net:
+        # el nom del moment #n surt quan arriba el seu clip i es queda (els clips van del #5 al #1);
+        # aixi, encara que falti algun moment, els noms dels seguents surten igualment
+        if numero <= n and canco_net:
             filtres.append(f"drawtext=fontfile='{FONT_SEMIBOLD}':text='{canco_net}':fontsize=42:fontcolor=white:borderw=1:bordercolor=black@0.8:shadowcolor=black@0.30:shadowx=0:shadowy=2:x={PADDING_X + 90}:y={y_pos}")
 
     if numero == 1:
@@ -312,7 +328,15 @@ for i, track in enumerate(tracks_ordenats):
     fc_audio, mapa_audio, opts_audio = audio_estereo(tram_path)
     fc = fc + fc_audio
     cmd = f'ffmpeg {inputs} -t {durada} -filter_complex "{fc}" -map "{mapa_final}" -map {mapa_audio} {VIDEO_OPTS_CLIP} -c:a aac {opts_audio} -b:a 320k -ar 48000 "{output_path}" -y -loglevel error'
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    t_clip = time.time()
+    try:
+        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=TIMEOUT_CLIP)
+    except subprocess.TimeoutExpired:
+        print(f"   ERROR: el clip #{numero} porta mes de {TIMEOUT_CLIP//60} min codificant-se i s'ha tallat", flush=True)
+        result = subprocess.CompletedProcess(cmd, 124, "", "TIMEOUT codificant el clip")
+        if os.path.exists(output_path):
+            os.remove(output_path)
+    print(f"   Clip #{numero} processat en {time.time() - t_clip:.0f}s", flush=True)
 
     mida = os.path.getsize(output_path) if os.path.exists(output_path) else 0
     if mida > 1000:
@@ -440,7 +464,11 @@ if PROVA_FOLLOW_MIG and (LOGO_ACTIU or STICKER_ACTIU):
 filter_complex = ";".join(video_filters + overlay_filters + audio_filters)
 output_final = f"{OUTPUT}/top5_final.mp4"
 cmd = f'ffmpeg {inputs_str}{extra_inputs} -filter_complex "{filter_complex}" -map "{mapa_video}" -map "[afinal]" {VIDEO_OPTS} -c:a aac -b:a 256k -ar 48000 {limit_durada} "{output_final}" -y -loglevel error'
-ret_final = os.system(cmd)
+try:
+    ret_final = subprocess.run(cmd, shell=True, timeout=TIMEOUT_FINAL).returncode
+except subprocess.TimeoutExpired:
+    print(f"ERROR: el muntatge final porta mes de {TIMEOUT_FINAL//60} min i s'ha tallat", flush=True)
+    ret_final = 124
 if ret_final != 0 or not os.path.exists(output_final) or os.path.getsize(output_final) < 10000:
     print(f"ERROR: muntatge final ha fallat (codi {ret_final})")
 else:
