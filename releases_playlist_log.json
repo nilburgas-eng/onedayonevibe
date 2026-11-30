@@ -3463,6 +3463,18 @@
    "executat": "2026-11-28T02:45:20+00:00",
    "afegits": [],
    "eliminats": 0
+  },
+  {
+   "data": "2026-11-30",
+   "executat": "2026-11-30T13:33:22+00:00",
+   "afegits": [
+    {
+     "titol": "GIFTIG - OFFICIAL TOXICATOR 2026 ANTHEM",
+     "spotify_id": "2Vmy6oacvEvvBUuPg7cPMS",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
