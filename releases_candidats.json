@@ -1,88 +1,8 @@
 {
- "data": "2026-11-30",
- "generat": "2026-11-30T19:26:02+00:00",
+ "data": "2026-12-01",
+ "generat": "2026-12-01T01:53:54+00:00",
  "font": "hdrr.info",
- "candidats": [
-  {
-   "titol": "All I Want for Christmas Is You",
-   "artistes": [
-    "New Beat Order",
-    "Seeko",
-    "Blaze U",
-    "Anika",
-    "Emily Fox"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-11-30",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/all-i-want-for-christmas-is-you-4",
-   "spotify_id": "4fqGtFHfKLshgUJWTzKTpM",
-   "spotify_url": "https://open.spotify.com/track/4fqGtFHfKLshgUJWTzKTpM",
-   "popularitat_hdrr": 0,
-   "isrc": "DE1QW2514369",
-   "portada": "https://www.hdrr.info/media/img/covers/480/new-beat-order-all-i-want-for-christmas-is-you-cover-art-a287016f.webp"
-  },
-  {
-   "titol": "BRAND NEW BITCH",
-   "artistes": [
-    "Xidian",
-    "LVCA"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-11-30",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/brand-new-bitch",
-   "spotify_id": "6zP261XxRbOjFlf7FZRKUh",
-   "spotify_url": "https://open.spotify.com/track/6zP261XxRbOjFlf7FZRKUh",
-   "popularitat_hdrr": 0,
-   "isrc": "CA5KR2684612",
-   "portada": "https://www.hdrr.info/media/img/covers/480/xidian-brand-new-bitch-cover-art-73cf6eb1.webp"
-  },
-  {
-   "titol": "Enjoy The Show",
-   "artistes": [
-    "RiraN",
-    "é³ç´åæ"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-11-30",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/enjoy-the-show",
-   "spotify_id": "0UiBLQvoawARD7B7j9FTg6",
-   "spotify_url": "https://open.spotify.com/track/0UiBLQvoawARD7B7j9FTg6",
-   "popularitat_hdrr": 0,
-   "isrc": "QT66D2687051",
-   "portada": "https://www.hdrr.info/media/img/covers/480/riran-enjoy-the-show-cover-art-b6d7fc62.webp"
-  },
-  {
-   "titol": "ÐÐ¾Ð·Ð´Ð½Ð¸Ð¹ ÑÐ°Ñ",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-11-30",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/0xhffytkcih8koq8rr2afx",
-   "spotify_id": "0xHFfytKciH8koQ8RR2Afx",
-   "spotify_url": "https://open.spotify.com/track/0xHFfytKciH8koQ8RR2Afx",
-   "popularitat_hdrr": 0,
-   "isrc": "RUAGV2643190",
-   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-0xhffytkcih8koq8rr2afx-cover-art-df2621b0.webp"
-  }
- ],
+ "candidats": [],
  "tots": [
   {
    "titol": "Rocking Around the Christmas Tree",
@@ -340,155 +260,16 @@
    "hdrr_url": "https://www.hdrr.info/tracks/maboroshi-mitsukiyo-remix"
   }
  ],
- "resta": [
-  {
-   "titol": "Forever",
-   "artistes": [
-    "Lost Decibels"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Kizuna",
-   "artistes": [
-    "RiraN",
-    "é³ç´åæ"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Maboroshi",
-   "artistes": [
-    "RiraN",
-    "AZK"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Rocking Around the Christmas Tree",
-   "artistes": [
-    "New Beat Order",
-    "Seeko",
-    "Blaze U",
-    "Anika",
-    "Emily Fox"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÐ´Ð°Ð»Ð¸ Ð¾Ñ Ð³Ð¾ÑÐ¾Ð´Ð°",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÐµÑÐµÑ Ñ ÐºÐ½Ð¸Ð³Ð¾Ð¹",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÑÐ¾Ð³Ð¸ Ð´Ð½Ñ",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÐ°ÐµÐ´Ð¸Ð½Ðµ Ñ Ð¼ÑÑÐ»ÑÐ¼Ð¸",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÐ¾Ð²ÑÐµ Ð¸Ð´ÐµÐ¸",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÐµÑÐ²ÑÐµ Ð¼Ð¸Ð½ÑÑÑ ÑÐ¸ÑÐ¸Ð½Ñ",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÐ¾Ð·Ð´Ð½Ð¸Ð¹ ÑÐ°Ñ",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÐ¾ÑÐ¾Ðº Ð¼ÑÑÐ»ÐµÐ¹",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Ð¡Ð²ÐµÐ¶Ð¸Ð¹ Ð²Ð·Ð³Ð»ÑÐ´",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Ð¢Ð¾ÑÐºÐ° ÐºÐ¾Ð½ÑÐµÐ½ÑÑÐ°ÑÐ¸Ð¸",
-   "artistes": [
-    "Aerosound",
-    "ÐÐµÐ´ÑÐ½Ð¾Ðµ ÐÐ¸Ð°Ð½Ð¸Ð½Ð¾"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Virtual Heart -ä»®æ³å¿è- - Jun Kuroda Remix",
-   "artistes": [
-    "éé³ãã",
-    "RiraN",
-    "Jun Kuroda",
-    "Xeno"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  }
- ],
+ "resta": [],
  "estadistiques": {
   "llegits": 40,
-  "del_dia": 19,
-  "despres_filtre": 18,
+  "del_dia": 0,
+  "despres_filtre": 0,
   "artistes_top100": 138,
   "temes_chart_propi": 11
  },
  "avisos": [
-  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log"
+  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log",
+  "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
  ]
 }
