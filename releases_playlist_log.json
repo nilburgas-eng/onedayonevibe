@@ -3475,6 +3475,18 @@
     }
    ],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-01",
+   "executat": "2026-12-01T13:36:25+00:00",
+   "afegits": [
+    {
+     "titol": "MOONLIGHT",
+     "spotify_id": "5c9avYDaY9zanx8L4G1Q25",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
