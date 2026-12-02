@@ -1,9 +1,200 @@
 {
  "data": "2026-12-02",
- "generat": "2026-12-02T02:53:51+00:00",
+ "generat": "2026-12-02T10:47:07+00:00",
  "font": "hdrr.info",
- "candidats": [],
+ "candidats": [
+  {
+   "titol": "Weightless",
+   "artistes": [
+    "Antergy"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 13.0,
+   "motius": [
+    "Antergy: #75 al Top 100 de HDRR (+13.0)"
+   ],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/weightless-11",
+   "spotify_id": "0OXllfcvnyH5FHAjibOU3f",
+   "spotify_url": "https://open.spotify.com/track/0OXllfcvnyH5FHAjibOU3f",
+   "popularitat_hdrr": 0,
+   "isrc": "NLH2L2600435",
+   "portada": "https://www.hdrr.info/media/img/covers/480/antergy-weightless-cover-art-604c1cbd.webp"
+  },
+  {
+   "titol": "CONCRETE & PULSE",
+   "artistes": [
+    "NOCTURNAL"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/concrete-pulse",
+   "spotify_id": "71f63PyzCphvxYaGWvPuqi",
+   "spotify_url": "https://open.spotify.com/track/71f63PyzCphvxYaGWvPuqi",
+   "popularitat_hdrr": 0,
+   "isrc": "NL1S62602211",
+   "portada": "https://www.hdrr.info/media/img/covers/480/nocturnal-concrete-pulse-cover-art-b71dcfc5.webp"
+  },
+  {
+   "titol": "Dark Divides",
+   "artistes": [
+    "Dirty Workz",
+    "Stephen Game"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/dark-divides",
+   "spotify_id": "0NCdkdsI7xFZtCcFGmqzOr",
+   "spotify_url": "https://open.spotify.com/track/0NCdkdsI7xFZtCcFGmqzOr",
+   "popularitat_hdrr": 0,
+   "isrc": "BEB682601158",
+   "portada": "https://www.hdrr.info/media/img/covers/480/dirty-workz-dark-divides-cover-art-7cb4207c.webp"
+  },
+  {
+   "titol": "Melancholia",
+   "artistes": [
+    "The Elusive"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": true,
+   "hdrr_url": "https://www.hdrr.info/tracks/melancholia-6",
+   "spotify_id": "1gptiR397fayRzbP1xj6so",
+   "spotify_url": "https://open.spotify.com/track/1gptiR397fayRzbP1xj6so",
+   "popularitat_hdrr": 0,
+   "isrc": "QTAFC2620613",
+   "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-melancholia-cover-art-0c14275b.webp"
+  }
+ ],
  "tots": [
+  {
+   "titol": "Weightless",
+   "artistes": [
+    "Antergy"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 13.0,
+   "versio": false,
+   "spotify_id": "0OXllfcvnyH5FHAjibOU3f",
+   "hdrr_url": "https://www.hdrr.info/tracks/weightless-11"
+  },
+  {
+   "titol": "Dark Divides",
+   "artistes": [
+    "Dirty Workz",
+    "Stephen Game"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0NCdkdsI7xFZtCcFGmqzOr",
+   "hdrr_url": "https://www.hdrr.info/tracks/dark-divides"
+  },
+  {
+   "titol": "In Your Fantasy",
+   "artistes": [
+    "Aurede"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4DM7DzJ81qR57L0bmxzjec",
+   "hdrr_url": "https://www.hdrr.info/tracks/in-your-fantasy-3"
+  },
+  {
+   "titol": "CONCRETE & PULSE",
+   "artistes": [
+    "NOCTURNAL"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "71f63PyzCphvxYaGWvPuqi",
+   "hdrr_url": "https://www.hdrr.info/tracks/concrete-pulse"
+  },
+  {
+   "titol": "Devil's Night",
+   "artistes": [
+    "THE KING'S"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2eyi5A8vyNs0cENeCEpq6D",
+   "hdrr_url": "https://www.hdrr.info/tracks/devil-s-night-2"
+  },
+  {
+   "titol": "Melancholia",
+   "artistes": [
+    "The Elusive"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1gptiR397fayRzbP1xj6so",
+   "hdrr_url": "https://www.hdrr.info/tracks/melancholia-6"
+  },
+  {
+   "titol": "I Lied",
+   "artistes": [
+    "DAAUZD"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-02",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "50ZkhZ7LiPAkwvn4JiZ2i2",
+   "hdrr_url": "https://www.hdrr.info/tracks/i-lied"
+  },
+  {
+   "titol": "Itadaki Babel - Massive New Krew Remix SIZUKUSA TEMARI ver",
+   "artistes": [
+    "é»é³é¨",
+    "Massive New Krew",
+    "ä¸­æããã",
+    "Hidefumi Kenmochi",
+    "æ± è¢é»é³é¨",
+    "MY NEW GEAR",
+    "é«ä¾åææ¯¬ (CV: ä¸­æããã)"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "6w6ntnKjR4qR0cK2QFVMgw",
+   "hdrr_url": "https://www.hdrr.info/tracks/itadaki-babel-massive-new-krew-remix-sizukusa-temari-ver"
+  },
+  {
+   "titol": "Where ever you go - Radio Edit",
+   "artistes": [
+    "Qulex"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-02",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "7xbtBRgxVcuqnVJ85ISa8T",
+   "hdrr_url": "https://www.hdrr.info/tracks/where-ever-you-go-radio-edit"
+  },
   {
    "titol": "LIGHTS ON",
    "artistes": [
@@ -16,6 +207,20 @@
    "versio": false,
    "spotify_id": "6FEXt53j76jaNVeplRTCx2",
    "hdrr_url": "https://www.hdrr.info/tracks/lights-on-8"
+  },
+  {
+   "titol": "HANDCLAP",
+   "artistes": [
+    "Dynin",
+    "ZERÃ CÃRE",
+    "Tristow"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-01",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3Ir5UEDHndKThxoK8s64iU",
+   "hdrr_url": "https://www.hdrr.info/tracks/handclap"
   },
   {
    "titol": "Moonlight",
@@ -42,15 +247,70 @@
    "hdrr_url": "https://www.hdrr.info/tracks/afterlife-28"
   }
  ],
- "resta": [],
+ "resta": [
+  {
+   "titol": "Devil's Night",
+   "artistes": [
+    "THE KING'S"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "I Lied",
+   "artistes": [
+    "DAAUZD"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "In Your Fantasy",
+   "artistes": [
+    "Aurede"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Melancholia",
+   "artistes": [
+    "The Elusive"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Itadaki Babel - Massive New Krew Remix SIZUKUSA TEMARI ver",
+   "artistes": [
+    "é»é³é¨",
+    "Massive New Krew",
+    "ä¸­æããã",
+    "Hidefumi Kenmochi",
+    "æ± è¢é»é³é¨",
+    "MY NEW GEAR",
+    "é«ä¾åææ¯¬ (CV: ä¸­æããã)"
+   ],
+   "genere": "Hardstyle",
+   "punts": -20.0
+  },
+  {
+   "titol": "Where ever you go - Radio Edit",
+   "artistes": [
+    "Qulex"
+   ],
+   "genere": "Hardstyle",
+   "punts": -20.0
+  }
+ ],
  "estadistiques": {
   "llegits": 40,
-  "del_dia": 0,
-  "despres_filtre": 0,
-  "artistes_top100": 139,
+  "del_dia": 9,
+  "despres_filtre": 9,
+  "artistes_top100": 136,
   "temes_chart_propi": 11
  },
  "avisos": [
-  "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
+  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log"
  ]
 }
