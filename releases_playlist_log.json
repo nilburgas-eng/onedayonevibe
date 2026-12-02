@@ -3487,6 +3487,18 @@
     }
    ],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-02",
+   "executat": "2026-12-02T13:12:22+00:00",
+   "afegits": [
+    {
+     "titol": "DEVIL'S NIGHT",
+     "spotify_id": "2eyi5A8vyNs0cENeCEpq6D",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
