@@ -1,85 +1,70 @@
 {
- "data": "2026-12-02",
- "generat": "2026-12-02T10:47:07+00:00",
+ "data": "2026-12-03",
+ "generat": "2026-12-03T07:41:41+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
-   "titol": "Weightless",
+   "titol": "Jump",
    "artistes": [
-    "Antergy"
+    "Brainstorm"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-02",
-   "punts": 13.0,
-   "motius": [
-    "Antergy: #75 al Top 100 de HDRR (+13.0)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/weightless-11",
-   "spotify_id": "0OXllfcvnyH5FHAjibOU3f",
-   "spotify_url": "https://open.spotify.com/track/0OXllfcvnyH5FHAjibOU3f",
-   "popularitat_hdrr": 0,
-   "isrc": "NLH2L2600435",
-   "portada": "https://www.hdrr.info/media/img/covers/480/antergy-weightless-cover-art-604c1cbd.webp"
-  },
-  {
-   "titol": "CONCRETE & PULSE",
-   "artistes": [
-    "NOCTURNAL"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-02",
+   "data": "2026-12-03",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/concrete-pulse",
-   "spotify_id": "71f63PyzCphvxYaGWvPuqi",
-   "spotify_url": "https://open.spotify.com/track/71f63PyzCphvxYaGWvPuqi",
+   "hdrr_url": "https://www.hdrr.info/tracks/jump-26",
+   "spotify_id": "5WEQy1un1VR9AfjuDclmZm",
+   "spotify_url": "https://open.spotify.com/track/5WEQy1un1VR9AfjuDclmZm",
    "popularitat_hdrr": 0,
-   "isrc": "NL1S62602211",
-   "portada": "https://www.hdrr.info/media/img/covers/480/nocturnal-concrete-pulse-cover-art-b71dcfc5.webp"
+   "isrc": "GBLV62625442",
+   "portada": "https://www.hdrr.info/media/img/covers/480/brainstorm-jump-cover-art-59a778ba.webp"
   },
   {
-   "titol": "Dark Divides",
+   "titol": "We Will Dominate",
    "artistes": [
-    "Dirty Workz",
-    "Stephen Game"
+    "Intershock"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-02",
+   "data": "2026-12-03",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/dark-divides",
-   "spotify_id": "0NCdkdsI7xFZtCcFGmqzOr",
-   "spotify_url": "https://open.spotify.com/track/0NCdkdsI7xFZtCcFGmqzOr",
+   "hdrr_url": "https://www.hdrr.info/tracks/we-will-dominate",
+   "spotify_id": "0SrDtMITYNpsVjwQz97t2j",
+   "spotify_url": "https://open.spotify.com/track/0SrDtMITYNpsVjwQz97t2j",
    "popularitat_hdrr": 0,
-   "isrc": "BEB682601158",
-   "portada": "https://www.hdrr.info/media/img/covers/480/dirty-workz-dark-divides-cover-art-7cb4207c.webp"
-  },
-  {
-   "titol": "Melancholia",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-02",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/melancholia-6",
-   "spotify_id": "1gptiR397fayRzbP1xj6so",
-   "spotify_url": "https://open.spotify.com/track/1gptiR397fayRzbP1xj6so",
-   "popularitat_hdrr": 0,
-   "isrc": "QTAFC2620613",
-   "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-melancholia-cover-art-0c14275b.webp"
+   "isrc": "QZMHP2621370",
+   "portada": "https://www.hdrr.info/media/img/covers/480/intershock-we-will-dominate-cover-art-9d03afb8.webp"
   }
  ],
  "tots": [
+  {
+   "titol": "Jump",
+   "artistes": [
+    "Brainstorm"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-03",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "5WEQy1un1VR9AfjuDclmZm",
+   "hdrr_url": "https://www.hdrr.info/tracks/jump-26"
+  },
+  {
+   "titol": "We Will Dominate",
+   "artistes": [
+    "Intershock"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-03",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0SrDtMITYNpsVjwQz97t2j",
+   "hdrr_url": "https://www.hdrr.info/tracks/we-will-dominate"
+  },
   {
    "titol": "Weightless",
    "artistes": [
@@ -194,119 +179,13 @@
    "versio": true,
    "spotify_id": "7xbtBRgxVcuqnVJ85ISa8T",
    "hdrr_url": "https://www.hdrr.info/tracks/where-ever-you-go-radio-edit"
-  },
-  {
-   "titol": "LIGHTS ON",
-   "artistes": [
-    "DROPIXX",
-    "Alee"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-01",
-   "punts": 35.5,
-   "versio": false,
-   "spotify_id": "6FEXt53j76jaNVeplRTCx2",
-   "hdrr_url": "https://www.hdrr.info/tracks/lights-on-8"
-  },
-  {
-   "titol": "HANDCLAP",
-   "artistes": [
-    "Dynin",
-    "ZERÃ CÃRE",
-    "Tristow"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-01",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "3Ir5UEDHndKThxoK8s64iU",
-   "hdrr_url": "https://www.hdrr.info/tracks/handclap"
-  },
-  {
-   "titol": "Moonlight",
-   "artistes": [
-    "Outlined"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-01",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5c9avYDaY9zanx8L4G1Q25",
-   "hdrr_url": "https://www.hdrr.info/tracks/moonlight-25"
-  },
-  {
-   "titol": "AFTERLIFE",
-   "artistes": [
-    "Rebeld"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-01",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "6CDngZhOYdmYDwW4qHLD6a",
-   "hdrr_url": "https://www.hdrr.info/tracks/afterlife-28"
   }
  ],
- "resta": [
-  {
-   "titol": "Devil's Night",
-   "artistes": [
-    "THE KING'S"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "I Lied",
-   "artistes": [
-    "DAAUZD"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "In Your Fantasy",
-   "artistes": [
-    "Aurede"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Melancholia",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Itadaki Babel - Massive New Krew Remix SIZUKUSA TEMARI ver",
-   "artistes": [
-    "é»é³é¨",
-    "Massive New Krew",
-    "ä¸­æããã",
-    "Hidefumi Kenmochi",
-    "æ± è¢é»é³é¨",
-    "MY NEW GEAR",
-    "é«ä¾åææ¯¬ (CV: ä¸­æããã)"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Where ever you go - Radio Edit",
-   "artistes": [
-    "Qulex"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  }
- ],
+ "resta": [],
  "estadistiques": {
-  "llegits": 40,
-  "del_dia": 9,
-  "despres_filtre": 9,
+  "llegits": 60,
+  "del_dia": 2,
+  "despres_filtre": 2,
   "artistes_top100": 136,
   "temes_chart_propi": 11
  },
