@@ -3499,6 +3499,18 @@
     }
    ],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-03",
+   "executat": "2026-12-03T11:38:13+00:00",
+   "afegits": [
+    {
+     "titol": "LEAN ON",
+     "spotify_id": "5O1yWor3CQ4MfCEigFJPor",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
