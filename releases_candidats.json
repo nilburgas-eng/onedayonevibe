@@ -1,6 +1,6 @@
 {
  "data": "2026-12-04",
- "generat": "2026-12-04T14:58:44+00:00",
+ "generat": "2026-12-04T20:44:50+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
@@ -68,12 +68,11 @@
    "portada": "https://www.hdrr.info/media/img/covers/480/sub-zero-project-back-to-the-moment-cover-art-4b1cd46d.webp"
   },
   {
-   "titol": "Innerbass",
+   "titol": "Follow Your Heart",
    "artistes": [
-    "Wiwek",
-    "Wehbba",
-    "Mike Cervello",
-    "LUSU"
+    "Dirty Workz",
+    "ThealeMW",
+    "JNW"
    ],
    "genere": "Hardstyle",
    "data": "2026-12-04",
@@ -81,12 +80,12 @@
    "motius": [],
    "versio": false,
    "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/innerbass",
-   "spotify_id": "",
-   "spotify_url": "",
-   "popularitat_hdrr": null,
-   "isrc": "",
-   "portada": "https://www.hdrr.info/media/img/covers/480/wiwek-innerbass-cover-art-8150778a.webp"
+   "hdrr_url": "https://www.hdrr.info/tracks/follow-your-heart-3",
+   "spotify_id": "3BR5LJ628zU0iCY2SwBGQ6",
+   "spotify_url": "https://open.spotify.com/track/3BR5LJ628zU0iCY2SwBGQ6",
+   "popularitat_hdrr": 0,
+   "isrc": "BEB682601172",
+   "portada": "https://www.hdrr.info/media/img/covers/480/dirty-workz-follow-your-heart-cover-art-2-4fa43820.webp"
   }
  ],
  "tots": [
@@ -167,19 +166,31 @@
    "hdrr_url": "https://www.hdrr.info/tracks/only-been-you"
   },
   {
-   "titol": "We Three Kings",
+   "titol": "IN YOUR FACE",
    "artistes": [
-    "Aftershock",
-    "Roberto Rosso",
-    "SandÃ«ro",
-    "Carl Lazy"
+    "Revelation",
+    "Vasto"
    ],
    "genere": "Rawstyle",
    "data": "2026-12-04",
-   "punts": 35.5,
+   "punts": 30.0,
    "versio": false,
-   "spotify_id": "5Scz6UDOv1lpbM6esWHYTQ",
-   "hdrr_url": "https://www.hdrr.info/tracks/we-three-kings"
+   "spotify_id": "4lOH5Np5Czq7B8Gu6demnX",
+   "hdrr_url": "https://www.hdrr.info/tracks/in-your-face-17"
+  },
+  {
+   "titol": "EVASIVE",
+   "artistes": [
+    "Revelation",
+    "Vasto",
+    "Iris Goes"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-04",
+   "punts": 30.0,
+   "versio": false,
+   "spotify_id": "5E210d4o0DVygmrY827mVO",
+   "hdrr_url": "https://www.hdrr.info/tracks/evasive"
   },
   {
    "titol": "WANNA KNOW 3.0",
@@ -195,7 +206,21 @@
    "hdrr_url": "https://www.hdrr.info/tracks/wanna-know-3-0"
   },
   {
-   "titol": "OLDSKOOL",
+   "titol": "EXECUTED",
+   "artistes": [
+    "Revelation",
+    "Damaxy",
+    "Detailed"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-04",
+   "punts": 26.0,
+   "versio": false,
+   "spotify_id": "6i9kA1HXkWOsBikkyDUM9J",
+   "hdrr_url": "https://www.hdrr.info/tracks/executed"
+  },
+  {
+   "titol": "AMPLIFICATION",
    "artistes": [
     "Revelation"
    ],
@@ -203,8 +228,8 @@
    "data": "2026-12-04",
    "punts": 26.0,
    "versio": false,
-   "spotify_id": "2nDABGYsksSDbuMnRf5Aq8",
-   "hdrr_url": "https://www.hdrr.info/tracks/oldskool-6"
+   "spotify_id": "3PhxdqVOkg5Ip9DJVZ1qZq",
+   "hdrr_url": "https://www.hdrr.info/tracks/amplification"
   },
   {
    "titol": "World Wide",
@@ -219,6 +244,19 @@
    "versio": false,
    "spotify_id": "46T43RVfUyF8PIUPxyCX3Y",
    "hdrr_url": "https://www.hdrr.info/tracks/world-wide-2"
+  },
+  {
+   "titol": "Keepin' It Real",
+   "artistes": [
+    "Deepack",
+    "Element"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-04",
+   "punts": 12.5,
+   "versio": false,
+   "spotify_id": "1hPlFWjdHaO9viBHgpL25K",
+   "hdrr_url": "https://www.hdrr.info/tracks/keepin-it-real-2"
   },
   {
    "titol": "Twisted Dreams",
@@ -283,69 +321,55 @@
    "hdrr_url": "https://www.hdrr.info/tracks/hi-i-am-josue"
   },
   {
-   "titol": "Oh My Dayz",
+   "titol": "In The Deep",
    "artistes": [
-    "Creeds"
+    "KELTEK"
    ],
    "genere": "Hardstyle",
    "data": "2026-12-04",
    "punts": 0.0,
    "versio": false,
-   "spotify_id": "",
-   "hdrr_url": "https://www.hdrr.info/tracks/oh-my-dayz"
+   "spotify_id": "1dIQvWUX9IoVLsozn0h3uV",
+   "hdrr_url": "https://www.hdrr.info/tracks/in-the-deep"
   },
   {
-   "titol": "We Never Fall",
+   "titol": "Liminality",
    "artistes": [
-    "Endymion"
+    "Digital Mindz"
    ],
    "genere": "Hardstyle",
    "data": "2026-12-04",
    "punts": 0.0,
    "versio": false,
-   "spotify_id": "2vNKxbQH3bGFCWPeiaXVlq",
-   "hdrr_url": "https://www.hdrr.info/tracks/we-never-fall-5"
+   "spotify_id": "4KEJd2As7rAGidJhDqRV3w",
+   "hdrr_url": "https://www.hdrr.info/tracks/liminality"
   },
   {
-   "titol": "Feliz Navidad",
+   "titol": "Follow Your Heart",
    "artistes": [
-    "Araysen"
+    "Dirty Workz",
+    "ThealeMW",
+    "JNW"
    ],
    "genere": "Hardstyle",
    "data": "2026-12-04",
    "punts": 0.0,
    "versio": false,
-   "spotify_id": "3eLCz1UaEiFxdhkApWHizG",
-   "hdrr_url": "https://www.hdrr.info/tracks/feliz-navidad-6"
+   "spotify_id": "3BR5LJ628zU0iCY2SwBGQ6",
+   "hdrr_url": "https://www.hdrr.info/tracks/follow-your-heart-3"
   },
   {
-   "titol": "Cosmic High",
+   "titol": "Let It Out",
    "artistes": [
-    "Tara Louise",
-    "Hpnotic",
-    "minijoy"
+    "Carola",
+    "Intrude"
    ],
    "genere": "Hardstyle",
    "data": "2026-12-04",
    "punts": 0.0,
    "versio": false,
-   "spotify_id": "",
-   "hdrr_url": "https://www.hdrr.info/tracks/cosmic-high"
-  },
-  {
-   "titol": "Innerbass",
-   "artistes": [
-    "Wiwek",
-    "Wehbba",
-    "Mike Cervello",
-    "LUSU"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "",
-   "hdrr_url": "https://www.hdrr.info/tracks/innerbass"
+   "spotify_id": "2r4THqUBH2ssjok1v6Z7ii",
+   "hdrr_url": "https://www.hdrr.info/tracks/let-it-out-6"
   },
   {
    "titol": "Rockstar On E",
@@ -497,32 +521,6 @@
    "versio": true,
    "spotify_id": "0wWJV5xLV6ENkFoVIpCvLP",
    "hdrr_url": "https://www.hdrr.info/tracks/hakken-big-k-luke-madness-remix"
-  },
-  {
-   "titol": "Acid Dream - The Prophet Remix",
-   "artistes": [
-    "The Prophet",
-    "Cherry Moon Trax"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "",
-   "hdrr_url": "https://www.hdrr.info/tracks/acid-dream-the-prophet-remix"
-  },
-  {
-   "titol": "Acid Dream - Dj Isaac Remix",
-   "artistes": [
-    "DJ Isaac",
-    "Cherry Moon Trax"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "",
-   "hdrr_url": "https://www.hdrr.info/tracks/acid-dream-dj-isaac-remix"
   },
   {
    "titol": "Japapa - Hardstyle Remix",
@@ -838,20 +836,38 @@
    "punts": 44.5
   },
   {
-   "titol": "We Three Kings",
+   "titol": "EVASIVE",
    "artistes": [
-    "Aftershock",
-    "Roberto Rosso",
-    "SandÃ«ro",
-    "Carl Lazy"
+    "Revelation",
+    "Vasto",
+    "Iris Goes"
    ],
    "genere": "Rawstyle",
-   "punts": 35.5
+   "punts": 30.0
   },
   {
-   "titol": "OLDSKOOL",
+   "titol": "IN YOUR FACE",
+   "artistes": [
+    "Revelation",
+    "Vasto"
+   ],
+   "genere": "Rawstyle",
+   "punts": 30.0
+  },
+  {
+   "titol": "AMPLIFICATION",
    "artistes": [
     "Revelation"
+   ],
+   "genere": "Rawstyle",
+   "punts": 26.0
+  },
+  {
+   "titol": "EXECUTED",
+   "artistes": [
+    "Revelation",
+    "Damaxy",
+    "Detailed"
    ],
    "genere": "Rawstyle",
    "punts": 26.0
@@ -874,6 +890,15 @@
    ],
    "genere": "Hardstyle",
    "punts": 18.0
+  },
+  {
+   "titol": "Keepin' It Real",
+   "artistes": [
+    "Deepack",
+    "Element"
+   ],
+   "genere": "Hardstyle",
+   "punts": 12.5
   },
   {
    "titol": "Twisted Dreams",
@@ -943,19 +968,11 @@
    "punts": 0.0
   },
   {
-   "titol": "Cosmic High",
+   "titol": "Follow Your Heart",
    "artistes": [
-    "Tara Louise",
-    "Hpnotic",
-    "minijoy"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Feliz Navidad",
-   "artistes": [
-    "Araysen"
+    "Dirty Workz",
+    "ThealeMW",
+    "JNW"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
@@ -969,12 +986,9 @@
    "punts": 0.0
   },
   {
-   "titol": "Innerbass",
+   "titol": "In The Deep",
    "artistes": [
-    "Wiwek",
-    "Wehbba",
-    "Mike Cervello",
-    "LUSU"
+    "KELTEK"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
@@ -989,9 +1003,18 @@
    "punts": 0.0
   },
   {
-   "titol": "Oh My Dayz",
+   "titol": "Let It Out",
    "artistes": [
-    "Creeds"
+    "Carola",
+    "Intrude"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Liminality",
+   "artistes": [
+    "Digital Mindz"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
@@ -1047,14 +1070,6 @@
    "punts": 0.0
   },
   {
-   "titol": "We Never Fall",
-   "artistes": [
-    "Endymion"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
    "titol": "HAKKEN - BIG K, Luke Madness Remix",
    "artistes": [
     "DJ TÃRKE",
@@ -1095,17 +1110,11 @@
  "estadistiques": {
   "llegits": 80,
   "del_dia": 37,
-  "despres_filtre": 35,
+  "despres_filtre": 37,
   "artistes_top100": 130,
   "temes_chart_propi": 11
  },
  "avisos": [
-  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log",
-  "Innerbass: no he trobat l'enllac de Spotify",
-  "Oh My Dayz: sense enllac de Spotify (no es pot afegir a la playlist)",
-  "Cosmic High: sense enllac de Spotify (no es pot afegir a la playlist)",
-  "Innerbass: sense enllac de Spotify (no es pot afegir a la playlist)",
-  "Acid Dream - The Prophet Remix: sense enllac de Spotify (no es pot afegir a la playlist)",
-  "Acid Dream - Dj Isaac Remix: sense enllac de Spotify (no es pot afegir a la playlist)"
+  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log"
  ]
 }
