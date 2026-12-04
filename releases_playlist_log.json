@@ -3511,6 +3511,18 @@
     }
    ],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-04",
+   "executat": "2026-12-04T13:56:20+00:00",
+   "afegits": [
+    {
+     "titol": "BACK TO THE MOMENT",
+     "spotify_id": "2kJeS5wSdrpKNcv7WdWJ2G",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
