@@ -3529,6 +3529,18 @@
    "executat": "2026-12-05T02:30:11+00:00",
    "afegits": [],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-05",
+   "executat": "2026-12-05T12:37:46+00:00",
+   "afegits": [
+    {
+     "titol": "LOSING GRAVITY",
+     "spotify_id": "4jvZE2dwWEfkDxvxsYSIdH",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
