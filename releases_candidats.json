@@ -1,490 +1,311 @@
 {
- "data": "2026-12-05",
- "generat": "2026-12-05T20:23:46+00:00",
+ "data": "2026-12-06",
+ "generat": "2026-12-06T15:45:41+00:00",
  "font": "hdrr.info",
- "candidats": [],
- "tots": [
+ "candidats": [
   {
-   "titol": "TAKE MY HAND",
+   "titol": "ÐÐ¾Ð»ÑÑÐ¾Ð¹ Ð³ÑÐ±ÐµÑÐ½Ð°ÑÐ¾ÑÑÐºÐ¸Ð¹ Ð±Ð°Ð»",
    "artistes": [
-    "The Straikerz",
-    "Revelation"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 73.5,
-   "versio": false,
-   "spotify_id": "7us5KRG5yjDn8L3AG7l0AD",
-   "hdrr_url": "https://www.hdrr.info/tracks/take-my-hand-22"
-  },
-  {
-   "titol": "Losing Myself",
-   "artistes": [
-    "Showtek",
-    "Darren Styles"
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 55.0,
-   "versio": false,
-   "spotify_id": "0KyGCFStLzQhYd6TBLKt0e",
-   "hdrr_url": "https://www.hdrr.info/tracks/losing-myself-11"
-  },
-  {
-   "titol": "Back To The Moment",
-   "artistes": [
-    "Sub Zero Project"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 50.0,
-   "versio": false,
-   "spotify_id": "2kJeS5wSdrpKNcv7WdWJ2G",
-   "hdrr_url": "https://www.hdrr.info/tracks/back-to-the-moment"
-  },
-  {
-   "titol": "Losing Gravity",
-   "artistes": [
-    "Da Tweekaz"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 48.5,
-   "versio": false,
-   "spotify_id": "4jvZE2dwWEfkDxvxsYSIdH",
-   "hdrr_url": "https://www.hdrr.info/tracks/losing-gravity"
-  },
-  {
-   "titol": "Milano",
-   "artistes": [
-    "Devin Wild",
-    "The Purge"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 44.0,
-   "versio": false,
-   "spotify_id": "5zXJ0W534E969nKPaiKOhW",
-   "hdrr_url": "https://www.hdrr.info/tracks/milano-2"
-  },
-  {
-   "titol": "ONLY BEEN YOU",
-   "artistes": [
-    "Revelation",
-    "Sparkz"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 44.0,
-   "versio": false,
-   "spotify_id": "7eBVcsjbBPBWUdcQcIteOW",
-   "hdrr_url": "https://www.hdrr.info/tracks/only-been-you"
-  },
-  {
-   "titol": "IN YOUR FACE",
-   "artistes": [
-    "Revelation",
-    "Vasto"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 31.0,
-   "versio": false,
-   "spotify_id": "4lOH5Np5Czq7B8Gu6demnX",
-   "hdrr_url": "https://www.hdrr.info/tracks/in-your-face-17"
-  },
-  {
-   "titol": "EVASIVE",
-   "artistes": [
-    "Revelation",
-    "Vasto",
-    "Iris Goes"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 31.0,
-   "versio": false,
-   "spotify_id": "5E210d4o0DVygmrY827mVO",
-   "hdrr_url": "https://www.hdrr.info/tracks/evasive"
-  },
-  {
-   "titol": "WANNA KNOW 3.0",
-   "artistes": [
-    "Revelation",
-    "Invector"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 27.0,
-   "versio": false,
-   "spotify_id": "7dwMfjbj0fFSRkk7W0syYG",
-   "hdrr_url": "https://www.hdrr.info/tracks/wanna-know-3-0"
-  },
-  {
-   "titol": "EXECUTED",
-   "artistes": [
-    "Revelation",
-    "Damaxy",
-    "Detailed"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 27.0,
-   "versio": false,
-   "spotify_id": "6i9kA1HXkWOsBikkyDUM9J",
-   "hdrr_url": "https://www.hdrr.info/tracks/executed"
-  },
-  {
-   "titol": "AMPLIFICATION",
-   "artistes": [
-    "Revelation"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 27.0,
-   "versio": false,
-   "spotify_id": "3PhxdqVOkg5Ip9DJVZ1qZq",
-   "hdrr_url": "https://www.hdrr.info/tracks/amplification"
-  },
-  {
-   "titol": "World Wide",
-   "artistes": [
-    "Pat B",
-    "Loic D",
-    "Atomik Project"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 18.0,
-   "versio": false,
-   "spotify_id": "46T43RVfUyF8PIUPxyCX3Y",
-   "hdrr_url": "https://www.hdrr.info/tracks/world-wide-2"
-  },
-  {
-   "titol": "Keepin' It Real",
-   "artistes": [
-    "Deepack",
-    "Element"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 13.5,
-   "versio": false,
-   "spotify_id": "1hPlFWjdHaO9viBHgpL25K",
-   "hdrr_url": "https://www.hdrr.info/tracks/keepin-it-real-2"
-  },
-  {
-   "titol": "Twisted Dreams",
-   "artistes": [
-    "E-Force",
-    "Fatal"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 7.0,
-   "versio": false,
-   "spotify_id": "3frY3NTvSp805CmD6r5wXz",
-   "hdrr_url": "https://www.hdrr.info/tracks/twisted-dreams"
-  },
-  {
-   "titol": "Where I Belong",
-   "artistes": [
-    "JOKA"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 4.0,
-   "versio": false,
-   "spotify_id": "4jXRmQyzSSRLTyibm2830A",
-   "hdrr_url": "https://www.hdrr.info/tracks/where-i-belong-8"
-  },
-  {
-   "titol": "Next Step",
-   "artistes": [
-    "JOKA"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 4.0,
-   "versio": false,
-   "spotify_id": "0vJIR6HH1bMKhWkT89EPNv",
-   "hdrr_url": "https://www.hdrr.info/tracks/next-step"
-  },
-  {
-   "titol": "Infinite - Bonus Track",
-   "artistes": [
-    "JOKA",
-    "Extiler"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 4.0,
-   "versio": false,
-   "spotify_id": "0mJgPJ8xxI4Ye1vjZe8MeH",
-   "hdrr_url": "https://www.hdrr.info/tracks/infinite-bonus-track"
-  },
-  {
-   "titol": "Hi I Am JosuÃ©",
-   "artistes": [
-    "JOKA"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 4.0,
-   "versio": false,
-   "spotify_id": "1O6FbwbqC2kWQAXfN44gJw",
-   "hdrr_url": "https://www.hdrr.info/tracks/hi-i-am-josue"
-  },
-  {
-   "titol": "In The Deep",
-   "artistes": [
-    "KELTEK"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
+   "data": "2026-12-06",
    "punts": 0.0,
+   "motius": [],
    "versio": false,
-   "spotify_id": "1dIQvWUX9IoVLsozn0h3uV",
-   "hdrr_url": "https://www.hdrr.info/tracks/in-the-deep"
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/5abb3bqmwqvwagzxh6uwqj",
+   "spotify_id": "5aBB3bqmwqvwAGZxH6uwqJ",
+   "spotify_url": "https://open.spotify.com/track/5aBB3bqmwqvwAGZxH6uwqJ",
+   "popularitat_hdrr": 0,
+   "isrc": "RUAGV2644323",
+   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-5abb3bqmwqvwagzxh6uwqj-cover-art-6b69aaca.webp"
   },
   {
-   "titol": "Liminality",
+   "titol": "ÐÐ¾Ð³Ð´Ð° ÑÑÑÐµÐ»ÐºÐ¸ Ð·Ð°Ð¼Ð¸ÑÐ°ÑÑ",
    "artistes": [
-    "Digital Mindz"
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-04",
+   "data": "2026-12-06",
    "punts": 0.0,
+   "motius": [],
    "versio": false,
-   "spotify_id": "4KEJd2As7rAGidJhDqRV3w",
-   "hdrr_url": "https://www.hdrr.info/tracks/liminality"
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/6zzt6pjd3rwtf1dfzkrruv",
+   "spotify_id": "6zZT6pJd3rwtf1dFZKrruV",
+   "spotify_url": "https://open.spotify.com/track/6zZT6pJd3rwtf1dFZKrruV",
+   "popularitat_hdrr": 0,
+   "isrc": "RUAGV2644326",
+   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-6zzt6pjd3rwtf1dfzkrruv-cover-art-6b69aaca.webp"
   },
   {
-   "titol": "Follow Your Heart",
+   "titol": "ÐÑÑÐ°Ð½ÑÑ Ð½Ð° ÑÐ°ÑÑÑÐ½Ð¾Ð¹ Ð±Ð°ÑÐ½Ðµ",
    "artistes": [
-    "Dirty Workz",
-    "ThealeMW",
-    "JNW"
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-04",
+   "data": "2026-12-06",
    "punts": 0.0,
+   "motius": [],
    "versio": false,
-   "spotify_id": "3BR5LJ628zU0iCY2SwBGQ6",
-   "hdrr_url": "https://www.hdrr.info/tracks/follow-your-heart-3"
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/7lruqebgvbvbk56apqucus",
+   "spotify_id": "7lruqEBGvBvbk56aPqUcUS",
+   "spotify_url": "https://open.spotify.com/track/7lruqEBGvBvbk56aPqUcUS",
+   "popularitat_hdrr": 0,
+   "isrc": "RUAGV2644330",
+   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-7lruqebgvbvbk56apqucus-cover-art-6b69aaca.webp"
   },
   {
-   "titol": "Let It Out",
+   "titol": "Ð£ÑÑÐµÐ½Ð½Ð¸Ð¹ Ð¿ÐµÑÐµÐ¿Ð¾Ð»Ð¾Ñ Ð² Ð³Ð¾ÑÑÐ¸Ð½Ð¾Ð¹",
    "artistes": [
-    "Carola",
-    "Intrude"
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-04",
+   "data": "2026-12-06",
    "punts": 0.0,
+   "motius": [],
    "versio": false,
-   "spotify_id": "2r4THqUBH2ssjok1v6Z7ii",
-   "hdrr_url": "https://www.hdrr.info/tracks/let-it-out-6"
-  },
-  {
-   "titol": "Rockstar On E",
-   "artistes": [
-    "Enveak",
-    "Empira"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5XEP6iKDmBHgsWMRmotbEf",
-   "hdrr_url": "https://www.hdrr.info/tracks/rockstar-on-e"
-  },
-  {
-   "titol": "Stop Annoying Me",
-   "artistes": [
-    "SVANE",
-    "Reflect"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "7973s6zC6rz5I2oAg05r8S",
-   "hdrr_url": "https://www.hdrr.info/tracks/stop-annoying-me"
-  },
-  {
-   "titol": "Between Worlds",
-   "artistes": [
-    "Euphorizon",
-    "Ben Guaya"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5Tm3KQPtzni539yQtf0CW5",
-   "hdrr_url": "https://www.hdrr.info/tracks/between-worlds-3"
-  },
-  {
-   "titol": "Rock the Place",
-   "artistes": [
-    "The R3belz"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "7mwsSyYluezL2HMKSluPkG",
-   "hdrr_url": "https://www.hdrr.info/tracks/rock-the-place-9"
-  },
-  {
-   "titol": "Genocide",
-   "artistes": [
-    "DR4MATIC"
-   ],
-   "genere": "Xtra Rawstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0ftnd5SWZztNpy90vsZSeB",
-   "hdrr_url": "https://www.hdrr.info/tracks/genocide-9"
-  },
-  {
-   "titol": "This Feeling - heatwave",
-   "artistes": [
-    "Kygore"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "6FAciasm74hYxEUyXjApc6",
-   "hdrr_url": "https://www.hdrr.info/tracks/this-feeling-heatwave"
-  },
-  {
-   "titol": "RAISE ME UP",
-   "artistes": [
-    "chemlove"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0RIbUxlVfeABZUWjpyBpDH",
-   "hdrr_url": "https://www.hdrr.info/tracks/raise-me-up"
-  },
-  {
-   "titol": "Path Of Succes",
-   "artistes": [
-    "Skybound"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "4EoLrl9tTIpudL8K3KUFT7",
-   "hdrr_url": "https://www.hdrr.info/tracks/path-of-succes"
-  },
-  {
-   "titol": "Its My Beat",
-   "artistes": [
-    "WolfganZ",
-    "Alexx V"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "6yacSZTLm1w91xyDzwq1UZ",
-   "hdrr_url": "https://www.hdrr.info/tracks/its-my-beat"
-  },
-  {
-   "titol": "Call You Out!",
-   "artistes": [
-    "Tazor"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "40cyZ95W9Ozqb3WpzU9YbA",
-   "hdrr_url": "https://www.hdrr.info/tracks/call-you-out-2"
-  },
-  {
-   "titol": "Black Hole",
-   "artistes": [
-    "Extions"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "3FR7DAcL7yiEs0JLS3vyA8",
-   "hdrr_url": "https://www.hdrr.info/tracks/black-hole-32"
-  },
-  {
-   "titol": "HAKKEN - BIG K, Luke Madness Remix",
-   "artistes": [
-    "DJ TÃRKE",
-    "LOKIMITDERMASKE",
-    "Luke Madness",
-    "BIG K"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "0wWJV5xLV6ENkFoVIpCvLP",
-   "hdrr_url": "https://www.hdrr.info/tracks/hakken-big-k-luke-madness-remix"
-  },
-  {
-   "titol": "Japapa - Hardstyle Remix",
-   "artistes": [
-    "Bass Chaserz",
-    "Ronnie Ruysdael"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-04",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "26WJKEoenuijf1N1RDLaf8",
-   "hdrr_url": "https://www.hdrr.info/tracks/japapa-hardstyle-remix"
-  },
-  {
-   "titol": "Higher Than the Sky - Radio Mix",
-   "artistes": [
-    "B-Stork"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "2GsI0bt0L1L7cIGLSlPs0f",
-   "hdrr_url": "https://www.hdrr.info/tracks/higher-than-the-sky-radio-mix"
-  },
-  {
-   "titol": "Tell Ya - Extended Mix",
-   "artistes": [
-    "Simox",
-    "Argy X"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-04",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "7CTmY91qHmaQ0M31pq0ysi",
-   "hdrr_url": "https://www.hdrr.info/tracks/tell-ya-extended-mix"
+   "comodi": true,
+   "hdrr_url": "https://www.hdrr.info/tracks/4crrxedblfihoou5rtybdq",
+   "spotify_id": "4cRRXeDBLFiHoou5rtybdq",
+   "spotify_url": "https://open.spotify.com/track/4cRRXeDBLFiHoou5rtybdq",
+   "popularitat_hdrr": 0,
+   "isrc": "RUAGV2644327",
+   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-4crrxedblfihoou5rtybdq-cover-art-6b69aaca.webp"
   }
  ],
- "resta": [],
+ "tots": [
+  {
+   "titol": "ÐÑÑÐ°Ð½ÑÑ Ð½Ð° ÑÐ°ÑÑÑÐ½Ð¾Ð¹ Ð±Ð°ÑÐ½Ðµ",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "7lruqEBGvBvbk56aPqUcUS",
+   "hdrr_url": "https://www.hdrr.info/tracks/7lruqebgvbvbk56apqucus"
+  },
+  {
+   "titol": "ÐÐ»Ð¾Ð²ÑÐ½Ð½ÑÐ¹ Ð±Ð°ÑÐ°Ð±Ð°Ð½ÑÐ¸Ðº",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "7dEabVwmVdAucKNIsBqzCl",
+   "hdrr_url": "https://www.hdrr.info/tracks/7deabvwmvdaucknisbqzcl"
+  },
+  {
+   "titol": "ÐÐ¾Ð³Ð´Ð° ÑÑÑÐµÐ»ÐºÐ¸ Ð·Ð°Ð¼Ð¸ÑÐ°ÑÑ",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6zZT6pJd3rwtf1dFZKrruV",
+   "hdrr_url": "https://www.hdrr.info/tracks/6zzt6pjd3rwtf1dfzkrruv"
+  },
+  {
+   "titol": "ÐÐ¾Ð»ÑÑÐ¾Ð¹ Ð³ÑÐ±ÐµÑÐ½Ð°ÑÐ¾ÑÑÐºÐ¸Ð¹ Ð±Ð°Ð»",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "5aBB3bqmwqvwAGZxH6uwqJ",
+   "hdrr_url": "https://www.hdrr.info/tracks/5abb3bqmwqvwagzxh6uwqj"
+  },
+  {
+   "titol": "Ð£ÑÑÐµÐ½Ð½Ð¸Ð¹ Ð¿ÐµÑÐµÐ¿Ð¾Ð»Ð¾Ñ Ð² Ð³Ð¾ÑÑÐ¸Ð½Ð¾Ð¹",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4cRRXeDBLFiHoou5rtybdq",
+   "hdrr_url": "https://www.hdrr.info/tracks/4crrxedblfihoou5rtybdq"
+  },
+  {
+   "titol": "ÐÐ°ÑÐ°Ð´Ð½ÑÐ¹ Ð²ÑÑÐ¾Ð´ Ð¾ÑÐºÐµÑÑÑÐ°",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3pEVvxza9NZBHY1QnNVmon",
+   "hdrr_url": "https://www.hdrr.info/tracks/3pevvxza9nzbhy1qnnvmon"
+  },
+  {
+   "titol": "ÐÑÐ¸Ð·Ð½Ð°Ð½Ð¸Ðµ Ð² ÑÐ¾ÑÐµÐ»ÑÐ½Ð¸Ðº",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3eblrCw5uNjsNzBy4Ubkdg",
+   "hdrr_url": "https://www.hdrr.info/tracks/3eblrcw5unjsnzby4ubkdg"
+  },
+  {
+   "titol": "Ð£ÑÐ¿ÐµÑÑ Ð½Ð° Ð¿Ð¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ ÑÐµÐ¹Ñ",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2jbtPLFLzzLXAsC8l5evUh",
+   "hdrr_url": "https://www.hdrr.info/tracks/2jbtplflzzlxasc8l5evuh"
+  },
+  {
+   "titol": "Ð Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ Ð¿Ð¾ Ð´ÑÑÐ°Ð¼",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "29ZzP93QOuT7ZQjvnRQKLT",
+   "hdrr_url": "https://www.hdrr.info/tracks/29zzp93qout7zqjvnrqklt"
+  },
+  {
+   "titol": "Ð¢Ð¸ÑÐ°Ñ ÐºÐ¾Ð»ÑÐ±ÐµÐ»ÑÐ½Ð°Ñ Ð´Ð»Ñ Ð³Ð¾ÑÐ¾Ð´Ð°",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-06",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1U8MHihRJwkS2sYrSe99lQ",
+   "hdrr_url": "https://www.hdrr.info/tracks/1u8mhihrjwks2syrse99lq"
+  }
+ ],
+ "resta": [
+  {
+   "titol": "ÐÐ»Ð¾Ð²ÑÐ½Ð½ÑÐ¹ Ð±Ð°ÑÐ°Ð±Ð°Ð½ÑÐ¸Ðº",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "ÐÐ°ÑÐ°Ð´Ð½ÑÐ¹ Ð²ÑÑÐ¾Ð´ Ð¾ÑÐºÐµÑÑÑÐ°",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "ÐÑÐ¸Ð·Ð½Ð°Ð½Ð¸Ðµ Ð² ÑÐ¾ÑÐµÐ»ÑÐ½Ð¸Ðº",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Ð Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ Ð¿Ð¾ Ð´ÑÑÐ°Ð¼",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Ð¢Ð¸ÑÐ°Ñ ÐºÐ¾Ð»ÑÐ±ÐµÐ»ÑÐ½Ð°Ñ Ð´Ð»Ñ Ð³Ð¾ÑÐ¾Ð´Ð°",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Ð£ÑÐ¿ÐµÑÑ Ð½Ð° Ð¿Ð¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ ÑÐµÐ¹Ñ",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Ð£ÑÑÐµÐ½Ð½Ð¸Ð¹ Ð¿ÐµÑÐµÐ¿Ð¾Ð»Ð¾Ñ Ð² Ð³Ð¾ÑÑÐ¸Ð½Ð¾Ð¹",
+   "artistes": [
+    "Aerosound",
+    "ÐÐ³ÑÐ°Ð¹",
+    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  }
+ ],
  "estadistiques": {
-  "llegits": 60,
-  "del_dia": 0,
-  "despres_filtre": 0,
-  "artistes_top100": 132,
+  "llegits": 40,
+  "del_dia": 10,
+  "despres_filtre": 10,
+  "artistes_top100": 131,
   "temes_chart_propi": 11
  },
  "avisos": [
-  "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
+  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log"
  ]
 }
