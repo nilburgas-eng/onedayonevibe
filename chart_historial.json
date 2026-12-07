@@ -272,6 +272,68 @@
      "artista": "Darren Styles"
     }
    ]
+  },
+  {
+   "data": "2026-12-07T15:55:36+00:00",
+   "setmana": "Week of December 7, 2026",
+   "genere": "hardstyle",
+   "tracks": [
+    {
+     "pos": 1,
+     "nom": "Love Is Not Enough",
+     "artista": "Project One"
+    },
+    {
+     "pos": 2,
+     "nom": "BLOW IT UP (USH Remix)",
+     "artista": "Vieze Asbak"
+    },
+    {
+     "pos": 3,
+     "nom": "Losing Gravity",
+     "artista": "Da Tweekaz"
+    },
+    {
+     "pos": 4,
+     "nom": "PSYCHEDELICS (REACTIVATED)",
+     "artista": "Mutilator"
+    },
+    {
+     "pos": 5,
+     "nom": "Last December",
+     "artista": "Phuture Noize"
+    },
+    {
+     "pos": 6,
+     "nom": "Fireman",
+     "artista": "The Straikerz"
+    },
+    {
+     "pos": 7,
+     "nom": "Expand & Evolve (Spoontech Society 2026 Anthem)",
+     "artista": "Vasto"
+    },
+    {
+     "pos": 8,
+     "nom": "SLEEP LESS",
+     "artista": "Rebelion"
+    },
+    {
+     "pos": 9,
+     "nom": "Showdown",
+     "artista": "D-Charged"
+    },
+    {
+     "pos": 10,
+     "nom": "Forever Gunz",
+     "artista": "Gunz For Hire"
+    },
+    {
+     "pos": 11,
+     "nom": "RUNNIN'",
+     "artista": "Revelation"
+    }
+   ]
   }
  ]
 }
