@@ -1,89 +1,8 @@
 {
- "data": "2026-12-06",
- "generat": "2026-12-06T20:25:45+00:00",
+ "data": "2026-12-07",
+ "generat": "2026-12-07T19:49:52+00:00",
  "font": "hdrr.info",
- "candidats": [
-  {
-   "titol": "ÐÐ¾Ð»ÑÑÐ¾Ð¹ Ð³ÑÐ±ÐµÑÐ½Ð°ÑÐ¾ÑÑÐºÐ¸Ð¹ Ð±Ð°Ð»",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-06",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/5abb3bqmwqvwagzxh6uwqj",
-   "spotify_id": "5aBB3bqmwqvwAGZxH6uwqJ",
-   "spotify_url": "https://open.spotify.com/track/5aBB3bqmwqvwAGZxH6uwqJ",
-   "popularitat_hdrr": 0,
-   "isrc": "RUAGV2644323",
-   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-5abb3bqmwqvwagzxh6uwqj-cover-art-6b69aaca.webp"
-  },
-  {
-   "titol": "ÐÐ¾Ð³Ð´Ð° ÑÑÑÐµÐ»ÐºÐ¸ Ð·Ð°Ð¼Ð¸ÑÐ°ÑÑ",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-06",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/6zzt6pjd3rwtf1dfzkrruv",
-   "spotify_id": "6zZT6pJd3rwtf1dFZKrruV",
-   "spotify_url": "https://open.spotify.com/track/6zZT6pJd3rwtf1dFZKrruV",
-   "popularitat_hdrr": 0,
-   "isrc": "RUAGV2644326",
-   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-6zzt6pjd3rwtf1dfzkrruv-cover-art-6b69aaca.webp"
-  },
-  {
-   "titol": "ÐÑÑÐ°Ð½ÑÑ Ð½Ð° ÑÐ°ÑÑÑÐ½Ð¾Ð¹ Ð±Ð°ÑÐ½Ðµ",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-06",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/7lruqebgvbvbk56apqucus",
-   "spotify_id": "7lruqEBGvBvbk56aPqUcUS",
-   "spotify_url": "https://open.spotify.com/track/7lruqEBGvBvbk56aPqUcUS",
-   "popularitat_hdrr": 0,
-   "isrc": "RUAGV2644330",
-   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-7lruqebgvbvbk56apqucus-cover-art-6b69aaca.webp"
-  },
-  {
-   "titol": "Ð£ÑÑÐµÐ½Ð½Ð¸Ð¹ Ð¿ÐµÑÐµÐ¿Ð¾Ð»Ð¾Ñ Ð² Ð³Ð¾ÑÑÐ¸Ð½Ð¾Ð¹",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-06",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/4crrxedblfihoou5rtybdq",
-   "spotify_id": "4cRRXeDBLFiHoou5rtybdq",
-   "spotify_url": "https://open.spotify.com/track/4cRRXeDBLFiHoou5rtybdq",
-   "popularitat_hdrr": 0,
-   "isrc": "RUAGV2644327",
-   "portada": "https://www.hdrr.info/media/img/covers/480/aerosound-4crrxedblfihoou5rtybdq-cover-art-6b69aaca.webp"
-  }
- ],
+ "candidats": [],
  "tots": [
   {
    "titol": "ÐÑÑÐ°Ð½ÑÑ Ð½Ð° ÑÐ°ÑÑÑÐ½Ð¾Ð¹ Ð±Ð°ÑÐ½Ðµ",
@@ -226,86 +145,16 @@
    "hdrr_url": "https://www.hdrr.info/tracks/1u8mhihrjwks2syrse99lq"
   }
  ],
- "resta": [
-  {
-   "titol": "ÐÐ»Ð¾Ð²ÑÐ½Ð½ÑÐ¹ Ð±Ð°ÑÐ°Ð±Ð°Ð½ÑÐ¸Ðº",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÐ°ÑÐ°Ð´Ð½ÑÐ¹ Ð²ÑÑÐ¾Ð´ Ð¾ÑÐºÐµÑÑÑÐ°",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "ÐÑÐ¸Ð·Ð½Ð°Ð½Ð¸Ðµ Ð² ÑÐ¾ÑÐµÐ»ÑÐ½Ð¸Ðº",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Ð Ð°Ð·Ð³Ð¾Ð²Ð¾Ñ Ð¿Ð¾ Ð´ÑÑÐ°Ð¼",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Ð¢Ð¸ÑÐ°Ñ ÐºÐ¾Ð»ÑÐ±ÐµÐ»ÑÐ½Ð°Ñ Ð´Ð»Ñ Ð³Ð¾ÑÐ¾Ð´Ð°",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Ð£ÑÐ¿ÐµÑÑ Ð½Ð° Ð¿Ð¾ÑÐ»ÐµÐ´Ð½Ð¸Ð¹ ÑÐµÐ¹Ñ",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Ð£ÑÑÐµÐ½Ð½Ð¸Ð¹ Ð¿ÐµÑÐµÐ¿Ð¾Ð»Ð¾Ñ Ð² Ð³Ð¾ÑÑÐ¸Ð½Ð¾Ð¹",
-   "artistes": [
-    "Aerosound",
-    "ÐÐ³ÑÐ°Ð¹",
-    "Ð Ð¾Ð¶Ð´ÐµÑÑÐ²ÐµÐ½ÑÐºÐ¸Ð¹ ÐÑÐºÐµÑÑÑ!"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  }
- ],
+ "resta": [],
  "estadistiques": {
   "llegits": 40,
-  "del_dia": 10,
-  "despres_filtre": 10,
-  "artistes_top100": 131,
+  "del_dia": 0,
+  "despres_filtre": 0,
+  "artistes_top100": 135,
   "temes_chart_propi": 11
  },
  "avisos": [
-  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log"
+  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log",
+  "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
  ]
 }
