@@ -116,8 +116,8 @@ if ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 1
 
 inici = float(TIMESTAMP_MANUAL) if TIMESTAMP_MANUAL not in ('', None) else 0.0
 
-nom_net = NOM.replace("'", "").replace('"', '')
-artista_net = ARTISTA.replace("'", "").replace('"', '')
+nom_net = NOM.replace("'", "").replace('"', '').upper()          # tot el text de la targeta en majuscules
+artista_net = ARTISTA.replace("'", "").replace('"', '')           # l'artista es deixa tal com s'escriu (llegible i fa de linia secundaria)
 
 def retallar_text(text, font_path, ample_max, mida):
     """Si el text no hi cap ni a la mida minima, el retalla i hi posa '...' (aixi mai surt de la targeta)."""
@@ -128,17 +128,51 @@ def retallar_text(text, font_path, ample_max, mida):
         text = text[:-1].rstrip()
     return text + "..."
 
-# linia del tema: si "TEMA WAS RELEASED" hi cap en una sola linia (mida >= 40) es deixa aixi;
-# si no, el nom del tema va a una linia i "WAS RELEASED" a la seguent (abans el text sortia de la targeta)
-MIDA_MIN_UNA_LINIA = 40
-una_linia = f"{nom_net} {verb}"
-mida_una = ajustar_text(una_linia, FONT_EXTRABOLD, AMPLE_MAX_LINIA, MIDES_LINIA3)
-if amplada_text(una_linia, FONT_EXTRABOLD, mida_una) <= AMPLE_MAX_LINIA and mida_una >= MIDA_MIN_UNA_LINIA:
-    linies_tema = [(una_linia, mida_una)]
+def embolcallar(text, font_path, ample_max, mida, max_linies):
+    """Parteix el text en linies per paraules (fins a max_linies); l'ultima es retalla amb '...' nomes si no hi cap."""
+    linies, actual = [], ""
+    for p in text.split():
+        prova = (actual + " " + p).strip()
+        if actual and amplada_text(prova, font_path, mida) > ample_max:
+            linies.append(actual)
+            actual = p
+        else:
+            actual = prova
+    if actual:
+        linies.append(actual)
+    if len(linies) > max_linies:
+        linies = linies[:max_linies - 1] + [" ".join(linies[max_linies - 1:])]
+    return [retallar_text(l, font_path, ample_max, mida) for l in linies]
+
+# El titol es separa en "nom" + "detall" ("Club Bizarre" + "(Headhunterz & Noisecontrollers Remix)").
+# Linia gran:  "NOM WAS RELEASED" (si no hi cap en una linia, "WAS RELEASED" va a sota)
+# Linia petita: el detall (remix, versio...), repartit en fins a 2 linies, aixi no es retalla gairebe mai.
+m_sep = re.search(r"\s(?=[\(\[])|\s-\s", nom_net)
+if m_sep and nom_net[:m_sep.start()].strip():
+    nom_principal = nom_net[:m_sep.start()].strip()
+    detall = nom_net[m_sep.end():].strip() if nom_net[m_sep.start():m_sep.end()].strip() == "-" else nom_net[m_sep.start():].strip()
 else:
-    mides_nom = [58, 52, 46, 40, 34, 30, 26]
-    mida_nom = ajustar_text(nom_net, FONT_EXTRABOLD, AMPLE_MAX_LINIA, mides_nom)
-    linies_tema = [(retallar_text(nom_net, FONT_EXTRABOLD, AMPLE_MAX_LINIA, mida_nom), mida_nom), (verb, 44)]
+    nom_principal, detall = nom_net, ""
+
+MIDA_MIN_UNA_LINIA = 40
+una_linia = f"{nom_principal} {verb}"
+mida_una = ajustar_text(una_linia, FONT_EXTRABOLD, AMPLE_MAX_LINIA, MIDES_LINIA3)
+linies_tema = []      # (text, mida, font, color)
+if amplada_text(una_linia, FONT_EXTRABOLD, mida_una) <= AMPLE_MAX_LINIA and mida_una >= MIDA_MIN_UNA_LINIA:
+    linies_tema.append((una_linia, mida_una, FONT_EXTRABOLD, "white"))
+else:
+    mides_nom = [58, 52, 46, 40, 34, 30]
+    mida_nom = ajustar_text(nom_principal, FONT_EXTRABOLD, AMPLE_MAX_LINIA, mides_nom)
+    for l in embolcallar(nom_principal, FONT_EXTRABOLD, AMPLE_MAX_LINIA, mida_nom, 2):
+        linies_tema.append((l, mida_nom, FONT_EXTRABOLD, "white"))
+    linies_tema.append((verb, 44, FONT_EXTRABOLD, "white"))
+if detall:
+    # primer es prova d'ajustar el detall en una sola linia (34 -> 28); si no hi cap, es reparteix en 2 linies a 30
+    mida_detall = ajustar_text(detall, FONT_SEMIBOLD, AMPLE_MAX_LINIA, [34, 31, 28])
+    if amplada_text(detall, FONT_SEMIBOLD, mida_detall) > AMPLE_MAX_LINIA:
+        mida_detall = 30
+    for l in embolcallar(detall, FONT_SEMIBOLD, AMPLE_MAX_LINIA, mida_detall, 2):
+        linies_tema.append((l, mida_detall, FONT_SEMIBOLD, "white@0.9"))
 
 # la linia de l'artista tambe s'ajusta (abans podia sortir de la targeta si hi havia molts artistes)
 mida_artista = 32
@@ -151,12 +185,13 @@ txt = []
 tx = BOX_X + BARRA_W + 30
 y_cursor = BOX_Y + 150
 linies_dt = []
-for text_l, mida_l in linies_tema:
-    linies_dt.append(f"drawtext=fontfile='{FONT_EXTRABOLD}':text='{text_l}':fontsize={mida_l}:fontcolor=white:borderw=2:bordercolor=black@0.7:shadowx=0:shadowy=2:x={tx}:y={y_cursor}")
-    y_cursor += int(mida_l * 1.2)
-y_artista = y_cursor + 6
+for text_l, mida_l, font_l, color_l in linies_tema:
+    borde = 2 if font_l == FONT_EXTRABOLD else 1
+    linies_dt.append(f"drawtext=fontfile='{font_l}':text='{text_l}':fontsize={mida_l}:fontcolor={color_l}:borderw={borde}:bordercolor=black@0.7:shadowx=0:shadowy=2:x={tx}:y={y_cursor}")
+    y_cursor += int(mida_l * 1.22)
+y_artista = y_cursor + 8
 if mostrar_artista:
-    box_h = (y_artista - BOX_Y) + mida_artista + 20
+    box_h = (y_artista - BOX_Y) + mida_artista + 24
 else:
     box_h = (y_cursor - BOX_Y) + 22
 box_h = max(box_h, 210)
