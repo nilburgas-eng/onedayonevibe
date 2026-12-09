@@ -45,7 +45,7 @@ jobs:
 
       - name: Pujar imatges a GitHub Releases
         env:
-          GITHUB_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 << 'PYEOF'
           import os, glob, requests
