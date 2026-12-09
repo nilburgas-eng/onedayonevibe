@@ -1,19 +1,291 @@
 {
  "data": "2026-12-09",
- "generat": "2026-12-08T23:30:22+00:00",
+ "generat": "2026-12-09T21:15:55+00:00",
  "font": "hdrr.info",
- "candidats": [],
- "tots": [],
- "resta": [],
+ "candidats": [
+  {
+   "titol": "A-Nyah - Original Mix",
+   "artistes": [
+    "Raffaele Del Zingaro"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/a-nyah-original-mix",
+   "spotify_id": "1fEn5ip1NPxSQNdKBWD57n",
+   "spotify_url": "https://open.spotify.com/track/1fEn5ip1NPxSQNdKBWD57n",
+   "popularitat_hdrr": 0,
+   "isrc": "CA5KR2676413",
+   "portada": "https://www.hdrr.info/media/img/covers/480/raffaele-del-zingaro-a-nyah-original-mix-cover-art-e1202544.webp"
+  },
+  {
+   "titol": "DOMIN8",
+   "artistes": [
+    "Storah",
+    "Point Break"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/domin8",
+   "spotify_id": "1ONLyJFgSbnuqZT5iVqc2c",
+   "spotify_url": "https://open.spotify.com/track/1ONLyJFgSbnuqZT5iVqc2c",
+   "popularitat_hdrr": 0,
+   "isrc": "NL1S62602231",
+   "portada": "https://www.hdrr.info/media/img/covers/480/storah-domin8-cover-art-364717a0.webp"
+  },
+  {
+   "titol": "Hardmusic",
+   "artistes": [
+    "Devotion",
+    "NRV"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/hardmusic",
+   "spotify_id": "4VcymNnp6413dxEkv74XZ2",
+   "spotify_url": "https://open.spotify.com/track/4VcymNnp6413dxEkv74XZ2",
+   "popularitat_hdrr": 0,
+   "isrc": "FXQ692600421",
+   "portada": "https://www.hdrr.info/media/img/covers/480/devotion-hardmusic-cover-art-fc7bd45f.webp"
+  },
+  {
+   "titol": "Last Christmas - Hardstyle",
+   "artistes": [
+    "Kokwak"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": true,
+   "hdrr_url": "https://www.hdrr.info/tracks/last-christmas-hardstyle-4",
+   "spotify_id": "3n08ANchxXbjik7CkUG0bH",
+   "spotify_url": "https://open.spotify.com/track/3n08ANchxXbjik7CkUG0bH",
+   "popularitat_hdrr": 0,
+   "isrc": "QT66E2644601",
+   "portada": "https://www.hdrr.info/media/img/covers/480/kokwak-last-christmas-hardstyle-cover-art-80166ea2.webp"
+  }
+ ],
+ "tots": [
+  {
+   "titol": "Penguin",
+   "artistes": [
+    "Dirty Workz",
+    "Twisted Melodiez",
+    "Say Sakura"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "72RoFqrk0N8xNHlh6jRRsg",
+   "hdrr_url": "https://www.hdrr.info/tracks/penguin"
+  },
+  {
+   "titol": "Lost In Tokyo",
+   "artistes": [
+    "OMNI"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1OAhIQs77sEANetsc1wv7g",
+   "hdrr_url": "https://www.hdrr.info/tracks/lost-in-tokyo"
+  },
+  {
+   "titol": "Symphony Of Memories",
+   "artistes": [
+    "Wasted",
+    "Fenyn"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "5dGrhmybOFynu8QeDzFttL",
+   "hdrr_url": "https://www.hdrr.info/tracks/symphony-of-memories"
+  },
+  {
+   "titol": "Last Christmas - Hardstyle",
+   "artistes": [
+    "Kokwak"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3n08ANchxXbjik7CkUG0bH",
+   "hdrr_url": "https://www.hdrr.info/tracks/last-christmas-hardstyle-4"
+  },
+  {
+   "titol": "The Dancefloor",
+   "artistes": [
+    "Akyra"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2bzfoFGnWOJQPcMrey0exs",
+   "hdrr_url": "https://www.hdrr.info/tracks/the-dancefloor"
+  },
+  {
+   "titol": "The Future Is Here",
+   "artistes": [
+    "K1"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1zZnIlQihuPjZQizbiKOEB",
+   "hdrr_url": "https://www.hdrr.info/tracks/the-future-is-here-2"
+  },
+  {
+   "titol": "Loose Control - Original Mix",
+   "artistes": [
+    "Raffaele Del Zingaro"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6H73ZSRecwKZSlaQ2OfnbK",
+   "hdrr_url": "https://www.hdrr.info/tracks/loose-control-original-mix"
+  },
+  {
+   "titol": "DOMIN8",
+   "artistes": [
+    "Storah",
+    "Point Break"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1ONLyJFgSbnuqZT5iVqc2c",
+   "hdrr_url": "https://www.hdrr.info/tracks/domin8"
+  },
+  {
+   "titol": "A-Nyah - Original Mix",
+   "artistes": [
+    "Raffaele Del Zingaro"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1fEn5ip1NPxSQNdKBWD57n",
+   "hdrr_url": "https://www.hdrr.info/tracks/a-nyah-original-mix"
+  },
+  {
+   "titol": "Hardmusic",
+   "artistes": [
+    "Devotion",
+    "NRV"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4VcymNnp6413dxEkv74XZ2",
+   "hdrr_url": "https://www.hdrr.info/tracks/hardmusic"
+  },
+  {
+   "titol": "KICK & ROLL 5.0",
+   "artistes": [
+    "Vazooka"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-08",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1mpPephDTirBpdyvzkVXiS",
+   "hdrr_url": "https://www.hdrr.info/tracks/kick-roll-5-0"
+  }
+ ],
+ "resta": [
+  {
+   "titol": "Last Christmas - Hardstyle",
+   "artistes": [
+    "Kokwak"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Loose Control - Original Mix",
+   "artistes": [
+    "Raffaele Del Zingaro"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Lost In Tokyo",
+   "artistes": [
+    "OMNI"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Penguin",
+   "artistes": [
+    "Dirty Workz",
+    "Twisted Melodiez",
+    "Say Sakura"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Symphony Of Memories",
+   "artistes": [
+    "Wasted",
+    "Fenyn"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "The Dancefloor",
+   "artistes": [
+    "Akyra"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "The Future Is Here",
+   "artistes": [
+    "K1"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  }
+ ],
  "estadistiques": {
-  "llegits": 20,
-  "del_dia": 0,
-  "despres_filtre": 0,
+  "llegits": 40,
+  "del_dia": 10,
+  "despres_filtre": 10,
   "artistes_top100": 132,
   "temes_chart_propi": 11
  },
  "avisos": [
-  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log",
-  "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
+  "L'enllac dels temes no quadra del tot amb els titols (11/20); reviso al log"
  ]
 }
