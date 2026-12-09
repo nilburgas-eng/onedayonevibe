@@ -3541,6 +3541,18 @@
     }
    ],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-09",
+   "executat": "2026-12-09T13:35:13+00:00",
+   "afegits": [
+    {
+     "titol": "PENGUIN",
+     "spotify_id": "72RoFqrk0N8xNHlh6jRRsg",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
