@@ -119,27 +119,86 @@ inici = float(TIMESTAMP_MANUAL) if TIMESTAMP_MANUAL not in ('', None) else 0.0
 nom_net = NOM.replace("'", "").replace('"', '')
 artista_net = ARTISTA.replace("'", "").replace('"', '')
 
-mida_linia3 = ajustar_text(f"{nom_net} {verb}", FONT_EXTRABOLD, AMPLE_MAX_LINIA, MIDES_LINIA3)
+def retallar_text(text, font_path, ample_max, mida):
+    """Si el text no hi cap ni a la mida minima, el retalla i hi posa '...' (aixi mai surt de la targeta)."""
+    text = text.strip()
+    if amplada_text(text, font_path, mida) <= ample_max:
+        return text
+    while len(text) > 1 and amplada_text(text + "...", font_path, mida) > ample_max:
+        text = text[:-1].rstrip()
+    return text + "..."
 
-box_h = 260 if mostrar_artista else 210
+# linia del tema: si "TEMA WAS RELEASED" hi cap en una sola linia (mida >= 40) es deixa aixi;
+# si no, el nom del tema va a una linia i "WAS RELEASED" a la seguent (abans el text sortia de la targeta)
+MIDA_MIN_UNA_LINIA = 40
+una_linia = f"{nom_net} {verb}"
+mida_una = ajustar_text(una_linia, FONT_EXTRABOLD, AMPLE_MAX_LINIA, MIDES_LINIA3)
+if amplada_text(una_linia, FONT_EXTRABOLD, mida_una) <= AMPLE_MAX_LINIA and mida_una >= MIDA_MIN_UNA_LINIA:
+    linies_tema = [(una_linia, mida_una)]
+else:
+    mides_nom = [58, 52, 46, 40, 34, 30, 26]
+    mida_nom = ajustar_text(nom_net, FONT_EXTRABOLD, AMPLE_MAX_LINIA, mides_nom)
+    linies_tema = [(retallar_text(nom_net, FONT_EXTRABOLD, AMPLE_MAX_LINIA, mida_nom), mida_nom), (verb, 44)]
+
+# la linia de l'artista tambe s'ajusta (abans podia sortir de la targeta si hi havia molts artistes)
+mida_artista = 32
+artista_txt = artista_net
+if mostrar_artista:
+    mida_artista = ajustar_text(artista_net, FONT_MEDIUM, AMPLE_MAX_LINIA, [32, 28, 24, 21])
+    artista_txt = retallar_text(artista_net, FONT_MEDIUM, AMPLE_MAX_LINIA, mida_artista)
 
 txt = []
+tx = BOX_X + BARRA_W + 30
+y_cursor = BOX_Y + 150
+linies_dt = []
+for text_l, mida_l in linies_tema:
+    linies_dt.append(f"drawtext=fontfile='{FONT_EXTRABOLD}':text='{text_l}':fontsize={mida_l}:fontcolor=white:borderw=2:bordercolor=black@0.7:shadowx=0:shadowy=2:x={tx}:y={y_cursor}")
+    y_cursor += int(mida_l * 1.2)
+y_artista = y_cursor + 6
+if mostrar_artista:
+    box_h = (y_artista - BOX_Y) + mida_artista + 20
+else:
+    box_h = (y_cursor - BOX_Y) + 22
+box_h = max(box_h, 210)
+
 txt.append(f"drawbox=x={BOX_X}:y={BOX_Y}:w={BOX_W}:h={box_h}:color=black@0.78:t=fill:replace=1")
 txt.append(f"drawbox=x={BOX_X}:y={BOX_Y}:w={BARRA_W}:h={box_h}:color={COLOR_ACCENT}:t=fill:replace=1")
-
-tx = BOX_X + BARRA_W + 30
 txt.append(f"drawtext=fontfile='{FONT_SEMIBOLD}':text='ON THIS DAY':fontsize=34:fontcolor=white@0.85:borderw=1:bordercolor=black@0.5:x={tx}:y={BOX_Y+30}")
 txt.append(f"drawtext=fontfile='{FONT_EXTRABOLD}':text='{anys} YEARS AGO':fontsize=64:fontcolor={COLOR_ACCENT}:borderw=2:bordercolor=black@0.7:shadowx=0:shadowy=2:x={tx}:y={BOX_Y+75}")
-txt.append(f"drawtext=fontfile='{FONT_EXTRABOLD}':text='{nom_net} {verb}':fontsize={mida_linia3}:fontcolor=white:borderw=2:bordercolor=black@0.7:shadowx=0:shadowy=2:x={tx}:y={BOX_Y+150}")
+txt.extend(linies_dt)
 if mostrar_artista:
-    txt.append(f"drawtext=fontfile='{FONT_MEDIUM}':text='{artista_net}':fontsize=32:fontcolor=white@0.75:borderw=1:bordercolor=black@0.5:x={tx}:y={BOX_Y+215}")
+    txt.append(f"drawtext=fontfile='{FONT_MEDIUM}':text='{artista_txt}':fontsize={mida_artista}:fontcolor=white@0.75:borderw=1:bordercolor=black@0.5:x={tx}:y={y_artista}")
 
 txt_str = ",".join(txt)
 
+# --- barres negres que ja venen dins del video font ---
+# alguns videos de YouTube porten franges negres a dalt i a baix; escalar-los "a omplir" no les treu.
+# Es detecten amb cropdetect (unio de 4 s de fotogrames, per no tallar mai contingut) i es retallen abans d'omplir 9:16.
+def detectar_barres(path, inici_s):
+    try:
+        pr = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                             "-of", "csv=p=0:s=x", path], capture_output=True, text=True, timeout=60)
+        W, H = map(int, pr.stdout.strip().split("x")[:2])
+        r = subprocess.run(["ffmpeg", "-ss", str(inici_s), "-t", "4", "-i", path, "-vf", "cropdetect=limit=24:round=2:reset=0",
+                            "-an", "-f", "null", "-"], capture_output=True, text=True, timeout=180)
+        crops = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", r.stderr)
+        if not crops:
+            return None
+        w, h, x, y = map(int, crops[-1])
+        tret = 1 - (w * h) / (W * H)
+        if tret < 0.06 or w < 0.3 * W or h < 0.3 * H:
+            return None
+        print(f"Barres negres detectades al video font ({W}x{H}): es retalla a {w}x{h} (+{x},+{y}), {tret*100:.0f}% de la imatge")
+        return f"crop={w}:{h}:{x}:{y},"
+    except Exception as e:
+        print(f"   (no s'han pogut detectar barres negres: {e})")
+        return None
+
 # la targeta es dibuixa en una capa transparent apart perque pugui entrar amb fade + lliscament
 entrada = f"min(1,max(0,(t-{T_ENTRADA})/{D_ENTRADA}))"
+retall = detectar_barres(video_path, inici) or ""
 fc = (
-    "[0:v]scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,"
+    f"[0:v]{retall}scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,"
     "crop=1080:1920:(iw-1080)/2:(ih-1920)/2,unsharp=5:5:0.4:5:5:0.0[bg];"
     "[bg]fps=30,format=yuv420p[colored];"
     f"color=c=black@0.0:s=1080x1920:r=30:d={DURADA + 1},format=rgba,{txt_str},"
