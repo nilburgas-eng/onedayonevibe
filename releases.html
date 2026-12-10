@@ -139,7 +139,7 @@
 <script>
 const GITHUB_REPO = "nilburgas-eng/onedayonevibe";
 const TAG = "releases_generat";
-const PLAYLIST_PER_DEFECTE = "OneDayOneVibe | Daily Hard Dance Releases";
+const PLAYLIST_PER_DEFECTE = "ODOV | Daily Hard Dance Releases";
 let GITHUB_TOKEN = '';
 try { GITHUB_TOKEN = localStorage.getItem('github_token') || ''; } catch (e) {}
 let cand = null;
@@ -153,7 +153,10 @@ window.onload = function() {
     }
     let nom = PLAYLIST_PER_DEFECTE;
     try { nom = localStorage.getItem('releases_playlist_nom') || nom; } catch (e) {}
+    // migra el nom antic guardat al navegador (OneDayOneVibe | ...) al nou prefix ODOV | ...
+    nom = nom.replace(/^OneDayOneVibe\s*\|/, 'ODOV |');
     document.getElementById('f-playlist').value = nom;
+    desarPlaylist();
 };
 
 function esc(t) {
