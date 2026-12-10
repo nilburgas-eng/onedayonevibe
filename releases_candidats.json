@@ -1,9 +1,229 @@
 {
  "data": "2026-12-10",
- "generat": "2026-12-10T02:56:54+00:00",
+ "generat": "2026-12-10T22:59:18+00:00",
  "font": "hdrr.info",
- "candidats": [],
+ "candidats": [
+  {
+   "titol": "HEY BABY (Ooh Ahh)",
+   "artistes": [
+    "MJU",
+    "PAPAS JNR"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 21.0,
+   "motius": [
+    "MJU: #59 al Top 100 de HDRR (+21.0)"
+   ],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/hey-baby-ooh-ahh",
+   "spotify_id": "3ID5bOR463j2EMGEFQ9FVq",
+   "spotify_url": "https://open.spotify.com/track/3ID5bOR463j2EMGEFQ9FVq",
+   "popularitat_hdrr": 0,
+   "isrc": "QTA882650628",
+   "portada": "https://www.hdrr.info/media/img/covers/480/mju-hey-baby-ooh-ahh-cover-art-ff03bd54.webp"
+  },
+  {
+   "titol": "goodbye",
+   "artistes": [
+    "Thyron"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-10",
+   "punts": 10.0,
+   "motius": [
+    "Thyron: #81 al Top 100 de HDRR (+10.0)"
+   ],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/goodbye-21",
+   "spotify_id": "6Q7hRpAy5NCTsxSlJsrCMs",
+   "spotify_url": "https://open.spotify.com/track/6Q7hRpAy5NCTsxSlJsrCMs",
+   "popularitat_hdrr": 0,
+   "isrc": "NLS762600455",
+   "portada": "https://www.hdrr.info/media/img/covers/480/thyron-goodbye-cover-art-71fae41f.webp"
+  },
+  {
+   "titol": "FEEL LOVE",
+   "artistes": [
+    "Kennjo",
+    "Luden"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/feel-love-5",
+   "spotify_id": "6ci8Aa6sfg1MNHhS2o7O5F",
+   "spotify_url": "https://open.spotify.com/track/6ci8Aa6sfg1MNHhS2o7O5F",
+   "popularitat_hdrr": 0,
+   "isrc": "NLG3W2600173",
+   "portada": "https://www.hdrr.info/media/img/covers/480/kennjo-feel-love-cover-art-25d91b50.webp"
+  },
+  {
+   "titol": "Hey Oh",
+   "artistes": [
+    "K-Style",
+    "Leny B"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": true,
+   "hdrr_url": "https://www.hdrr.info/tracks/hey-oh",
+   "spotify_id": "45pnX3uZWGKVkXlNYtV6QR",
+   "spotify_url": "https://open.spotify.com/track/45pnX3uZWGKVkXlNYtV6QR",
+   "popularitat_hdrr": 0,
+   "isrc": "QTAF82687678",
+   "portada": "https://www.hdrr.info/media/img/covers/480/k-style-hey-oh-cover-art-2a18be17.webp"
+  }
+ ],
  "tots": [
+  {
+   "titol": "HEY BABY (Ooh Ahh)",
+   "artistes": [
+    "MJU",
+    "PAPAS JNR"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 21.0,
+   "versio": false,
+   "spotify_id": "3ID5bOR463j2EMGEFQ9FVq",
+   "hdrr_url": "https://www.hdrr.info/tracks/hey-baby-ooh-ahh"
+  },
+  {
+   "titol": "goodbye",
+   "artistes": [
+    "Thyron"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-10",
+   "punts": 10.0,
+   "versio": false,
+   "spotify_id": "6Q7hRpAy5NCTsxSlJsrCMs",
+   "hdrr_url": "https://www.hdrr.info/tracks/goodbye-21"
+  },
+  {
+   "titol": "Fiyaaah! 2K26",
+   "artistes": [
+    "The Prophet",
+    "Lekkerfaces",
+    "Dutch Movement"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "55tNqhZbcSVj28tVs2CSH6",
+   "hdrr_url": "https://www.hdrr.info/tracks/fiyaaah-2k26"
+  },
+  {
+   "titol": "MEMORIES",
+   "artistes": [
+    "Adjuzt",
+    "BMBERJCK"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3AKdk4Vs1P2I8sVdWIrJYD",
+   "hdrr_url": "https://www.hdrr.info/tracks/memories-50"
+  },
+  {
+   "titol": "Hey Oh",
+   "artistes": [
+    "K-Style",
+    "Leny B"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "45pnX3uZWGKVkXlNYtV6QR",
+   "hdrr_url": "https://www.hdrr.info/tracks/hey-oh"
+  },
+  {
+   "titol": "HAMMER & CHAINS4W",
+   "artistes": [
+    "Yuta Imai",
+    "N4Gi"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6Rt0fkqGzrZedNgjDLBQOt",
+   "hdrr_url": "https://www.hdrr.info/tracks/hammer-chains4w"
+  },
+  {
+   "titol": "HALO",
+   "artistes": [
+    "Yuta Imai"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0cQlZCct1EGGBbhYeoV7VA",
+   "hdrr_url": "https://www.hdrr.info/tracks/halo-9"
+  },
+  {
+   "titol": "MAKE HER LOSE IT",
+   "artistes": [
+    "ONYX"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "5wRam3BwmtffjXSMavx2yh",
+   "hdrr_url": "https://www.hdrr.info/tracks/make-her-lose-it"
+  },
+  {
+   "titol": "FEEL LOVE",
+   "artistes": [
+    "Kennjo",
+    "Luden"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6ci8Aa6sfg1MNHhS2o7O5F",
+   "hdrr_url": "https://www.hdrr.info/tracks/feel-love-5"
+  },
+  {
+   "titol": "Make Ya Body Move",
+   "artistes": [
+    "Sam Jayden"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0Oe7JYnIw9sk3XkpEUkATf",
+   "hdrr_url": "https://www.hdrr.info/tracks/make-ya-body-move"
+  },
+  {
+   "titol": "Cocaine MF - Incult Remix",
+   "artistes": [
+    "Incult",
+    "DJ Duro"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-10",
+   "punts": -11.0,
+   "versio": true,
+   "spotify_id": "4Rr8aO15owQbxvKi3UiehY",
+   "hdrr_url": "https://www.hdrr.info/tracks/cocaine-mf-incult-remix"
+  },
   {
    "titol": "Penguin",
    "artistes": [
@@ -19,18 +239,6 @@
    "hdrr_url": "https://www.hdrr.info/tracks/penguin"
   },
   {
-   "titol": "Lost In Tokyo",
-   "artistes": [
-    "OMNI"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-09",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "1OAhIQs77sEANetsc1wv7g",
-   "hdrr_url": "https://www.hdrr.info/tracks/lost-in-tokyo"
-  },
-  {
    "titol": "Symphony Of Memories",
    "artistes": [
     "Wasted",
@@ -42,6 +250,18 @@
    "versio": false,
    "spotify_id": "5dGrhmybOFynu8QeDzFttL",
    "hdrr_url": "https://www.hdrr.info/tracks/symphony-of-memories"
+  },
+  {
+   "titol": "Lost In Tokyo",
+   "artistes": [
+    "OMNI"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-09",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1OAhIQs77sEANetsc1wv7g",
+   "hdrr_url": "https://www.hdrr.info/tracks/lost-in-tokyo"
   },
   {
    "titol": "Last Christmas - Hardstyle",
@@ -130,16 +350,86 @@
    "hdrr_url": "https://www.hdrr.info/tracks/hardmusic"
   }
  ],
- "resta": [],
+ "resta": [
+  {
+   "titol": "Fiyaaah! 2K26",
+   "artistes": [
+    "The Prophet",
+    "Lekkerfaces",
+    "Dutch Movement"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "HALO",
+   "artistes": [
+    "Yuta Imai"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "HAMMER & CHAINS4W",
+   "artistes": [
+    "Yuta Imai",
+    "N4Gi"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Hey Oh",
+   "artistes": [
+    "K-Style",
+    "Leny B"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "MAKE HER LOSE IT",
+   "artistes": [
+    "ONYX"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Make Ya Body Move",
+   "artistes": [
+    "Sam Jayden"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "MEMORIES",
+   "artistes": [
+    "Adjuzt",
+    "BMBERJCK"
+   ],
+   "genere": "Rawstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Cocaine MF - Incult Remix",
+   "artistes": [
+    "Incult",
+    "DJ Duro"
+   ],
+   "genere": "Hardstyle",
+   "punts": -11.0
+  }
+ ],
  "estadistiques": {
-  "llegits": 40,
-  "del_dia": 0,
-  "despres_filtre": 0,
-  "artistes_top100": 132,
+  "llegits": 60,
+  "del_dia": 11,
+  "despres_filtre": 11,
+  "artistes_top100": 128,
   "temes_chart_propi": 11
  },
  "avisos": [
-  "L'enllac dels temes no quadra del tot amb els titols (11/20); reviso al log",
-  "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
+  "L'enllac dels temes no quadra del tot amb els titols (10/20); reviso al log"
  ]
 }
