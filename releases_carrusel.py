@@ -40,7 +40,8 @@ if isinstance(artistes, list):
     artistes = ', '.join(artistes)
 artistes = artistes.strip()
 etiqueta = (D.get('etiqueta') if D.get('etiqueta') is not None else 'HARD DANCE').strip()
-playlist_nom = (D.get('playlist_nom') or 'OneDayOneVibe | Daily Hard Dance Releases').strip()
+playlist_nom = (D.get('playlist_nom') or 'ODOV | Daily Hard Dance Releases').strip()
+playlist_nom = playlist_nom.replace('OneDayOneVibe |', 'ODOV |', 1) if playlist_nom.startswith('OneDayOneVibe |') else playlist_nom
 try:
     numero = int(D.get('numero') or 0)
 except Exception:
