@@ -84,7 +84,7 @@ jobs:
 
       - name: Pujar video final a GitHub Releases
         env:
-          GITHUB_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 << 'PYEOF'
           import os, requests
@@ -127,7 +127,7 @@ jobs:
       - name: Pujar portada a GitHub Releases
         if: success()
         env:
-          GITHUB_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 << 'PYEOF'
           import os, glob, requests
