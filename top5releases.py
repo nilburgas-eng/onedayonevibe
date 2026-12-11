@@ -421,13 +421,33 @@ for track in tracks:
         print(f"   Sense portada (marcat manualment)")
 
     # ---------- CANCO (audio SEMPRE d'aqui, i visual per defecte tambe) ----------
+    FORMAT_YT = 'bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best'
+    PAD_SECCIO = 5.0           # segons de marge abans i despres del tram quan es baixa nomes un tros
+    offset_seccio = None       # si es baixa nomes un tros: segon dins del fitxer on comença el tram
     if yt_url:
         print(f"   URL manual: {yt_url}")
-        ret = os.system(f'yt-dlp -f "bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{yt_url}" --no-playlist -q')
+        ret = 1
+        if timestamp_manual is not None:
+            # Baixa NOMES el tram necessari (en lloc del video/set sencer)
+            s0 = max(0.0, float(timestamp_manual) - PAD_SECCIO)
+            s1 = float(timestamp_manual) + durada * 1.1 + PAD_SECCIO
+            print(f"   Baixo nomes el tram {int(s0//60):02d}:{int(s0%60):02d} - {int(s1//60):02d}:{int(s1%60):02d}")
+            if os.path.exists(video_path):
+                os.remove(video_path)
+            ret = os.system(f'yt-dlp -f "{FORMAT_YT}" --download-sections "*{s0:.2f}-{s1:.2f}" --force-keyframes-at-cuts --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{yt_url}" --no-playlist -q')
+            if ret == 0 and os.path.exists(video_path) and os.path.getsize(video_path) > 10000:
+                offset_seccio = float(timestamp_manual) - s0
+            else:
+                print("   AVIS: no s'ha pogut baixar nomes el tram, baixo el video sencer")
+                ret = 1
+        if ret != 0:
+            if os.path.exists(video_path):
+                os.remove(video_path)
+            ret = os.system(f'yt-dlp -f "{FORMAT_YT}" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{yt_url}" --no-playlist -q')
     else:
         font_cerca = f"ytsearch1:{artista} {nom} official audio"
         print(f"   Cerca: {artista} {nom}")
-        ret = os.system(f'yt-dlp -f "bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{font_cerca}" --no-playlist -q')
+        ret = os.system(f'yt-dlp -f "{FORMAT_YT}" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{font_cerca}" --no-playlist -q')
 
     if ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 10000:
         print(f"   No s'ha trobat cap font d'audio - usant portada")
@@ -450,6 +470,8 @@ for track in tracks:
     if timestamp_manual is not None:
         inici = float(timestamp_manual)
         print(f"   Timestamp manual: {int(inici//60):02d}:{int(inici%60):02d}")
+        if offset_seccio is not None:
+            inici = offset_seccio      # el fitxer baixat nomes conte el tram: el segon dins del fitxer
     else:
         inici = 30.0
     inici = max(0, min(inici, duracio_total - durada - 0.5))
