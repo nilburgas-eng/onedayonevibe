@@ -102,7 +102,7 @@ jobs:
 
       - name: Pujar video final a GitHub Releases
         env:
-          GITHUB_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 << 'PYEOF'
           import os, requests
