@@ -33,6 +33,7 @@ STICKER_SAVE = os.path.join(HERE, "sticker_save.png")
 LOGO = os.path.join(HERE, "logo.png")
 
 MAX_SEGONS = 60
+HOOK_Y = int(float(os.environ.get("HOOK_Y", "230") or 230))   # y de la 1a linia del hook (la 2a va 62 px mes avall)
 FPS = 30
 
 
@@ -83,15 +84,15 @@ PLATES = {
     "xp": dict(plate="nostalgia_plate_crt.jpg", quad=[(112, 510), (727, 539), (718, 973), (120, 1013)], inset=0.006,
                amb=(0.80, 0.74, 0.68), crt=True, screen=(1440, 1080), eq="brightness=0.03:contrast=1.08:saturation=1.28:gamma=0.93",
                flicker=0.008, blur=1.0, halo=0.60, bloom_s=14, bloom=0.26, deg=(608, 1080), noise=9, unsharp="3:3:0.6",
-               cam=(500, 900, 1.06, 1.13), sticker_y=1262, note=(300, 1215)),
+               cam=(1.05, 1.45, 900), sticker_y=1315, note=(300, 1215)),
     "vista": dict(plate="nostalgia_plate_hp.jpg", quad=[(56, 434), (847, 452), (836, 931), (71, 952)], inset=0.003,
                   amb=(0.80, 0.76, 0.72), crt=False, screen=(1440, 900), eq="brightness=0.02:contrast=1.06:saturation=1.18:gamma=0.95",
                   flicker=0.005, blur=0.7, halo=0.55, bloom_s=12, bloom=0.20, deg=(640, 1138), noise=8, unsharp="3:3:0.5",
-                  cam=(520, 470, 1.06, 1.13), sticker_y=1280, note=(250, 1220), shade_r=5, shade_v=0.16),
+                  cam=(1.04, 1.16, 880), sticker_y=1285, note=(250, 1220), shade_r=5, shade_v=0.16),
     "w7": dict(plate="nostalgia_plate_benq.jpg", quad=[(34, 505), (889, 510), (880, 973), (43, 985)], inset=0.003,
                amb=(0.70, 0.68, 0.66), crt=False, screen=(1280, 720), eq="brightness=0.02:contrast=1.06:saturation=1.18:gamma=0.95",
                flicker=0.005, blur=0.7, halo=0.55, bloom_s=12, bloom=0.20, deg=(640, 1138), noise=8, unsharp="3:3:0.5",
-               cam=(540, 960, 1.012, 1.025), sticker_y=1215, note=(250, 1170), shade_r=4, shade_v=0.14),
+               cam=(1.0, 1.07, 900), sticker_y=1225, note=(250, 1170), shade_r=4, shade_v=0.14),
 }
 
 # =====================================================================  entrada
@@ -477,7 +478,7 @@ def prep_plate(key, cfg, promo):
 
 def hookgrad():
     y = np.arange(1920, dtype="float32")
-    a = 140 * np.clip(1 - y / 520.0, 0, 1) ** 1.3
+    a = 140 * np.clip(1 - y / 640.0, 0, 1) ** 1.3
     arr = np.zeros((1920, 1080, 4), "uint8")
     arr[..., 3] = a[:, None].astype("uint8")
     Image.fromarray(arr, "RGBA").save(W("hookgrad.png"))
@@ -490,12 +491,12 @@ def escriu(path, text):
 
 
 def hook_drawtext(lines):
-    """Cadena de filtres drawtext (retorna '' si no hi ha hook). Les linies van a y=138 i y=200."""
+    """Cadena de filtres drawtext (retorna '' si no hi ha hook). La 1a linia va a HOOK_Y, la 2a 62 px mes avall."""
     out = []
     for i, ln in enumerate(lines[:2]):
         p = escriu(W(f"hook{i}.txt"), ln)
         out.append(f"drawtext=fontfile={FONT}:textfile={p}:expansion=none:fontsize=54:fontcolor=white:shadowcolor=black@0.9:shadowx=3:shadowy=3:"
-                   f"x=(w-text_w)/2:y={138 + 62 * i}")
+                   f"x=(w-text_w)/2:y={HOOK_Y + 62 * i}")
     return ",".join(out)
 
 
@@ -558,8 +559,10 @@ def comp_pov(key, screen_mp4, out, D, hl, promo):
     if cfg["crt"]:
         ins_a += ["-loop", "1", "-framerate", "30", "-i", W("band_tall.png")]
     cmdA = ["ffmpeg", "-v", "error"] + ins_a + ["-filter_complex_script", W("compA.txt"), "-map", "[o]", "-t", f"{D:.3f}", "-r", str(FPS), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
-    px, py, z0, z1 = cfg["cam"]
-    cmdC = [sys.executable, os.path.join(HERE, "nostalgia_cam.py"), f"{D:.3f}", str(px), str(py), str(z0), str(z1)]
+    z0, z1, ty = cfg["cam"]
+    scx = sum(p[0] for p in q) / 4
+    scy = sum(p[1] for p in q) / 4
+    cmdC = [sys.executable, os.path.join(HERE, "nostalgia_cam.py"), f"{D:.3f}", f"{scx:.1f}", f"{scy:.1f}", "540", str(ty), str(z0), str(z1)]
     cmdB = (["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "30", "-i", "-", "-i", screen_mp4,
              "-loop", "1", "-framerate", "30", "-i", W("hookgrad.png"), "-loop", "1", "-framerate", "30", "-i", STICKER_PLAYLIST,
              "-loop", "1", "-framerate", "30", "-i", STICKER_SAVE, "-filter_complex_script", W("compB.txt"),
