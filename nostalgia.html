@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>onedayonevibe — Hardstyle Nostalgia</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d0d0d; color: #fff; min-height: 100vh; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px 0; }
+    h1 { font-size: 28px; font-weight: 800; color: #00BFFF; margin-bottom: 4px; }
+    .subtitle { font-size: 14px; color: #666; margin-bottom: 30px; }
+    .card { background: #1a1a1a; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .card h2 { font-size: 14px; font-weight: 600; color: #00BFFF; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+    label { display: block; font-size: 13px; color: #999; margin-bottom: 6px; }
+    input, select, textarea { width: 100%; background: #2a2a2a; border: 1px solid #333; border-radius: 8px; padding: 12px; color: #fff; font-size: 15px; margin-bottom: 14px; outline: none; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { border-color: #00BFFF; }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+    input[type=range] { padding: 0; height: 28px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .hint { font-size: 12px; color: #666; margin-top: -8px; margin-bottom: 14px; line-height: 1.5; }
+    .resum { background: #222; border-left: 4px solid #00BFFF; border-radius: 8px; padding: 12px 14px; font-size: 14px; line-height: 1.6; margin-bottom: 4px; }
+    .resum.error { border-left-color: #ff4444; color: #ff8888; }
+    .resum.avis { border-left-color: #ffb300; color: #ffd27a; }
+    .btn { width: 100%; padding: 16px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; border: none; margin-bottom: 12px; }
+    .btn:active { opacity: 0.8; }
+    .btn-green { background: #1DB954; color: #000; }
+    .btn-blue { background: #00BFFF; color: #000; }
+    .btn-secondary { background: #2a2a2a; color: #fff; border: 1px solid #444; }
+    .btn-danger { background: #ff4444; color: #fff; }
+    .btn-small { padding: 11px; font-size: 14px; }
+    .status { background: #1a1a1a; border-radius: 12px; padding: 16px; margin-bottom: 16px; display: none; }
+    .status.visible { display: block; }
+    .status-text { font-size: 14px; line-height: 1.6; }
+    .status-ok { color: #00ff88; }
+    .status-error { color: #ff4444; }
+    .status-info { color: #00BFFF; }
+    .llista { max-height: 260px; overflow-y: auto; border: 1px solid #333; border-radius: 8px; margin-bottom: 14px; background: #222; }
+    .tema { padding: 11px 12px; border-bottom: 1px solid #2c2c2c; font-size: 14px; line-height: 1.35; cursor: pointer; }
+    .tema:active, .tema.sel { background: #00394d; }
+    .tema .any { color: #00BFFF; font-weight: 700; margin-right: 8px; }
+    .tema .remix { color: #ffb300; font-size: 11px; margin-left: 6px; }
+    .tema.fet { opacity: 0.45; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip { padding: 6px 11px; border-radius: 16px; background: #2a2a2a; border: 1px solid #3a3a3a; font-size: 13px; color: #ccc; cursor: pointer; }
+    .chip.on { background: #00BFFF; color: #000; border-color: #00BFFF; font-weight: 700; }
+    .check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #ccc; margin-bottom: 14px; }
+    .check input { width: 22px; height: 22px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>@onedayonevibe</h1>
+    <p class="subtitle">Hardstyle Nostalgia — un vídeo per tema, ambientat a la seva època</p>
+
+    <div class="card">
+        <h2>1 · El tema</h2>
+        <input type="text" id="cerca" placeholder="Cerca a la playlist (artista o títol)..." oninput="pintarLlista()" />
+        <div class="chips" id="chips"></div>
+        <div class="llista" id="llista"></div>
+        <div class="row">
+            <div>
+                <label>Artista</label>
+                <input type="text" id="artista" oninput="actualitzarTot()" />
+            </div>
+            <div>
+                <label>Any</label>
+                <input type="text" id="any" inputmode="numeric" placeholder="2012" oninput="actualitzarTot()" />
+            </div>
+        </div>
+        <label>Títol</label>
+        <input type="text" id="titol" oninput="actualitzarTot()" />
+        <div id="resumTema" class="resum">Tria un tema de la llista.</div>
+    </div>
+
+    <div class="card">
+        <h2>2 · El clip</h2>
+        <label>Enllaç de YouTube (videoclip o directe del tema)</label>
+        <input type="text" id="url" placeholder="https://youtu.be/..." oninput="alUrlCanviat()" />
+        <button class="btn btn-blue btn-small" onclick="cercarYoutube()">🔎 Cercar el clip a YouTube</button>
+        <div class="row">
+            <div>
+                <label>Des de (mm:ss)</label>
+                <input type="text" id="inici" placeholder="1:23" oninput="actualitzarTot()" />
+            </div>
+            <div>
+                <label>Fins a (mm:ss)</label>
+                <input type="text" id="fi" placeholder="1:36" oninput="actualitzarTot()" />
+            </div>
+        </div>
+        <p class="hint">El tram ha de ser de 8 a 45 s (l'ideal són 12-15 s). La barra de progrés del reproductor arrenca al punt real del tema.</p>
+        <div id="resumClip" class="resum">Omple l'enllaç i els minuts.</div>
+    </div>
+
+    <div class="card">
+        <h2>3 · L'aspecte</h2>
+        <label>Estil (només èpoques 2002-2013)</label>
+        <select id="estil" onchange="actualitzarTot()">
+            <option value="pov">POV: l'ordinador filmat a l'època</option>
+            <option value="display">Pantalla plana (sense càmera)</option>
+        </select>
+        <label>Format</label>
+        <select id="format" onchange="actualitzarTot()">
+            <option value="auto">Automàtic segons l'any (2014+ → hook)</option>
+            <option value="hook">Forçar format hook (clip a pantalla completa)</option>
+        </select>
+        <div id="cropBox" style="display:none;">
+            <label>Enquadrament horitzontal (clip 16:9 → 9:16): <span id="cropVal">50</span>%</label>
+            <input type="range" id="crop" min="0" max="100" value="50" oninput="document.getElementById('cropVal').textContent=this.value" />
+        </div>
+        <label>Hook (text de dalt)</label>
+        <select id="hook" onchange="actualitzarTot()">
+            <option value="was_something">{any} hardstyle sound was something</option>
+            <option value="sounded">This is what {any} sounded like</option>
+            <option value="hits">{any} hardstyle hits different</option>
+            <option value="pov">POV: it's {any} and this just dropped</option>
+            <option value="there">If you know this, you were there in {any}</option>
+            <option value="lliure">Text lliure...</option>
+            <option value="none">Sense hook</option>
+        </select>
+        <div id="hookLliureBox" style="display:none;">
+            <input type="text" id="hookText" placeholder="El teu text (usa una coma o ↵ per partir en 2 línies)" oninput="actualitzarTot()" />
+        </div>
+        <p class="hint" id="hookHint"></p>
+        <label>Promoció de la playlist</label>
+        <select id="promo" onchange="actualitzarTot()">
+            <option value="direct">Directa: stickers "Playlist in bio" i "Save playlist" a la meitat</option>
+            <option value="subtle">Subtil: post-it "playlist in bio" a l'escena</option>
+            <option value="none">Cap</option>
+        </select>
+    </div>
+
+    <div class="card">
+        <h2>4 · Descripció per TikTok</h2>
+        <label>Pregunta (línia 1)</label>
+        <select id="pregunta" onchange="generarDescripcio()"></select>
+        <div class="check"><input type="checkbox" id="censura" checked onchange="generarDescripcio()" /><span>Censurar paraules fortes del títol (b*tch...)</span></div>
+        <textarea id="descripcio" readonly></textarea>
+        <button class="btn btn-secondary btn-small" onclick="copiarDescripcio()">📋 Copiar descripció</button>
+    </div>
+
+    <div id="status" class="status">
+        <div id="status-text" class="status-text"></div>
+    </div>
+
+    <button class="btn btn-green" onclick="generarVideo()">🎬 Generar vídeo</button>
+
+    <div class="card">
+        <h2>⬇️ Descarregar / Esborrar</h2>
+        <button class="btn btn-secondary" onclick="veureEstat()">📊 Consultar estat</button>
+        <button class="btn btn-secondary" onclick="descarregarFinal()">⬇️ Descarregar vídeo final</button>
+        <button class="btn btn-danger" onclick="esborrarRelease()">🗑️ Esborrar Release</button>
+        <button class="btn btn-secondary" onclick="canviarToken()">🔑 Canviar token</button>
+    </div>
+</div>
+
+<script>
+const GITHUB_REPO = "nilburgas-eng/onedayonevibe";
+const TAG = "nostalgia_generat";
+const FITXER = "nostalgia_final.mp4";
+const MIN_SEGONS = 8;
+const MAX_SEGONS = 45;
+let GITHUB_TOKEN = localStorage.getItem('github_token') || '';
+let TEMES = [];
+let FETS = [];
+let filtreAny = 'tots';
+let seleccionat = null;
+try { FETS = JSON.parse(localStorage.getItem('nostalgia_fets') || '[]'); } catch (e) { FETS = []; }
+
+const HOOKS = {
+    was_something: "{y} hardstyle sound was something",
+    sounded: "This is what {y} sounded like",
+    hits: "{y} hardstyle hits different",
+    pov: "POV: it's {y} and this just dropped",
+    there: "If you know this, you were there in {y}"
+};
+const PREGUNTES = [
+    "Who else was there in {y}? 🙌",
+    "Where were you when this dropped in {y}?",
+    "Which {y} track hits you the hardest? 👇",
+    "Tell me this doesn't hit different 🔥",
+    "Drop your favourite hardstyle year 👇",
+    "Who remembers this one? 🥹"
+];
+
+window.onload = async function() {
+    if (!GITHUB_TOKEN) {
+        GITHUB_TOKEN = prompt('Introdueix el teu GitHub Token:');
+        if (GITHUB_TOKEN) localStorage.setItem('github_token', GITHUB_TOKEN);
+    }
+    const sel = document.getElementById('pregunta');
+    PREGUNTES.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p; sel.appendChild(o); });
+    await carregarPlaylist();
+    actualitzarTot();
+};
+
+function canviarToken() {
+    const nou = prompt('Introdueix el nou GitHub Token:');
+    if (nou) { GITHUB_TOKEN = nou; localStorage.setItem('github_token', nou); mostrarStatus('✅ Token actualitzat!', 'ok'); }
+}
+
+function mostrarStatus(text, tipus) {
+    document.getElementById('status').classList.add('visible');
+    document.getElementById('status-text').innerHTML = `<span class="status-${tipus}">${text}</span>`;
+}
+
+// ------------------------------------------------------------------ playlist
+async function carregarPlaylist() {
+    try {
+        const r = await fetch('playlist_nostalgia.txt?x=' + Date.now());
+        const txt = await r.text();
+        TEMES = txt.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+            const m = l.match(/^(\d{4}|PENDENT)\s*\|\s*(.+)$/i);
+            if (!m) return null;
+            const resta = m[2];
+            const i = resta.indexOf(' - ');
+            return { any: m[1].toUpperCase() === 'PENDENT' ? '' : m[1], artista: i > 0 ? resta.slice(0, i) : '', titol: i > 0 ? resta.slice(i + 3) : resta, brut: resta };
+        }).filter(Boolean);
+    } catch (e) {
+        TEMES = [];
+        mostrarStatus('❌ No s\'ha pogut carregar la playlist (playlist_nostalgia.txt)', 'error');
+    }
+    pintarChips();
+    pintarLlista();
+}
+
+function epocaDe(y) {
+    if (!y) return '';
+    y = parseInt(y);
+    if (y <= 2007) return 'xp';
+    if (y <= 2010) return 'vista';
+    if (y <= 2013) return 'w7';
+    return 'hook';
+}
+const NOM_EPOCA = { xp: 'Windows XP · monitor CRT', vista: 'Windows Vista · pantalla LCD', w7: 'Windows 7 · YouTube 2012', hook: 'Format hook (sense setup)' };
+
+function pintarChips() {
+    const anys = [...new Set(TEMES.map(t => t.any || '?'))];
+    const el = document.getElementById('chips');
+    el.innerHTML = '';
+    ['tots', ...anys].forEach(a => {
+        const c = document.createElement('div');
+        c.className = 'chip' + (filtreAny === a ? ' on' : '');
+        c.textContent = a === 'tots' ? 'Tots' : (a === '?' ? 'Sense any' : a);
+        c.onclick = () => { filtreAny = a; pintarChips(); pintarLlista(); };
+        el.appendChild(c);
+    });
+}
+
+function esRemix(t) { return /remix|bootleg|remake|edit|mashup/i.test(t); }
+
+function pintarLlista() {
+    const q = document.getElementById('cerca').value.trim().toLowerCase();
+    const el = document.getElementById('llista');
+    el.innerHTML = '';
+    let n = 0;
+    TEMES.forEach((t, idx) => {
+        if (filtreAny !== 'tots' && (t.any || '?') !== filtreAny) return;
+        if (q && !t.brut.toLowerCase().includes(q)) return;
+        n++;
+        if (n > 120) return;
+        const d = document.createElement('div');
+        d.className = 'tema' + (seleccionat === idx ? ' sel' : '') + (FETS.includes(t.brut) ? ' fet' : '');
+        d.innerHTML = `<span class="any">${t.any || '?'}</span>${escapeHtml(t.brut)}${esRemix(t.brut) ? '<span class="remix">remix</span>' : ''}${FETS.includes(t.brut) ? ' ✅' : ''}`;
+        d.onclick = () => triarTema(idx);
+        el.appendChild(d);
+    });
+    if (n === 0) el.innerHTML = '<div class="tema">Cap resultat</div>';
+}
+
+function escapeHtml(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function triarTema(idx) {
+    seleccionat = idx;
+    const t = TEMES[idx];
+    document.getElementById('artista').value = t.artista;
+    document.getElementById('titol').value = t.titol;
+    document.getElementById('any').value = t.any;
+    pintarLlista();
+    actualitzarTot();
+}
+
+function cercarYoutube() {
+    const a = document.getElementById('artista').value.trim();
+    const t = document.getElementById('titol').value.trim();
+    const q = encodeURIComponent((a + ' ' + t + ' official video').trim());
+    window.open('https://www.youtube.com/results?search_query=' + q, '_blank', 'noopener');
+}
+
+// ------------------------------------------------------------------ temps
+function parseTemps(ts) {
+    if (ts === null || ts === undefined) return null;
+    const s = String(ts).trim().replace(',', '.');
+    if (!s) return null;
+    const parts = s.split(':');
+    if (parts.length > 3) return null;
+    let total = 0;
+    for (const p of parts) {
+        if (!/^\d+(\.\d+)?$/.test(p.trim())) return null;
+        total = total * 60 + parseFloat(p);
+    }
+    return total;
+}
+function segonsAStr(s) {
+    const t = Math.round(s * 10) / 10;
+    const m = Math.floor(t / 60);
+    const seg = t % 60;
+    const segStr = (Number.isInteger(seg) ? String(seg) : seg.toFixed(1)).padStart(Number.isInteger(seg) ? 2 : 4, '0');
+    return `${m}:${segStr}`;
+}
+function alUrlCanviat() {
+    const url = document.getElementById('url').value.trim();
+    const iniciEl = document.getElementById('inici');
+    const m = url.match(/[?&#]t=([0-9hms]+)/i);
+    if (m && !iniciEl.value.trim()) {
+        const v = m[1];
+        let segons = null;
+        if (/^\d+$/.test(v)) segons = parseInt(v);
+        else {
+            const mm = v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+            if (mm) segons = (parseInt(mm[1] || 0) * 3600) + (parseInt(mm[2] || 0) * 60) + parseInt(mm[3] || 0);
+        }
+        if (segons !== null) iniciEl.value = segonsAStr(segons);
+    }
+    actualitzarTot();
+}
+
+// ------------------------------------------------------------------ estat de la pàgina
+function valors() {
+    return {
+        artista: document.getElementById('artista').value.trim(),
+        titol: document.getElementById('titol').value.trim(),
+        any: document.getElementById('any').value.trim(),
+        url: document.getElementById('url').value.trim()
+    };
+}
+
+function formatEfectiu() {
+    const any = parseInt(document.getElementById('any').value);
+    if (document.getElementById('format').value === 'hook') return 'hook';
+    return epocaDe(any) || '';
+}
+
+function actualitzarTot() {
+    const v = valors();
+    // resum del tema
+    const r = document.getElementById('resumTema');
+    r.className = 'resum';
+    const y = parseInt(v.any);
+    if (!v.artista || !v.titol) {
+        r.textContent = 'Tria un tema de la llista (o escriu artista i títol).';
+    } else if (!y || y < 1995 || y > 2030) {
+        r.className = 'resum error';
+        r.textContent = 'Falta l\'any del tema (aquest no en té a la llista).';
+    } else {
+        const ep = formatEfectiu();
+        let txt = `<b>${escapeHtml(v.artista)} — ${escapeHtml(v.titol)}</b> (${y})<br>Format: ${NOM_EPOCA[ep]}` + (ep !== 'hook' && document.getElementById('estil').value === 'display' ? ' · pantalla plana' : '');
+        if (esRemix(v.titol)) { r.className = 'resum avis'; txt += '<br>⚠️ Remix/bootleg: hi ha més risc de copyright a TikTok. L\'any del hook és el del remix.'; }
+        r.innerHTML = txt;
+    }
+    // crop només al format hook
+    document.getElementById('cropBox').style.display = formatEfectiu() === 'hook' ? 'block' : 'none';
+    // hook
+    const h = document.getElementById('hook').value;
+    document.getElementById('hookLliureBox').style.display = h === 'lliure' ? 'block' : 'none';
+    let hh = '';
+    if (h !== 'none' && y) {
+        const txt = h === 'lliure' ? document.getElementById('hookText').value : HOOKS[h].replace('{y}', y);
+        hh = txt ? 'Es veurà: «' + txt + '»' : '';
+        if (y >= 2015 && h === 'was_something') hh += '<br>⚠️ Per a 2015-2018 "was something" és fluix: prova "If you know this..." o "POV...".';
+    }
+    document.getElementById('hookHint').innerHTML = hh;
+    actualitzarResumClip();
+    generarDescripcio();
+}
+
+function tram() {
+    const a = parseTemps(document.getElementById('inici').value);
+    const b = parseTemps(document.getElementById('fi').value);
+    if (a === null || b === null) return { err: 'Omple l\'inici i el final.' };
+    if (b <= a) return { err: 'El final ha de ser posterior a l\'inici.' };
+    const d = b - a;
+    if (d < MIN_SEGONS) return { err: `El tram dura ${d.toFixed(1)} s: el mínim són ${MIN_SEGONS} s (si no, no hi caben els stickers a la meitat).` };
+    if (d > MAX_SEGONS) return { err: `El tram dura ${Math.round(d)} s: el màxim són ${MAX_SEGONS} s.` };
+    return { a, b, d };
+}
+
+function actualitzarResumClip() {
+    const el = document.getElementById('resumClip');
+    el.className = 'resum';
+    const t = tram();
+    if (t.err) {
+        el.className = (document.getElementById('inici').value || document.getElementById('fi').value) ? 'resum error' : 'resum';
+        el.textContent = t.err;
+        return null;
+    }
+    let txt = `Tram de ${t.d.toFixed(1)} s → vídeo final de ${t.d.toFixed(1)} s.`;
+    if (t.d < 12) txt += '<br>⚠️ Dura menys de 12 s: els stickers de la meitat quedaran molt junts.';
+    el.innerHTML = txt;
+    return t;
+}
+
+// ------------------------------------------------------------------ descripció
+function censurar(s) {
+    return s.replace(/\b(bitch(?:es)?|motherfuckers?|fuck(?:ing|er|ers)?|shit|darkies|nigg\w*)\b/gi, w => {
+        const i = w.search(/[aeiouAEIOU]/);
+        return i >= 0 ? w.slice(0, i) + '*' + w.slice(i + 1) : w;
+    });
+}
+
+function generarDescripcio() {
+    const v = valors();
+    const y = parseInt(v.any);
+    const q = PREGUNTES[parseInt(document.getElementById('pregunta').value || 0)].replace('{y}', y || '');
+    let titol = v.titol;
+    if (document.getElementById('censura').checked) titol = censurar(titol);
+    const nom = (v.artista && titol) ? `${v.artista} - ${titol}` + (y ? ` (${y})` : '') : '';
+    const promo = document.getElementById('promo').value;
+    const linies = [q, nom];
+    if (promo === 'direct') linies.push('🎧 Full playlist in my bio');
+    else if (promo === 'subtle') linies.push('🎧 more in my playlist');
+    linies.push('');
+    linies.push(`#hardstyle #nostalgia #${y || 'throwback'} #harddance #throwback #onedayonevibe`);
+    document.getElementById('descripcio').value = linies.join('\n');
+}
+
+async function copiarDescripcio() {
+    const t = document.getElementById('descripcio');
+    try { await navigator.clipboard.writeText(t.value); mostrarStatus('✅ Descripció copiada!', 'ok'); }
+    catch (e) { t.removeAttribute('readonly'); t.select(); document.execCommand('copy'); t.setAttribute('readonly', ''); mostrarStatus('✅ Descripció copiada!', 'ok'); }
+}
+
+// ------------------------------------------------------------------ GitHub
+async function dispararWorkflow(workflow, inputs) {
+    const r = await fetch(
+        `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/${workflow}/dispatches`,
+        { method: 'POST', headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: 'main', inputs }) }
+    );
+    let detall = '';
+    if (r.status !== 204) { try { detall = (await r.json()).message || ''; } catch (e) {} }
+    return { status: r.status, detall };
+}
+
+async function generarVideo() {
+    const v = valors();
+    if (!v.artista || !v.titol) { mostrarStatus('❌ Tria un tema (o escriu artista i títol)', 'error'); return; }
+    const y = parseInt(v.any);
+    if (!y || y < 1995 || y > 2030) { mostrarStatus('❌ Falta l\'any del tema', 'error'); return; }
+    if (!/^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i.test(v.url)) { mostrarStatus('❌ Enganxa un enllaç de YouTube vàlid', 'error'); return; }
+    const t = tram();
+    if (t.err) { mostrarStatus('❌ ' + t.err, 'error'); return; }
+    const h = document.getElementById('hook').value;
+    if (h === 'lliure' && !document.getElementById('hookText').value.trim()) { mostrarStatus('❌ Escriu el text del hook (o tria "Sense hook")', 'error'); return; }
+
+    const opcions = {
+        mode: document.getElementById('estil').value,
+        format: document.getElementById('format').value,
+        hook: h,
+        hook_text: h === 'lliure' ? document.getElementById('hookText').value.trim() : '',
+        promo: document.getElementById('promo').value,
+        crop_x: document.getElementById('crop').value
+    };
+    mostrarStatus('⏳ Generant vídeo...', 'info');
+    const res = await dispararWorkflow('nostalgia.yml', {
+        url: v.url, inici: String(t.a), fi: String(t.b), artista: v.artista, titol: v.titol, any: String(y), opcions: JSON.stringify(opcions)
+    });
+    if (res.status === 204) {
+        const marca = TEMES.find(x => x.artista === v.artista && x.titol === v.titol);
+        if (marca && !FETS.includes(marca.brut)) { FETS.push(marca.brut); localStorage.setItem('nostalgia_fets', JSON.stringify(FETS)); pintarLlista(); }
+        mostrarStatus('✅ Generació iniciada!<br>⏳ Els POV triguen 3-6 minuts (el hook, 1-2). Després "Descarregar vídeo final".', 'ok');
+    } else {
+        mostrarStatus(`❌ Error ${res.status}: ${res.detall}`, 'error');
+    }
+}
+
+async function veureEstat() {
+    mostrarStatus('⏳ Consultant estat...', 'info');
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/actions/runs?per_page=5`, { headers: { 'Authorization': `token ${GITHUB_TOKEN}` } });
+    const data = await r.json();
+    const runs = data.workflow_runs;
+    if (!runs || runs.length === 0) { mostrarStatus('❌ No hi ha workflows recents', 'error'); return; }
+    let html = '<b>Últims workflows:</b><br><br>';
+    for (const run of runs) {
+        const icon = run.status === 'completed' ? (run.conclusion === 'success' ? '✅' : '❌') : '⏳';
+        html += `${icon} <b>${run.name}</b> — ${run.conclusion || run.status}<br>&nbsp;&nbsp;&nbsp;${new Date(run.created_at).toLocaleString()}<br><br>`;
+    }
+    mostrarStatus(html, 'info');
+}
+
+async function descarregarFinal() {
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/tags/${TAG}`, { headers: { 'Authorization': `token ${GITHUB_TOKEN}` } });
+    if (r.status !== 200) { mostrarStatus('❌ Release no trobat', 'error'); return; }
+    const release = await r.json();
+    const asset = release.assets.find(a => a.name === FITXER);
+    if (asset) window.open(asset.browser_download_url, '_blank');
+    else mostrarStatus('❌ Vídeo final no trobat encara', 'error');
+}
+
+async function esborrarRelease() {
+    mostrarStatus('⏳ Esborrant...', 'info');
+    const r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/tags/${TAG}`, { headers: { 'Authorization': `token ${GITHUB_TOKEN}` } });
+    if (r.status !== 200) { mostrarStatus('❌ Release no trobat', 'error'); return; }
+    const release = await r.json();
+    await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/${release.id}`, { method: 'DELETE', headers: { 'Authorization': `token ${GITHUB_TOKEN}` } });
+    await fetch(`https://api.github.com/repos/${GITHUB_REPO}/git/refs/tags/${TAG}`, { method: 'DELETE', headers: { 'Authorization': `token ${GITHUB_TOKEN}` } });
+    mostrarStatus('✅ Release esborrat!', 'ok');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+HARDSTYLE NOSTALGIA — com instal·lar-ho (des del mòbil)
+
+1) Descomprimeix el zip al mòbil (no pugis el zip tal qual).
+
+2) Al repositori nilburgas-eng/onedayonevibe, a l'ARREL (Add file > Upload files),
+   puja aquests fitxers:
+     nostalgia.py  nostalgia_cam.py  nostalgia_wmp.py  nostalgia_xp.py
+     nostalgia_vista.py  nostalgia_w7.py
+     nostalgia.html  playlist_nostalgia.txt
+     nostalgia_plate_crt.jpg  nostalgia_plate_hp.jpg  nostalgia_plate_benq.jpg
+     nostalgia_bliss.webp  nostalgia_yt2008_logo.png  nostalgia_yt2012_logo.png
+     nostalgia_font.ttf  nostalgia_font_bold.ttf
+
+   Els fitxers logo.png, sticker_playlist.png i sticker_save.png JA hi són a l'arrel:
+   no cal tornar-los a pujar.
+
+3) El workflow ha d'anar a la carpeta .github/workflows/ :
+   Add file > Create new file, escriu al nom   .github/workflows/nostalgia.yml
+   i enganxa-hi el contingut de nostalgia.yml.
+
+4) Obre la web app (GitHub Pages) a .../nostalgia.html
+
+Notes
+- Usa el token intern (secrets.GITHUB_TOKEN) i el mateix GDRIVE_FILE_ID / cookies que hook.yml.
+- Els 6 temes "PENDENT" de la playlist no tenen any: tria'ls i escriu l'any a mà.
+- Només hi ha 3 plaques (XP/Vista/Win7). De 2014 en endavant es fa servir el format hook.
