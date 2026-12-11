@@ -3565,6 +3565,18 @@
     }
    ],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-11",
+   "executat": "2026-12-11T12:40:20+00:00",
+   "afegits": [
+    {
+     "titol": "MY LIFE IS A PARTY",
+     "spotify_id": "40GQibiCr3VUtRRkSoK813",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
