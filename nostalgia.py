@@ -92,7 +92,7 @@ PLATES = {
     "w7": dict(plate="nostalgia_plate_benq.jpg", quad=[(34, 505), (889, 510), (880, 973), (43, 985)], inset=0.003,
                amb=(0.70, 0.68, 0.66), crt=False, screen=(1280, 720), eq="brightness=0.02:contrast=1.06:saturation=1.18:gamma=0.95",
                flicker=0.005, blur=0.7, halo=0.55, bloom_s=12, bloom=0.20, deg=(640, 1138), noise=8, unsharp="3:3:0.5",
-               cam=(1.0, 1.07, 900), sticker_y=1225, note=(250, 1170), shade_r=4, shade_v=0.14),
+               cam=(1.0, 1.12, 900), sticker_y=1225, note=(250, 1170), shade_r=4, shade_v=0.14),
 }
 
 # =====================================================================  entrada
