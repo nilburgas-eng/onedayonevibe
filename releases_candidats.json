@@ -1,93 +1,8 @@
 {
- "data": "2026-12-11",
- "generat": "2026-12-11T05:49:31+00:00",
+ "data": "2026-12-12",
+ "generat": "2026-12-11T23:41:08+00:00",
  "font": "hdrr.info",
- "candidats": [
-  {
-   "titol": "OLDSCHOOL FLOW",
-   "artistes": [
-    "Warface"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 44.5,
-   "motius": [
-    "Warface: #12 al Top 100 de HDRR (+44.5)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/oldschool-flow-2",
-   "spotify_id": "5as2ZMev0sPe7eaY5E3BcP",
-   "spotify_url": "https://open.spotify.com/track/5as2ZMev0sPe7eaY5E3BcP",
-   "popularitat_hdrr": 0,
-   "isrc": "NLFL72502302",
-   "portada": "https://www.hdrr.info/media/img/covers/480/warface-oldschool-flow-cover-art-481a9066.webp"
-  },
-  {
-   "titol": "Heute Kinder",
-   "artistes": [
-    "Harris & Ford",
-    "NOISETIME",
-    "Mr. Stache"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 41.0,
-   "motius": [
-    "Harris & Ford: #19 al Top 100 de HDRR (+41.0)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/heute-kinder",
-   "spotify_id": "3KgvYI4j0D2Pe6Y1UL9wyQ",
-   "spotify_url": "https://open.spotify.com/track/3KgvYI4j0D2Pe6Y1UL9wyQ",
-   "popularitat_hdrr": 0,
-   "isrc": "DECE72606879",
-   "portada": "https://www.hdrr.info/media/img/covers/480/harris-ford-heute-kinder-cover-art-1f4dad95.webp"
-  },
-  {
-   "titol": "Shiver",
-   "artistes": [
-    "Refold",
-    "CODA"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 36.0,
-   "motius": [
-    "CODA: #29 al Top 100 de HDRR (+36.0)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/shiver-5",
-   "spotify_id": "1AjYsDF3TnKlYOMS3qknJ3",
-   "spotify_url": "https://open.spotify.com/track/1AjYsDF3TnKlYOMS3qknJ3",
-   "popularitat_hdrr": 0,
-   "isrc": "NLS762600420",
-   "portada": "https://www.hdrr.info/media/img/covers/480/refold-shiver-cover-art-7865eaf7.webp"
-  },
-  {
-   "titol": "Jingle Bells",
-   "artistes": [
-    "AKOJ",
-    "X-Hard",
-    "Extiler",
-    "GRIMBLÃCK"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/jingle-bells-6",
-   "spotify_id": "4aKz4FniYBNdfVkZiipjfy",
-   "spotify_url": "https://open.spotify.com/track/4aKz4FniYBNdfVkZiipjfy",
-   "popularitat_hdrr": 0,
-   "isrc": "CA5KR2687747",
-   "portada": "https://www.hdrr.info/media/img/covers/480/akoj-jingle-bells-cover-art-134ed8f0.webp"
-  }
- ],
+ "candidats": [],
  "tots": [
   {
    "titol": "OLDSCHOOL FLOW",
@@ -96,7 +11,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-11",
-   "punts": 44.5,
+   "punts": 45.0,
    "versio": false,
    "spotify_id": "5as2ZMev0sPe7eaY5E3BcP",
    "hdrr_url": "https://www.hdrr.info/tracks/oldschool-flow-2"
@@ -110,7 +25,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-11",
-   "punts": 41.0,
+   "punts": 39.5,
    "versio": false,
    "spotify_id": "3KgvYI4j0D2Pe6Y1UL9wyQ",
    "hdrr_url": "https://www.hdrr.info/tracks/heute-kinder"
@@ -123,22 +38,10 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-11",
-   "punts": 36.0,
+   "punts": 37.5,
    "versio": false,
    "spotify_id": "1AjYsDF3TnKlYOMS3qknJ3",
    "hdrr_url": "https://www.hdrr.info/tracks/shiver-5"
-  },
-  {
-   "titol": "Don't Worry About Me",
-   "artistes": [
-    "More Kords"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 31.5,
-   "versio": false,
-   "spotify_id": "3PGphj1AQGAjvTVkgyXhJ2",
-   "hdrr_url": "https://www.hdrr.info/tracks/don-t-worry-about-me-2"
   },
   {
    "titol": "Don't Look Away",
@@ -149,7 +52,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-11",
-   "punts": 31.0,
+   "punts": 33.5,
    "versio": false,
    "spotify_id": "0UQoQE2zNzOCJvqo8KVkxE",
    "hdrr_url": "https://www.hdrr.info/tracks/don-t-look-away"
@@ -162,24 +65,22 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-11",
-   "punts": 28.5,
+   "punts": 31.5,
    "versio": false,
    "spotify_id": "3BjLbCE9CR1Ae8284wzTBU",
    "hdrr_url": "https://www.hdrr.info/tracks/warbound-protocol-bloodline-2027-ost"
   },
   {
-   "titol": "Gangsta's Paradise - 99PRBLMZ Remix",
+   "titol": "Don't Worry About Me",
    "artistes": [
-    "Aftershock",
-    "99PRBLMZ",
-    "Mark Vayne"
+    "More Kords"
    ],
-   "genere": "Rawstyle",
+   "genere": "Hardstyle",
    "data": "2026-12-11",
-   "punts": 13.0,
-   "versio": true,
-   "spotify_id": "5AxqKzCRmtx9uyknCkVBvy",
-   "hdrr_url": "https://www.hdrr.info/tracks/gangsta-s-paradise-99prblmz-remix"
+   "punts": 30.5,
+   "versio": false,
+   "spotify_id": "3PGphj1AQGAjvTVkgyXhJ2",
+   "hdrr_url": "https://www.hdrr.info/tracks/don-t-worry-about-me-2"
   },
   {
    "titol": "Pump The Horn",
@@ -189,10 +90,37 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-11",
-   "punts": 3.0,
+   "punts": 7.5,
    "versio": false,
    "spotify_id": "0g0KYkCerobGaLOLNGxF12",
    "hdrr_url": "https://www.hdrr.info/tracks/pump-the-horn"
+  },
+  {
+   "titol": "Stranger",
+   "artistes": [
+    "X-Hard",
+    "X-Hall",
+    "Oryum"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-11",
+   "punts": 4.0,
+   "versio": false,
+   "spotify_id": "1Ol7YLwCiIOMs1FguBlz34",
+   "hdrr_url": "https://www.hdrr.info/tracks/stranger-11"
+  },
+  {
+   "titol": "Dreams Come True - Anamorphic Remix",
+   "artistes": [
+    "Level One",
+    "Anamorphic"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-11",
+   "punts": 1.0,
+   "versio": true,
+   "spotify_id": "6A9pFiPTq5Eks6MOYvqnSl",
+   "hdrr_url": "https://www.hdrr.info/tracks/dreams-come-true-anamorphic-remix"
   },
   {
    "titol": "Gedonder in de lucht",
@@ -207,18 +135,6 @@
    "versio": false,
    "spotify_id": "6fZ1QFjgyO6cxYFOCWSo6H",
    "hdrr_url": "https://www.hdrr.info/tracks/gedonder-in-de-lucht"
-  },
-  {
-   "titol": "MAGICAL WAY",
-   "artistes": [
-    "Kenai"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "7oUpvKdJ4Ozw6KuZ0H4aOy",
-   "hdrr_url": "https://www.hdrr.info/tracks/magical-way"
   },
   {
    "titol": "Get This Party Started",
@@ -259,60 +175,6 @@
    "hdrr_url": "https://www.hdrr.info/tracks/the-third-tale"
   },
   {
-   "titol": "Stranger",
-   "artistes": [
-    "X-Hard",
-    "X-Hall",
-    "Oryum"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "1Ol7YLwCiIOMs1FguBlz34",
-   "hdrr_url": "https://www.hdrr.info/tracks/stranger-11"
-  },
-  {
-   "titol": "Pacification",
-   "artistes": [
-    "Funkhauser"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "45aBKzDfkBxwQEXufvZASb",
-   "hdrr_url": "https://www.hdrr.info/tracks/pacification"
-  },
-  {
-   "titol": "Jingle Bells",
-   "artistes": [
-    "AKOJ",
-    "X-Hard",
-    "Extiler",
-    "GRIMBLÃCK"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "4aKz4FniYBNdfVkZiipjfy",
-   "hdrr_url": "https://www.hdrr.info/tracks/jingle-bells-6"
-  },
-  {
-   "titol": "INVICTUS",
-   "artistes": [
-    "Reflexx",
-    "Sakyra"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "6nhemFIkFwHm9z2FJD0bvw",
-   "hdrr_url": "https://www.hdrr.info/tracks/invictus-5"
-  },
-  {
    "titol": "The Frostbloods",
    "artistes": [
     "Neolux"
@@ -335,20 +197,6 @@
    "versio": false,
    "spotify_id": "4Kxgwvl6QjGUdbDfHWvIym",
    "hdrr_url": "https://www.hdrr.info/tracks/take-control-36"
-  },
-  {
-   "titol": "How I Wish 2K27",
-   "artistes": [
-    "Ole Van Dansk",
-    "Nicky Sun",
-    "Jan Visage"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0L1DubDls2tIN403GxQDvP",
-   "hdrr_url": "https://www.hdrr.info/tracks/how-i-wish-2k27"
   },
   {
    "titol": "Be Free",
@@ -385,18 +233,6 @@
    "versio": false,
    "spotify_id": "1YlseiDEEv2dJgCWZOf8kO",
    "hdrr_url": "https://www.hdrr.info/tracks/don-t-say-it-s-done"
-  },
-  {
-   "titol": "Back Up Off Me",
-   "artistes": [
-    "Hasse de Moor"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "14lDvw5jKqijzdoMrmR8BO",
-   "hdrr_url": "https://www.hdrr.info/tracks/back-up-off-me"
   },
   {
    "titol": "GIVE U",
@@ -497,19 +333,6 @@
    "hdrr_url": "https://www.hdrr.info/tracks/blood-and-shoes"
   },
   {
-   "titol": "Dreams Come True - Anamorphic Remix",
-   "artistes": [
-    "Level One",
-    "Anamorphic"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-11",
-   "punts": -2.5,
-   "versio": true,
-   "spotify_id": "6A9pFiPTq5Eks6MOYvqnSl",
-   "hdrr_url": "https://www.hdrr.info/tracks/dreams-come-true-anamorphic-remix"
-  },
-  {
    "titol": "Turn the Lights Off - Timster Remix Edit",
    "artistes": [
     "Timster",
@@ -521,20 +344,6 @@
    "versio": true,
    "spotify_id": "77VavF8oquNmTPrheSP9fy",
    "hdrr_url": "https://www.hdrr.info/tracks/turn-the-lights-off-timster-remix-edit"
-  },
-  {
-   "titol": "Cold As Stone - Crypsis Remix",
-   "artistes": [
-    "Crypsis",
-    "Promo",
-    "Brian Acardy"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "5YB9JAR4QOaNc0FwzW91er",
-   "hdrr_url": "https://www.hdrr.info/tracks/cold-as-stone-crypsis-remix"
   },
   {
    "titol": "BULLYING - Infernal Edit",
@@ -588,32 +397,6 @@
    "hdrr_url": "https://www.hdrr.info/tracks/bring-the-fire-extended"
   },
   {
-   "titol": "Warp - Extended Mix",
-   "artistes": [
-    "Bassfreq",
-    "Engi"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "6gICKdjk56dObjGKDQww8J",
-   "hdrr_url": "https://www.hdrr.info/tracks/warp-extended-mix"
-  },
-  {
-   "titol": "Santa's Rave - Skully & RAV3ART 2026 Remix",
-   "artistes": [
-    "Skully",
-    "RAV3ART"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "4CBrdCYLVObAsrdTZHH597",
-   "hdrr_url": "https://www.hdrr.info/tracks/santa-s-rave-skully-rav3art-2026-remix"
-  },
-  {
    "titol": "The Last Time (I'm Nothing Without You) - Extended Mix",
    "artistes": [
     "Jimmy The Sound",
@@ -630,19 +413,7 @@
    "hdrr_url": "https://www.hdrr.info/tracks/the-last-time-i-m-nothing-without-you-extended-mix"
   },
   {
-   "titol": "Polska Jumpstyle - Hard Remix",
-   "artistes": [
-    "Air Teo"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "6G7mfmF3qsGoCjrwgczog4",
-   "hdrr_url": "https://www.hdrr.info/tracks/polska-jumpstyle-hard-remix"
-  },
-  {
-   "titol": "Guardian Angel - Extended Mix",
+   "titol": "Guardian Angel - Radio Edit",
    "artistes": [
     "Proto Bytez"
    ],
@@ -650,8 +421,8 @@
    "data": "2026-12-11",
    "punts": -20.0,
    "versio": true,
-   "spotify_id": "5WTUCIEWzs5qpEAcOB56Wq",
-   "hdrr_url": "https://www.hdrr.info/tracks/guardian-angel-extended-mix"
+   "spotify_id": "18e0osR8STAb44pCi4sv6M",
+   "hdrr_url": "https://www.hdrr.info/tracks/guardian-angel-radio-edit"
   },
   {
    "titol": "Kick N' Bass - Gudgeon Remix",
@@ -714,525 +485,17 @@
    "versio": true,
    "spotify_id": "2IAJkBWAsuvH23QHCKTNlt",
    "hdrr_url": "https://www.hdrr.info/tracks/blow-it-radio-edit"
-  },
-  {
-   "titol": "HEY BABY (Ooh Ahh)",
-   "artistes": [
-    "MJU",
-    "PAPAS JNR"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": 21.0,
-   "versio": false,
-   "spotify_id": "3ID5bOR463j2EMGEFQ9FVq",
-   "hdrr_url": "https://www.hdrr.info/tracks/hey-baby-ooh-ahh"
-  },
-  {
-   "titol": "goodbye",
-   "artistes": [
-    "Thyron"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-10",
-   "punts": 10.0,
-   "versio": false,
-   "spotify_id": "6Q7hRpAy5NCTsxSlJsrCMs",
-   "hdrr_url": "https://www.hdrr.info/tracks/goodbye-21"
-  },
-  {
-   "titol": "Fiyaaah! 2K26",
-   "artistes": [
-    "The Prophet",
-    "Lekkerfaces",
-    "Dutch Movement"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "55tNqhZbcSVj28tVs2CSH6",
-   "hdrr_url": "https://www.hdrr.info/tracks/fiyaaah-2k26"
-  },
-  {
-   "titol": "MEMORIES",
-   "artistes": [
-    "Adjuzt",
-    "BMBERJCK"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-10",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "3AKdk4Vs1P2I8sVdWIrJYD",
-   "hdrr_url": "https://www.hdrr.info/tracks/memories-50"
-  },
-  {
-   "titol": "Hey Oh",
-   "artistes": [
-    "K-Style",
-    "Leny B"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "45pnX3uZWGKVkXlNYtV6QR",
-   "hdrr_url": "https://www.hdrr.info/tracks/hey-oh"
-  },
-  {
-   "titol": "HAMMER & CHAINS4W",
-   "artistes": [
-    "Yuta Imai",
-    "N4Gi"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "6Rt0fkqGzrZedNgjDLBQOt",
-   "hdrr_url": "https://www.hdrr.info/tracks/hammer-chains4w"
-  },
-  {
-   "titol": "HALO",
-   "artistes": [
-    "Yuta Imai"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0cQlZCct1EGGBbhYeoV7VA",
-   "hdrr_url": "https://www.hdrr.info/tracks/halo-9"
-  },
-  {
-   "titol": "MAKE HER LOSE IT",
-   "artistes": [
-    "ONYX"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5wRam3BwmtffjXSMavx2yh",
-   "hdrr_url": "https://www.hdrr.info/tracks/make-her-lose-it"
-  },
-  {
-   "titol": "FEEL LOVE",
-   "artistes": [
-    "Kennjo",
-    "Luden"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "6ci8Aa6sfg1MNHhS2o7O5F",
-   "hdrr_url": "https://www.hdrr.info/tracks/feel-love-5"
-  },
-  {
-   "titol": "Make Ya Body Move",
-   "artistes": [
-    "Sam Jayden"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0Oe7JYnIw9sk3XkpEUkATf",
-   "hdrr_url": "https://www.hdrr.info/tracks/make-ya-body-move"
-  },
-  {
-   "titol": "Cocaine MF - Incult Remix",
-   "artistes": [
-    "Incult",
-    "DJ Duro"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-10",
-   "punts": -11.0,
-   "versio": true,
-   "spotify_id": "4Rr8aO15owQbxvKi3UiehY",
-   "hdrr_url": "https://www.hdrr.info/tracks/cocaine-mf-incult-remix"
   }
  ],
- "resta": [
-  {
-   "titol": "Don't Worry About Me",
-   "artistes": [
-    "More Kords"
-   ],
-   "genere": "Hardstyle",
-   "punts": 31.5
-  },
-  {
-   "titol": "Don't Look Away",
-   "artistes": [
-    "Naeleck",
-    "LNY TNZ",
-    "NLCK"
-   ],
-   "genere": "Hardstyle",
-   "punts": 31.0
-  },
-  {
-   "titol": "Warbound Protocol - Bloodline 2027 OST",
-   "artistes": [
-    "Unresolved",
-    "MC Flo"
-   ],
-   "genere": "Rawstyle",
-   "punts": 28.5
-  },
-  {
-   "titol": "Gangsta's Paradise - 99PRBLMZ Remix",
-   "artistes": [
-    "Aftershock",
-    "99PRBLMZ",
-    "Mark Vayne"
-   ],
-   "genere": "Rawstyle",
-   "punts": 13.0
-  },
-  {
-   "titol": "Pump The Horn",
-   "artistes": [
-    "Fraw",
-    "Exproz"
-   ],
-   "genere": "Rawstyle",
-   "punts": 3.0
-  },
-  {
-   "titol": "Back Up Off Me",
-   "artistes": [
-    "Hasse de Moor"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Be Free",
-   "artistes": [
-    "Lucion"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Blood and Shoes",
-   "artistes": [
-    "Gypper Triper"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Come Alive",
-   "artistes": [
-    "Dirty Workz",
-    "Savryx"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Don't Say It's Done",
-   "artistes": [
-    "Juized"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Gedonder in de lucht",
-   "artistes": [
-    "Outsiders",
-    "Partyraiser",
-    "De Kraaien"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Get This Party Started",
-   "artistes": [
-    "Ransom"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "GIVE U",
-   "artistes": [
-    "E-DAX",
-    "FLUFFY"
-   ],
-   "genere": "Rawphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "How I Wish 2K27",
-   "artistes": [
-    "Ole Van Dansk",
-    "Nicky Sun",
-    "Jan Visage"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "INVICTUS",
-   "artistes": [
-    "Reflexx",
-    "Sakyra"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Jerk It Out",
-   "artistes": [
-    "Cyndi"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Jingle Bells",
-   "artistes": [
-    "AKOJ",
-    "X-Hard",
-    "Extiler",
-    "GRIMBLÃCK"
-   ],
-   "genere": "Rawstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Like You",
-   "artistes": [
-    "Illuminize"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "MAGICAL WAY",
-   "artistes": [
-    "Kenai"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "My Time",
-   "artistes": [
-    "Hexus"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Neon Rebellion",
-   "artistes": [
-    "Bob Moore"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Pacification",
-   "artistes": [
-    "Funkhauser"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "RAGE PROTOCOL",
-   "artistes": [
-    "Shibuya",
-    "REHACKT"
-   ],
-   "genere": "Rawstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "RUN",
-   "artistes": [
-    "Fugitive"
-   ],
-   "genere": "Rawstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Stranger",
-   "artistes": [
-    "X-Hard",
-    "X-Hall",
-    "Oryum"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Take Control",
-   "artistes": [
-    "State of Deva"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "THE FIRE",
-   "artistes": [
-    "Runix"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "The Frostbloods",
-   "artistes": [
-    "Neolux"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "The Third Tale",
-   "artistes": [
-    "Mortis",
-    "Acidz"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Dreams Come True - Anamorphic Remix",
-   "artistes": [
-    "Level One",
-    "Anamorphic"
-   ],
-   "genere": "Rawstyle",
-   "punts": -2.5
-  },
-  {
-   "titol": "Blow It - Radio Edit",
-   "artistes": [
-    "Revler"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Bring The Fire - Extended",
-   "artistes": [
-    "V-Rave",
-    "KALT."
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "BULLYING - Infernal Edit",
-   "artistes": [
-    "Sanctuary",
-    "Coldax",
-    "Infernal"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Christmas Is Here Tonight - Radio Mix",
-   "artistes": [
-    "B-Stork"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Cold As Stone - Crypsis Remix",
-   "artistes": [
-    "Crypsis",
-    "Promo",
-    "Brian Acardy"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Kick N' Bass - Gudgeon Remix",
-   "artistes": [
-    "UnderGalaxies",
-    "Gudgeon"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Like That - Radio Edit",
-   "artistes": [
-    "Revler"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "MamassÃ© - Radio Edit",
-   "artistes": [
-    "Revler"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Santa's Rave - Skully & RAV3ART 2026 Remix",
-   "artistes": [
-    "Skully",
-    "RAV3ART"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "The Last Time (I'm Nothing Without You) - Extended Mix",
-   "artistes": [
-    "Jimmy The Sound",
-    "2 Brothers Of Hardstyle",
-    "Kairos",
-    "Delfromad",
-    "Charls Mind"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Warp - Extended Mix",
-   "artistes": [
-    "Bassfreq",
-    "Engi"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "WATCH ME - Live Edit",
-   "artistes": [
-    "Sanctuary"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  }
- ],
+ "resta": [],
  "estadistiques": {
-  "llegits": 100,
-  "del_dia": 54,
-  "despres_filtre": 45,
-  "artistes_top100": 128,
+  "llegits": 60,
+  "del_dia": 0,
+  "despres_filtre": 0,
+  "artistes_top100": 139,
   "temes_chart_propi": 11
  },
- "avisos": []
+ "avisos": [
+  "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
+ ]
 }
