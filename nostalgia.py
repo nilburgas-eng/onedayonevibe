@@ -89,10 +89,10 @@ PLATES = {
                   amb=(0.80, 0.76, 0.72), crt=False, screen=(1440, 900), eq="brightness=0.02:contrast=1.06:saturation=1.18:gamma=0.95",
                   flicker=0.005, blur=0.7, halo=0.55, bloom_s=12, bloom=0.20, deg=(640, 1138), noise=8, unsharp="3:3:0.5",
                   cam=(1.04, 1.16, 880), sticker_y=1285, note=(250, 1220), shade_r=5, shade_v=0.16),
-    "w7": dict(plate="nostalgia_plate_benq.jpg", quad=[(34, 505), (889, 510), (880, 973), (43, 985)], inset=0.003,
+    "w7": dict(plate=["IMG_1311.jpeg", "nostalgia_plate_benq.jpg"], quad=[(34, 505), (889, 510), (880, 973), (43, 985)], inset=0.003,
                amb=(0.70, 0.68, 0.66), crt=False, screen=(1280, 720), eq="brightness=0.02:contrast=1.06:saturation=1.18:gamma=0.95",
-               flicker=0.005, blur=0.7, halo=0.55, bloom_s=12, bloom=0.20, deg=(640, 1138), noise=8, unsharp="3:3:0.5",
-               cam=(1.0, 1.12, 900), sticker_y=1225, note=(250, 1170), shade_r=4, shade_v=0.14),
+               flicker=0.005, blur=0.7, halo=0.55, bloom_s=12, bloom=0.20, deg=(864, 1536), noise=8, unsharp="3:3:0.5",
+               cam=(1.0, 1.6, 880), focus="video", sticker_y=1235, note=(250, 1170), shade_r=4, shade_v=0.14),
 }
 
 # =====================================================================  entrada
@@ -350,6 +350,47 @@ def fer_audio(clip, D, out):
         sh(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{D:.3f}", out])
 
 
+def toast_msn(out):
+    """Avis tipus missatgeria de 2012 (cantonada inferior dreta): ambientacio, no promocio."""
+    S = 3
+    w, h = 310, 100
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    # fons degradat blanc -> blau clar amb vora
+    g = Image.new("RGBA", (w * S, h * S))
+    gp = g.load()
+    for y in range(h * S):
+        t = y / (h * S)
+        c = (int(250 - 30 * t), int(252 - 22 * t), int(255 - 8 * t), 255)
+        for x in range(w * S):
+            gp[x, y] = c
+    mk = Image.new("L", (w * S, h * S), 0)
+    ImageDraw.Draw(mk).rounded_rectangle([0, 0, w * S - 1, h * S - 1], radius=6 * S, fill=255)
+    im.paste(g, (0, 0), mk)
+    d.rounded_rectangle([0, 0, w * S - 1, h * S - 1], radius=6 * S, outline=(104, 134, 176, 255), width=S)
+    d.rounded_rectangle([S * 2, S * 2, w * S - 2 * S, 22 * S], radius=5 * S, fill=(214, 228, 246, 255))
+    f_s = ImageFont.truetype(LIB + "Regular.ttf", 11 * S)
+    f_b = ImageFont.truetype(LIB + "Bold.ttf", 15 * S)
+    f_r = ImageFont.truetype(LIB + "Regular.ttf", 14 * S)
+    d.text((10 * S, 12 * S), "One Day One Vibe", font=f_s, fill=(60, 84, 120, 255), anchor="lm")
+    d.text((w * S - 12 * S, 12 * S), "\u00d7", font=f_b, fill=(90, 110, 140, 255), anchor="rm")
+    # avatar: quadrat fosc amb un disc de vinil
+    ax, ay, asz = 12 * S, 34 * S, 54 * S
+    d.rounded_rectangle([ax, ay, ax + asz, ay + asz], radius=4 * S, fill=(14, 14, 18, 255), outline=(120, 140, 170, 255), width=S)
+    cxm, cym = ax + asz // 2, ay + asz // 2
+    d.ellipse([cxm - 21 * S, cym - 21 * S, cxm + 21 * S, cym + 21 * S], fill=(0, 191, 255, 255))
+    d.ellipse([cxm - 15 * S, cym - 15 * S, cxm + 15 * S, cym + 15 * S], fill=(18, 18, 24, 255))
+    d.ellipse([cxm - 5 * S, cym - 5 * S, cxm + 5 * S, cym + 5 * S], fill=(0, 191, 255, 255))
+    tx = ax + asz + 12 * S
+    d.text((tx, 42 * S), "One Day One Vibe", font=f_b, fill=(24, 52, 100, 255), anchor="lm")
+    d.text((tx, 61 * S), "says:", font=f_s, fill=(110, 120, 135, 255), anchor="lm")
+    d.text((tx, 79 * S), "what a banger! :D", font=f_r, fill=(30, 30, 30, 255), anchor="lm")
+    K = 1.5    # mes gran del que seria real perque es llegeixi be al mobil
+    W2, H2 = int(w * K), int(h * K)
+    im.resize((W2, H2), Image.LANCZOS).save(out)
+    return W2, H2
+
+
 def pantalla_video(era, clip, audio, D, sf, dur, out):
     """Genera el video de pantalla (resolucio nativa del skin) amb l'audio."""
     enc = ["-map", "[o]", "-map", "AUD:a", "-t", f"{D:.3f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "16",
@@ -391,14 +432,28 @@ def pantalla_video(era, clip, audio, D, sf, dur, out):
             make_caption(lay, lay["video"], (34, 34, 29), 28, 34, 260, W("cap.png"))
             VX, VY, VW, VH = lay["video"]
             fg = (f"[0:v]scale={VW}:{VH}:force_original_aspect_ratio=increase,crop={VW}:{VH},setsar=1[v];"
-                  f"[1:v][v]overlay={VX}:{VY}[b];[b][2:v]overlay=0:0[c];[3:v]format=rgba[dyn];[c][dyn]overlay={dy['x']}:{dy['y']}[o]")
+                  f"[1:v][v]overlay={VX}:{VY}[b];[b][2:v]overlay=0:0[c];[3:v]format=rgba[dyn];[c][dyn]overlay={dy['x']}:{dy['y']}[o1];")
             ins = ["-i", clip, "-loop", "1", "-framerate", "30", "-t", f"{D}", "-i", W("w7", "w7.png"),
                    "-loop", "1", "-framerate", "30", "-t", f"{D}", "-i", W("cap.png"),
-                   "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{dy['w']}x{dy['h']}", "-framerate", "30", "-i", W("dyn.rgba"), "-i", audio]
-            aud = "4"
+                   "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{dy['w']}x{dy['h']}", "-framerate", "30", "-i", W("dyn.rgba")]
+            if True:   # l'avis de missatgeria es part de l'ambientacio: surt sempre
+                tw, th = toast_msn(W("toast.png"))
+                SWm, SHm = lay["size"]
+                ts = 1.8
+                te = min(ts + 4.4, D - 0.5)
+                tx_, ty_ = SWm - tw - 10, 680 - th - 8
+                fg += (f"[4:v]format=rgba,fade=t=in:st={ts}:d=0.2:alpha=1,fade=t=out:st={te - 0.3:.2f}:d=0.3:alpha=1[toast];"
+                       f"[o1][toast]overlay=x={tx_}:y='{ty_}+{th + 8}*max(0,1-(t-{ts})/0.4)'[o]")
+                ins += ["-loop", "1", "-framerate", "30", "-t", f"{D}", "-i", W("toast.png"), "-i", audio]
+                aud = "5"
+            else:
+                fg += "[o1]null[o]"
+                ins += ["-i", audio]
+                aud = "4"
     open(W("fg.txt"), "w").write(fg)
     enc = [aud + ":a" if x == "AUD:a" else x for x in enc]
     sh(["ffmpeg", "-v", "error", "-y"] + ins + ["-filter_complex_script", W("fg.txt")] + enc + [out])
+    return lay
 
 
 # =====================================================================  plaques (POV): preparacio
@@ -430,7 +485,12 @@ def prep_plate(key, cfg, promo):
     cy = sum(p[1] for p in q0) / 4
     k = cfg["inset"]
     q = [((x + (cx - x) * k) * f, (y + (cy - y) * k) * f) for x, y in q0]
-    plate = Image.open(os.path.join(HERE, cfg["plate"])).convert("RGB").resize((1080, 1920), Image.LANCZOS)
+    cands = cfg["plate"] if isinstance(cfg["plate"], list) else [cfg["plate"]]
+    ruta = next((os.path.join(HERE, c) for c in cands if os.path.exists(os.path.join(HERE, c))), None)
+    if not ruta:
+        print("ERROR: no trobo la imatge de la placa:", cands)
+        sys.exit(1)
+    plate = Image.open(ruta).convert("RGB").resize((1080, 1920), Image.LANCZOS)
     m = Image.new("L", (1080, 1920), 0)
     ImageDraw.Draw(m).polygon(q, fill=255)
     mb = m.filter(ImageFilter.GaussianBlur(1.6))
@@ -521,7 +581,7 @@ ENC_FINAL = ["-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "
 
 
 # =====================================================================  composicio POV
-def comp_pov(key, screen_mp4, out, D, hl, promo):
+def comp_pov(key, screen_mp4, out, D, hl, promo, lay=None):
     cfg = PLATES[key]
     q = prep_plate(key, cfg, promo)
     hookgrad()
@@ -562,6 +622,15 @@ def comp_pov(key, screen_mp4, out, D, hl, promo):
     z0, z1, ty = cfg["cam"]
     scx = sum(p[0] for p in q) / 4
     scy = sum(p[1] for p in q) / 4
+    if cfg.get("focus") == "video" and lay:
+        # el zoom s'acosta al reproductor del video (no a tota la pantalla): punt del reproductor -> coordenades de l'escena
+        import cv2
+        SWf, SHf = cfg["screen"]
+        VXf, VYf, VWf, VHf = lay["video"]
+        src = np.float32([[0, 0], [SWf, 0], [SWf, SHf], [0, SHf]])
+        H = cv2.getPerspectiveTransform(src, np.float32(q))
+        p = H @ np.array([VXf + VWf / 2, VYf + VHf / 2, 1.0])
+        scx, scy = p[0] / p[2], p[1] / p[2]
     cmdC = [sys.executable, os.path.join(HERE, "nostalgia_cam.py"), f"{D:.3f}", f"{scx:.1f}", f"{scy:.1f}", "540", str(ty), str(z0), str(z1)]
     cmdB = (["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", "30", "-i", "-", "-i", screen_mp4,
              "-loop", "1", "-framerate", "30", "-i", W("hookgrad.png"), "-loop", "1", "-framerate", "30", "-i", STICKER_PLAYLIST,
@@ -729,11 +798,11 @@ def main():
     else:
         base = era.replace("_display", "")
         scr = W("screen.mp4")
-        pantalla_video(base, clip, audio, D, sf, dur, scr)
+        lay = pantalla_video(base, clip, audio, D, sf, dur, scr)
         if era.endswith("_display"):
             comp_display(base, scr, final, D, hl, PROMO)
         else:
-            comp_pov(base, scr, final, D, hl, PROMO)
+            comp_pov(base, scr, final, D, hl, PROMO, lay)
     mb = os.path.getsize(final) / 1024 / 1024
     print(f"OK: {final} ({mb:.1f} MB)")
 
