@@ -3577,6 +3577,42 @@
     }
    ],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-12",
+   "executat": "2026-12-12T10:35:26+00:00",
+   "afegits": [
+    {
+     "titol": "UNLEASHED",
+     "artistes": [
+      "Daniele Mondello"
+     ],
+     "spotify_id": "1airVW0E6jJ2WUsnsM87YA",
+     "data": "2026-12-12",
+     "punts": 0.0
+    },
+    {
+     "titol": "OPERA MIX",
+     "artistes": [
+      "Daniele Mondello",
+      "Sirmanux"
+     ],
+     "spotify_id": "0RZiSVIkZGzvryvTr6bfJL",
+     "data": "2026-12-12",
+     "punts": 0.0
+    },
+    {
+     "titol": "OPERA REMIX",
+     "artistes": [
+      "Daniele Mondello",
+      "Sirmanux"
+     ],
+     "spotify_id": "5GbcYCSR2qqPgJB9unLb2B",
+     "data": "2026-12-12",
+     "punts": -20.0
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
