@@ -372,17 +372,29 @@ def toast_msn(out):
     f_s = ImageFont.truetype(LIB + "Regular.ttf", 11 * S)
     f_b = ImageFont.truetype(LIB + "Bold.ttf", 15 * S)
     f_r = ImageFont.truetype(LIB + "Regular.ttf", 14 * S)
-    d.text((10 * S, 12 * S), "One Day One Vibe", font=f_s, fill=(60, 84, 120, 255), anchor="lm")
     d.text((w * S - 12 * S, 12 * S), "\u00d7", font=f_b, fill=(90, 110, 140, 255), anchor="rm")
     # avatar: quadrat fosc amb un disc de vinil
     ax, ay, asz = 12 * S, 34 * S, 54 * S
     d.rounded_rectangle([ax, ay, ax + asz, ay + asz], radius=4 * S, fill=(14, 14, 18, 255), outline=(120, 140, 170, 255), width=S)
-    cxm, cym = ax + asz // 2, ay + asz // 2
-    d.ellipse([cxm - 21 * S, cym - 21 * S, cxm + 21 * S, cym + 21 * S], fill=(0, 191, 255, 255))
-    d.ellipse([cxm - 15 * S, cym - 15 * S, cxm + 15 * S, cym + 15 * S], fill=(18, 18, 24, 255))
-    d.ellipse([cxm - 5 * S, cym - 5 * S, cxm + 5 * S, cym + 5 * S], fill=(0, 191, 255, 255))
+    av = next((p for p in (os.path.join(HERE, "nostalgia_avatar.png"), LOGO) if os.path.exists(p)), None)
+    if av:
+        # foto de perfil = logo del compte (logo.png), centrat sobre fons fosc sense deformar-lo
+        a = Image.open(av).convert("RGBA")
+        inner = asz - 2 * S
+        marge = int(inner * 0.10)
+        a.thumbnail((inner - 2 * marge, inner - 2 * marge), Image.LANCZOS)
+        tile = Image.new("RGBA", (inner, inner), (14, 14, 18, 255))
+        tile.alpha_composite(a, ((inner - a.width) // 2, (inner - a.height) // 2))
+        mk2 = Image.new("L", tile.size, 0)
+        ImageDraw.Draw(mk2).rounded_rectangle([0, 0, inner - 1, inner - 1], radius=3 * S, fill=255)
+        im.paste(tile, (ax + S, ay + S), mk2)
+    else:
+        cxm, cym = ax + asz // 2, ay + asz // 2
+        d.ellipse([cxm - 21 * S, cym - 21 * S, cxm + 21 * S, cym + 21 * S], fill=(0, 191, 255, 255))
+        d.ellipse([cxm - 15 * S, cym - 15 * S, cxm + 15 * S, cym + 15 * S], fill=(18, 18, 24, 255))
+        d.ellipse([cxm - 5 * S, cym - 5 * S, cxm + 5 * S, cym + 5 * S], fill=(0, 191, 255, 255))
     tx = ax + asz + 12 * S
-    d.text((tx, 42 * S), "One Day One Vibe", font=f_b, fill=(24, 52, 100, 255), anchor="lm")
+    d.text((tx, 42 * S), "ODOV | Hard Dance", font=f_b, fill=(24, 52, 100, 255), anchor="lm")
     d.text((tx, 61 * S), "says:", font=f_s, fill=(110, 120, 135, 255), anchor="lm")
     d.text((tx, 79 * S), "what a banger! :D", font=f_r, fill=(30, 30, 30, 255), anchor="lm")
     K = 1.5    # mes gran del que seria real perque es llegeixi be al mobil
