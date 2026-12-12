@@ -1,9 +1,106 @@
 {
  "data": "2026-12-12",
- "generat": "2026-12-11T23:41:08+00:00",
+ "generat": "2026-12-12T05:49:10+00:00",
  "font": "hdrr.info",
- "candidats": [],
+ "candidats": [
+  {
+   "titol": "OPERA MIX",
+   "artistes": [
+    "Daniele Mondello",
+    "Sirmanux"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-12",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/opera-mix",
+   "spotify_id": "0RZiSVIkZGzvryvTr6bfJL",
+   "spotify_url": "https://open.spotify.com/track/0RZiSVIkZGzvryvTr6bfJL",
+   "popularitat_hdrr": 0,
+   "isrc": "DGA062667969",
+   "portada": "https://www.hdrr.info/media/img/covers/480/daniele-mondello-opera-mix-cover-art-7da99c90.webp"
+  },
+  {
+   "titol": "UNLEASHED",
+   "artistes": [
+    "Daniele Mondello"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-12",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/unleashed-6",
+   "spotify_id": "1airVW0E6jJ2WUsnsM87YA",
+   "spotify_url": "https://open.spotify.com/track/1airVW0E6jJ2WUsnsM87YA",
+   "popularitat_hdrr": 0,
+   "isrc": "DGA062664479",
+   "portada": "https://www.hdrr.info/media/img/covers/480/daniele-mondello-unleashed-cover-art-7d830d12.webp"
+  },
+  {
+   "titol": "OPERA REMIX",
+   "artistes": [
+    "Daniele Mondello",
+    "Sirmanux"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-12",
+   "punts": -20.0,
+   "motius": [
+    "versio alternativa (-20)"
+   ],
+   "versio": true,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/opera-remix",
+   "spotify_id": "5GbcYCSR2qqPgJB9unLb2B",
+   "spotify_url": "https://open.spotify.com/track/5GbcYCSR2qqPgJB9unLb2B",
+   "popularitat_hdrr": 0,
+   "isrc": "DGA062667968",
+   "portada": "https://www.hdrr.info/media/img/covers/480/daniele-mondello-opera-remix-cover-art-7da99c90.webp"
+  }
+ ],
  "tots": [
+  {
+   "titol": "UNLEASHED",
+   "artistes": [
+    "Daniele Mondello"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-12",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1airVW0E6jJ2WUsnsM87YA",
+   "hdrr_url": "https://www.hdrr.info/tracks/unleashed-6"
+  },
+  {
+   "titol": "OPERA MIX",
+   "artistes": [
+    "Daniele Mondello",
+    "Sirmanux"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-12",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0RZiSVIkZGzvryvTr6bfJL",
+   "hdrr_url": "https://www.hdrr.info/tracks/opera-mix"
+  },
+  {
+   "titol": "OPERA REMIX",
+   "artistes": [
+    "Daniele Mondello",
+    "Sirmanux"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-12",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "5GbcYCSR2qqPgJB9unLb2B",
+   "hdrr_url": "https://www.hdrr.info/tracks/opera-remix"
+  },
   {
    "titol": "OLDSCHOOL FLOW",
    "artistes": [
@@ -173,30 +270,6 @@
    "versio": false,
    "spotify_id": "46nBTcspd6sbxsdoP8xXgu",
    "hdrr_url": "https://www.hdrr.info/tracks/the-third-tale"
-  },
-  {
-   "titol": "The Frostbloods",
-   "artistes": [
-    "Neolux"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "414xSeLjGiuvdUhBatVuHu",
-   "hdrr_url": "https://www.hdrr.info/tracks/the-frostbloods"
-  },
-  {
-   "titol": "Take Control",
-   "artistes": [
-    "State of Deva"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "4Kxgwvl6QjGUdbDfHWvIym",
-   "hdrr_url": "https://www.hdrr.info/tracks/take-control-36"
   },
   {
    "titol": "Be Free",
@@ -384,19 +457,6 @@
    "hdrr_url": "https://www.hdrr.info/tracks/christmas-is-here-tonight-radio-mix"
   },
   {
-   "titol": "Bring The Fire - Extended",
-   "artistes": [
-    "V-Rave",
-    "KALT."
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-11",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "09mW6zyInTX9YKQGcq31YB",
-   "hdrr_url": "https://www.hdrr.info/tracks/bring-the-fire-extended"
-  },
-  {
    "titol": "The Last Time (I'm Nothing Without You) - Extended Mix",
    "artistes": [
     "Jimmy The Sound",
@@ -489,13 +549,11 @@
  ],
  "resta": [],
  "estadistiques": {
-  "llegits": 60,
-  "del_dia": 0,
-  "despres_filtre": 0,
+  "llegits": 80,
+  "del_dia": 3,
+  "despres_filtre": 3,
   "artistes_top100": 139,
   "temes_chart_propi": 11
  },
- "avisos": [
-  "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
- ]
+ "avisos": []
 }
