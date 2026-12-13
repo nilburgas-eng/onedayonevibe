@@ -19,6 +19,25 @@ LOGO_W, LOGO_Y, LOGO_OPACITY = 190, 140, 0.95
 OUT_DIR = os.path.expanduser(os.environ.get('OUT_DIR', '~/output'))
 NUMERO_PATH = 'releases_numero.json'
 
+# Estil de la portada: 'nou' = el reproductor desenfocat suaument + frase curta (la imatge ensenya el tema)
+#                      'classic' = el disseny anterior (text gegant "HARD DANCE RELEASE OF THE DAY")
+# Es pot canviar aqui, amb la variable d'entorn CARRUSEL_ESTIL o amb la clau "estil" del JSON DATA.
+ESTIL_DEFECTE = 'nou'
+
+# Frases de la portada. La web app envia el hook triat (clau "hook" del DATA); si no n'arriba cap, s'usa el primer.
+HOOKS = [
+    "Your playlist is missing this.",
+    "Make room in your playlist.",
+    "Your repeat button isn't ready.",
+    "Good luck getting this out of your head.",
+    "Volume up. Trust us.",
+    "Discover it. Before the hype.",
+    "This just dropped. You're not ready.",
+    "There's a reason we picked this one.",
+    "Your daily dose of hard dance.",
+    "Swipe before everyone finds this.",
+]
+
 SP_ACCOUNTS = os.environ.get('SPOTIFY_ACCOUNTS', 'https://accounts.spotify.com').rstrip('/')
 SP_API = os.environ.get('SPOTIFY_API', 'https://api.spotify.com/v1').rstrip('/')
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
@@ -47,6 +66,11 @@ try:
 except Exception:
     numero = 0
 portada_hdrr = (D.get('portada_hdrr') or '').strip()
+estil = (D.get('estil') or os.environ.get('CARRUSEL_ESTIL') or ESTIL_DEFECTE).strip().lower()
+if estil not in ('nou', 'classic'):
+    estil = 'nou'
+hook_forcat = (D.get('hook') or '').strip()
+banner = (D.get('banner') or 'OUT TODAY').strip().upper()[:20] or 'OUT TODAY'
 
 
 def token_spotify():
@@ -165,15 +189,17 @@ def pill(d, x, y, t, f, fg, bg, padx=26, h=58):
     return w
 
 
-def logo(img):
+def logo(img, w=None, y=None):
     if not os.path.exists(LOGO_PATH):
         return img
     try:
+        lw = w or LOGO_W
+        ly = LOGO_Y if y is None else y
         lg = Image.open(LOGO_PATH).convert('RGBA')
-        lg = lg.resize((LOGO_W, int(lg.height * LOGO_W / lg.width)), Image.LANCZOS)
+        lg = lg.resize((lw, int(lg.height * lw / lg.width)), Image.LANCZOS)
         lg.putalpha(lg.split()[3].point(lambda p: int(p * LOGO_OPACITY)))
         im = img.convert('RGBA')
-        im.alpha_composite(lg, ((W - LOGO_W) // 2, LOGO_Y))
+        im.alpha_composite(lg, ((W - lw) // 2, ly))
         return im.convert('RGB')
     except Exception as e:
         print(f"AVIS: logo: {e}")
@@ -248,7 +274,101 @@ def f_repeat(d, c):
 
 
 # ---------------------------------------------------------------- imatge 1
-def slide1():
+def wrap(d, t, f, maxw):
+    lines, cur = [], ''
+    for p in t.split():
+        test = (cur + ' ' + p).strip()
+        if cur and d.textlength(test, font=f) > maxw:
+            lines.append(cur)
+            cur = p
+        else:
+            cur = test
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def hook_lines(d, t, maxw):
+    """Tria mida i linies: preferentment 2 linies equilibrades (mida 84 -> 56); si no hi caben, 3 linies."""
+    words = t.split()
+
+    def dues(f):
+        if d.textlength(t, font=f) <= maxw:
+            return [t]
+        best = None
+        for k in range(1, len(words)):
+            a_, b_ = ' '.join(words[:k]), ' '.join(words[k:])
+            m = max(d.textlength(a_, font=f), d.textlength(b_, font=f))
+            if m <= maxw and (best is None or m < best[0]):
+                best = (m, [a_, b_])
+        return best[1] if best else None
+
+    for size in range(84, 55, -4):
+        r = dues(font(XB, size))
+        if r:
+            return size, r
+    for size in range(76, 51, -4):
+        lines = wrap(d, t, font(XB, size), maxw)
+        if len(lines) <= 3:
+            return size, lines
+    return 52, wrap(d, t, font(XB, 52), maxw)
+
+
+def slide1_nou():
+    """Portada: el reproductor de la imatge 2 amb un desenfocament suau (es veu que hi ha una portada,
+    pero no quin tema es) + frase curta, banner, numero i "Swipe to discover", dins la zona que TikTok no tapa."""
+    base = slide2(con_logo=False)
+    img = base.filter(ImageFilter.GaussianBlur(18))
+    img = ImageEnhance.Brightness(img).enhance(0.72)
+    d = ImageDraw.Draw(img)
+    hook = hook_forcat or HOOKS[0]
+    size, lines = hook_lines(d, hook, 780)
+    f = font(XB, size)
+    lh = int(size * 1.22)
+    fp, fn, fs = font(XB, 36), font(XB, 44), font(SB, 30)
+    ph = 64
+    pw = d.textlength(banner, font=fp) + 60
+    num_t = f'#{numero:03d}' if numero > 0 else ''
+    gap = 24
+    rw = pw + ((gap + d.textlength(num_t, font=fn)) if num_t else 0)
+    sep, sw_gap, swh = 38, 34, 30
+    sw_t = 'Swipe to discover'
+    tw = d.textlength(sw_t, font=fs)
+    aw, sgap = 34, 14
+    bloc = len(lines) * lh + sep + ph + sw_gap + swh
+    y0 = 1120 - bloc // 2
+    ry = y0 + len(lines) * lh + sep
+    rx = (W - rw) / 2
+    sy = ry + ph + sw_gap + swh / 2
+    sx = (W - (tw + sgap + aw)) / 2
+    # ombra suau perque el text es llegeixi sobre qualsevol portada
+    sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    for i, l in enumerate(lines):
+        ctext(sd, y0 + i * lh, l, f, (0, 0, 0, 235), stroke=5, sc=(0, 0, 0, 235))
+    if num_t:
+        sd.text((rx + pw + gap, ry + ph / 2), num_t, font=fn, fill=(0, 0, 0, 235), anchor='lm', stroke_width=5, stroke_fill=(0, 0, 0, 235))
+    sd.text((sx, sy), sw_t, font=fs, fill=(0, 0, 0, 235), anchor='lm', stroke_width=4, stroke_fill=(0, 0, 0, 235))
+    sh = sh.filter(ImageFilter.GaussianBlur(8))
+    im = img.convert('RGBA')
+    im.alpha_composite(sh)
+    img = im.convert('RGB')
+    d = ImageDraw.Draw(img)
+    for i, l in enumerate(lines):
+        ctext(d, y0 + i * lh, l, f, (255, 255, 255))
+    d.rounded_rectangle((rx, ry, rx + pw, ry + ph), radius=ph // 2, fill=ACC)
+    d.text((rx + pw / 2, ry + ph / 2), banner, font=fp, fill=(0, 0, 0), anchor='mm')
+    if num_t:
+        d.text((rx + pw + gap, ry + ph / 2), num_t, font=fn, fill=(255, 255, 255), anchor='lm')
+    soft = (225, 225, 225)
+    d.text((sx, sy), sw_t, font=fs, fill=soft, anchor='lm')
+    ax = sx + tw + sgap
+    d.line((ax, sy, ax + aw - 8, sy), fill=soft, width=4)
+    d.polygon([(ax + aw - 15, sy - 9), (ax + aw, sy), (ax + aw - 15, sy + 9)], fill=soft)
+    return logo(img, w=150, y=240)
+
+
+def slide1_classic():
     img = vignette(blur_bg(cover, 0.5))
     d = ImageDraw.Draw(img)
     f = font(XB, 34)
@@ -289,7 +409,7 @@ def grad_bg(col):
     return img
 
 
-def slide2():
+def slide2(con_logo=True):
     img = grad_bg(dominant(cover))
     put(img, f_chev, 110, 372, 80)
     put(img, f_dots, 970, 372, 100)
@@ -297,7 +417,7 @@ def slide2():
     ctext(d, 330, 'PLAYING FROM PLAYLIST', font(SB, 22), (220, 220, 220))
     nf = fit(playlist_nom, XB, 32, 730)
     ctext(d, 370, playlist_nom, nf, (255, 255, 255))
-    X0, CW = 190, 700
+    X0, CW = (170, 740) if estil == 'nou' else (190, 700)
     c = cover.resize((CW, CW), Image.LANCZOS)
     sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(sh).rounded_rectangle((X0, 450, X0 + CW, 450 + CW), radius=14, fill=(0, 0, 0, 150))
@@ -319,7 +439,7 @@ def slide2():
     if etiqueta:
         et, _ = ell(etiqueta.upper(), XB, 24, 420)
         x += pill(d, x, y + 168, et, fp, (0, 0, 0), ACC, padx=22, h=50) + 12
-    pill(d, x, y + 168, 'OUT TODAY', fp, (255, 255, 255), (255, 255, 255, 50), padx=22, h=50)
+    pill(d, x, y + 168, banner, fp, (255, 255, 255), (255, 255, 255, 50), padx=22, h=50)
     py = y + 270
     d.rounded_rectangle((X0, py, X0 + CW, py + 7), radius=4, fill=(255, 255, 255, 80))
     px = X0 + int(CW * 0.38)
@@ -334,7 +454,9 @@ def slide2():
     put(img, f_pause, W / 2, cy, 140)
     put(img, f_next, X0 + CW * 0.73, cy, 90)
     put(img, f_repeat, X0 + CW - 10, cy, 90)
-    return logo(img)
+    if not con_logo:
+        return img
+    return logo(img, w=156, y=150) if estil == 'nou' else logo(img)
 
 
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -343,7 +465,8 @@ for nom in ('slide_01.png', 'slide_02.png'):
         os.remove(os.path.join(OUT_DIR, nom))
     except OSError:
         pass
-slide1().save(os.path.join(OUT_DIR, 'slide_01.png'))
+print(f"Estil de portada: {estil}")
+(slide1_nou if estil == 'nou' else slide1_classic)().save(os.path.join(OUT_DIR, 'slide_01.png'))
 slide2().save(os.path.join(OUT_DIR, 'slide_02.png'))
 print(f"Imatges generades a {OUT_DIR}")
 
