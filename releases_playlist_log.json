@@ -3637,6 +3637,18 @@
     }
    ],
    "eliminats": 0
+  },
+  {
+   "data": "2026-12-13",
+   "executat": "2026-12-13T12:06:26+00:00",
+   "afegits": [
+    {
+     "titol": "BLACK & YELLOW",
+     "spotify_id": "1KE4bltXvUjy36m8nSy6nB",
+     "manual": true
+    }
+   ],
+   "eliminats": 0
   }
  ]
 }
