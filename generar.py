@@ -130,6 +130,56 @@ Y_TITOL2  = 340
 Y_BASE    = 490
 Y_SEP     = 78
 
+# ---------- Llegibilitat i marges de seguretat (retocs subtils, sense canviar l'estructura) ----------
+NOM_X          = PADDING_X + 90   # inici dels noms de les canco (x)
+NOM_MAXW       = 740              # amplada maxima dels noms: acaba a x=930, abans de la columna de botons de TikTok
+SUB_MAXW       = 920              # amplada maxima del subtitol (artista / festival), centrat
+ALFA_NOM_ANT   = 0.70             # noms dels moments ja vistos: una mica mes apagats
+ALFA_NUM_ANT   = 0.85             # numeros dels moments ja vistos
+ALFA_NUM_PEND  = 0.70             # numeros dels moments que encara no han sortit
+
+
+def amplada_text(text, fontfile, size):
+    """Amplada en pixels d'un text amb una font i una mida (si no hi ha Pillow, una estimacio)."""
+    try:
+        from PIL import ImageFont
+        return ImageFont.truetype(fontfile, size).getlength(text)
+    except Exception:
+        return 0.62 * size * len(text)
+
+
+def disposa_text(text, fontfile, size_max, size_min, maxw, size_dues):
+    """Torna (mida, linies). Primer una sola linia, baixant la mida fins a size_min; si no hi cap,
+    dues linies equilibrades (mida size_dues o menys); com a ultim recurs, una linia mes petita."""
+    text = " ".join(text.split())
+    for s in range(size_max, size_min - 1, -2):
+        if amplada_text(text, fontfile, s) <= maxw:
+            return s, [text]
+    paraules = text.split()
+    for s in range(size_dues, size_min - 7, -2):
+        millor = None
+        for k in range(1, len(paraules)):
+            a, b = " ".join(paraules[:k]), " ".join(paraules[k:])
+            m = max(amplada_text(a, fontfile, s), amplada_text(b, fontfile, s))
+            if m <= maxw and (millor is None or m < millor[0]):
+                millor = (m, [a, b])
+        if millor:
+            return s, millor[1]
+    for s in range(size_min, 19, -2):
+        if amplada_text(text, fontfile, s) <= maxw:
+            return s, [text]
+    return 20, [text]
+
+
+def dt(fontfile, text, size, color, alfa, x, y, vora=1, ombra=(2, 3), enable=None):
+    """drawtext amb vora negra i ombra negra subtils; la vora i l'ombra segueixen l'opacitat del text."""
+    cc = color if alfa >= 0.999 else f"{color}@{alfa:.2f}"
+    e = f":enable='{enable}'" if enable else ""
+    return (f"drawtext=fontfile='{fontfile}':text='{text}':fontsize={size}:fontcolor={cc}"
+            f":borderw={vora}:bordercolor=black@{0.8 * alfa:.2f}"
+            f":shadowcolor=black@{0.55 * alfa:.2f}:shadowx={ombra[0]}:shadowy={ombra[1]}:x={x}:y={y}{e}")
+
+
 
 def nombre_canals_audio(path):
     """Nombre de canals del primer stream d'audio (0 si no se sap)."""
@@ -255,29 +305,44 @@ for i, track in enumerate(tracks_ordenats):
     titol2 = DJ.upper().replace("'", "").replace('"', '')
 
     filtres = []
-    filtres.append(f"drawtext=fontfile='{FONT_BEBAS}':text='{titol1}':fontsize=98:fontcolor=white:borderw=1:bordercolor=black@0.8:shadowcolor=black@0.35:shadowx=0:shadowy=2:x=(w-text_w)/2:y={Y_TITOL1}")
-    filtres.append(f"drawtext=fontfile='{FONT_SEMIBOLD}':text='{titol2}':fontsize=44:fontcolor=0x00BFFF:borderw=1:bordercolor=black@0.8:shadowcolor=black@0.25:shadowx=0:shadowy=2:x=(w-text_w)/2:y={Y_TITOL2}")
+    filtres.append(dt(FONT_BEBAS, titol1, 98, 'white', 1.0, '(w-text_w)/2', Y_TITOL1))
+    # subtitol (artista / festival): una mica mes gran, en blau corporatiu i ajustat a l'amplada segura
+    if titol2.strip():
+        s_sub, l_sub = disposa_text(titol2, FONT_SEMIBOLD, 50, 38, SUB_MAXW, 40)
+        lh_sub = round(s_sub * 1.2)
+        for i, l in enumerate(l_sub):
+            filtres.append(dt(FONT_SEMIBOLD, l, s_sub, '0x00BFFF', 1.0, '(w-text_w)/2', Y_TITOL2 + i * lh_sub))
 
+    # jerarquia: el moment que sona = ple; els ja vistos = una mica apagats; els que falten = numero apagat
     for n in range(5, 0, -1):
         pos_visual = 5 - n
         y_pos = Y_BASE + pos_visual * Y_SEP
         color_num = COLORS_PODI.get(n, 'white')
         vora = 2 if n in COLORS_PODI else 1     # una mica mes de vora negra als numeros de color perque es llegeixin be
-        filtres.append(f"drawtext=fontfile='{FONT_EXTRABOLD}':text='{n}.':fontsize=76:fontcolor={color_num}:borderw={vora}:bordercolor=black@0.8:shadowcolor=black@0.30:shadowx=0:shadowy=2:x={PADDING_X}:y={y_pos}")
+        alfa_num = 1.0 if n == numero else (ALFA_NUM_ANT if n > numero else ALFA_NUM_PEND)
+        filtres.append(dt(FONT_EXTRABOLD, f"{n}.", 76, color_num, alfa_num, PADDING_X, y_pos, vora=vora))
 
     for n in range(5, 0, -1):
         pos_visual = 5 - n
-        y_pos = Y_BASE + pos_visual * Y_SEP + 12
+        y_pos = Y_BASE + pos_visual * Y_SEP
         canco_net = noms_nets.get(n, '')
         # el nom del moment #n surt quan arriba el seu clip i es queda (els clips van del #5 al #1);
         # aixi, encara que falti algun moment, els noms dels seguents surten igualment
         if numero <= n and canco_net:
-            filtres.append(f"drawtext=fontfile='{FONT_SEMIBOLD}':text='{canco_net}':fontsize=42:fontcolor=white:borderw=1:bordercolor=black@0.8:shadowcolor=black@0.30:shadowx=0:shadowy=2:x={PADDING_X + 90}:y={y_pos}")
+            actual = (n == numero)
+            alfa_nom = 1.0 if actual else ALFA_NOM_ANT
+            # mida automatica: els noms llargs s'encongeixen (o es parteixen en 2 linies) per no arribar als botons de TikTok
+            s_nom, l_nom = disposa_text(canco_net, FONT_SEMIBOLD, 44 if actual else 42, 30, NOM_MAXW, 34)
+            lh_nom = round(s_nom * 1.15)
+            total = lh_nom * (len(l_nom) - 1) + s_nom
+            y_top = round(y_pos + 33 - total / 2)       # centrat en la mateixa fila que el numero
+            for i, l in enumerate(l_nom):
+                filtres.append(dt(FONT_SEMIBOLD, l, s_nom, 'white', alfa_nom, NOM_X, y_top + i * lh_nom))
 
     if numero == 1:
         t_aparicio = durada_base - 0.3
-        filtres.append(f"drawtext=fontfile='{FONT_SEMIBOLD}':text='{compte_text}':fontsize=54:fontcolor=white@0.85:shadowcolor=black@0.25:shadowx=0:shadowy=2:x=(w-text_w)/2:y=(h/2)+180:enable='gte(t,{t_aparicio})'")
-        filtres.append(f"drawtext=fontfile='{FONT_MEDIUM}':text='{SUBTITOL}':fontsize=30:fontcolor=0x00BFFF@0.75:shadowcolor=black@0.20:shadowx=0:shadowy=1:x=(w-text_w)/2:y=(h/2)+248:enable='gte(t,{t_aparicio})'")
+        filtres.append(dt(FONT_SEMIBOLD, compte_text, 54, 'white', 0.85, '(w-text_w)/2', '(h/2)+180', vora=0, enable=f"gte(t,{t_aparicio})"))
+        filtres.append(dt(FONT_MEDIUM, SUBTITOL, 30, '0x00BFFF', 0.75, '(w-text_w)/2', '(h/2)+248', vora=0, ombra=(1, 2), enable=f"gte(t,{t_aparicio})"))
 
     vf = ",".join(filtres)
     fc_base = f'[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,setsar=1,colorchannelmixer=ra=0.85:ga=0.85:ba=0.85,{vf}[txted]'
