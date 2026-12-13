@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>onedayonevibe — Hard Dance Releases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d0d0d; color: #fff; min-height: 100vh; padding: 20px; }
@@ -52,6 +55,20 @@
     .nota { font-size: 12px; color: #666; margin-bottom: 14px; line-height: 1.5; }
     .dues { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .imatge-previa { width: 100%; max-width: 280px; display: block; margin: 0 auto 10px; border-radius: 10px; background: #111; }
+    /* previsualitzacio de la portada (es dibuixa a 1080x1920 i s'escala) */
+    .pv-wrap { position: relative; width: 100%; max-width: 300px; margin: 6px auto 12px; overflow: hidden; border-radius: 10px; background: #111; }
+    .pv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; background: linear-gradient(180deg, #7a6a76 0%, #6a5c68 12%, #121212 70%, #0c0c0c 100%); font-family: 'Montserrat', 'Segoe UI', sans-serif; overflow: hidden; }
+    .pv-player { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; filter: blur(18px); }
+    .pv-player > * { position: absolute; }
+    .pv-fosc { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background: rgba(0,0,0,0.28); }
+    #pv-cover { left: 170px; top: 440px; width: 740px; height: 740px; border-radius: 14px; object-fit: cover; background: #1c2a4a; box-shadow: 0 24px 60px rgba(0,0,0,.6); }
+    .pv-bar { background: rgba(255,255,255,.85); border-radius: 8px; }
+    .pv-hook { position: absolute; left: 0; width: 1080px; text-align: center; color: #fff; font-weight: 800; text-shadow: 0 0 14px rgba(0,0,0,.95), 0 0 5px #000, 0 0 3px #000; }
+    .pv-fila { position: absolute; left: 0; width: 1080px; height: 64px; display: flex; justify-content: center; align-items: center; }
+    .pv-pill { height: 64px; line-height: 64px; padding: 0 30px; border-radius: 32px; background: #00BFFF; color: #000; font-weight: 800; font-size: 36px; white-space: nowrap; }
+    .pv-num { margin-left: 24px; color: #fff; font-weight: 800; font-size: 44px; text-shadow: 0 0 12px rgba(0,0,0,.95), 0 0 4px #000; }
+    .pv-swipe { position: absolute; left: 0; width: 1080px; height: 30px; display: flex; justify-content: center; align-items: center; gap: 14px; color: #e1e1e1; font-weight: 600; font-size: 30px; text-shadow: 0 0 12px rgba(0,0,0,.95), 0 0 4px #000; }
+    .pv-logo { position: absolute; left: 465px; top: 240px; width: 150px; opacity: .95; }
 </style>
 </head>
 <body>
@@ -114,6 +131,40 @@
                 <option value="">(cap)</option>
             </select>
             <div class="fila"><input type="checkbox" id="f-playlist-add" checked /><label for="f-playlist-add" style="margin:0;color:#ccc;font-size:14px;">Assegurar que el tema és a la playlist (l'afegeix a dalt si no hi és)</label></div>
+        </div>
+
+        <div class="card">
+            <h2>🖼️ Portada (imatge 1)</h2>
+            <label>Hook</label>
+            <select id="f-hook" onchange="canviHook()"></select>
+            <input type="text" id="f-hook-custom" placeholder="Escriu el teu hook" style="display:none;" oninput="desarPortada()" />
+            <button class="btn btn-secondary" onclick="hookAleatori()">🎲 Hook aleatori</button>
+            <label>Banner sota el hook</label>
+            <select id="f-banner" onchange="desarPortada()">
+                <option value="OUT TODAY">OUT TODAY</option>
+                <option value="NEW RELEASE">NEW RELEASE</option>
+            </select>
+            <div class="pv-wrap" id="pv-wrap">
+                <div class="pv" id="pv">
+                    <div class="pv-player">
+                        <div style="left:300px;top:326px;width:480px;height:22px;opacity:.35;" class="pv-bar"></div>
+                        <div style="left:260px;top:366px;width:560px;height:34px;opacity:.35;" class="pv-bar"></div>
+                        <img id="pv-cover" referrerpolicy="no-referrer" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'">
+                        <div style="left:170px;top:1215px;width:430px;height:56px;" class="pv-bar"></div>
+                        <div style="left:170px;top:1290px;width:260px;height:34px;background:rgba(255,255,255,.5);border-radius:8px;"></div>
+                        <div style="left:170px;top:1348px;width:190px;height:50px;background:#00BFFF;border-radius:25px;"></div>
+                        <div style="left:372px;top:1348px;width:190px;height:50px;background:rgba(255,255,255,.3);border-radius:25px;"></div>
+                        <div style="left:170px;top:1450px;width:740px;height:7px;background:rgba(255,255,255,.4);border-radius:4px;"></div>
+                        <div style="left:470px;top:1505px;width:140px;height:140px;background:#fff;border-radius:70px;"></div>
+                    </div>
+                    <div class="pv-fosc"></div>
+                    <img class="pv-logo" src="logo.png" alt="">
+                    <div class="pv-hook" id="pv-hook"></div>
+                    <div class="pv-fila" id="pv-fila"><span class="pv-pill" id="pv-pill">OUT TODAY</span><span class="pv-num" id="pv-num">#001</span></div>
+                    <div class="pv-swipe" id="pv-swipe"><span>Swipe to discover</span><svg width="34" height="20" viewBox="0 0 34 20"><line x1="0" y1="10" x2="24" y2="10" stroke="#e1e1e1" stroke-width="4"/><polygon points="19,1 34,10 19,19" fill="#e1e1e1"/></svg></div>
+                </div>
+            </div>
+            <p class="nota">Previsualització aproximada de la portada (la imatge final la genera el servidor; el fons i els colors poden variar una mica). S'actualitza quan canvies qualsevol camp. La imatge 2 no hi surt.</p>
         </div>
 
         <div class="card">
@@ -295,6 +346,7 @@ async function triar(o, idCard) {
     if (ultimNumero.ultim) prop = (ultimNumero.spotify_id && ultimNumero.spotify_id === o.spotify_id) ? ultimNumero.ultim : ultimNumero.ultim + 1;
     document.getElementById('f-numero').value = prop;
     refrescarCaption();
+    refrescarPreview();
     document.getElementById('editor').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -312,6 +364,144 @@ function triarManual() {
     if (!m) { mostrarStatus('❌ Això no sembla un enllaç de tema de Spotify (ha de contenir /track/…)', 'error'); return; }
     triar({ spotify_id: m[1], titol: '', artistes: '', genere: '', portada: '', hdrr_url: '' }, '');
     mostrarStatus('✅ Tema afegit. Spotify omplirà títol, artistes i portada quan generis (o escriu-los tu).', 'ok');
+}
+
+// ---------------------------------------------------------------- portada (hook, banner, previsualitzacio)
+const HOOKS = [
+    "Your playlist is missing this.",
+    "Make room in your playlist.",
+    "Your repeat button isn't ready.",
+    "Good luck getting this out of your head.",
+    "Volume up. Trust us.",
+    "Discover it. Before the hype.",
+    "This just dropped. You're not ready.",
+    "There's a reason we picked this one.",
+    "Your daily dose of hard dance.",
+    "Swipe before everyone finds this."
+];
+
+function initPortada() {
+    const sel_ = document.getElementById('f-hook');
+    sel_.innerHTML = HOOKS.map((h, i) => `<option value="${i}">${esc(h)}</option>`).join('') + '<option value="custom">✏️ Escriure\'n un de meu…</option>';
+    try {
+        const v = localStorage.getItem('releases_hook_sel');
+        if (v !== null && (v === 'custom' || HOOKS[parseInt(v, 10)] !== undefined)) sel_.value = v;
+        document.getElementById('f-hook-custom').value = localStorage.getItem('releases_hook_custom') || '';
+        const b = localStorage.getItem('releases_banner');
+        if (b) document.getElementById('f-banner').value = b;
+    } catch (e) {}
+    document.getElementById('f-hook-custom').style.display = sel_.value === 'custom' ? 'block' : 'none';
+    // qualsevol canvi dins l'editor actualitza la previsualitzacio
+    const ed = document.getElementById('editor');
+    ed.addEventListener('input', refrescarPreview);
+    ed.addEventListener('change', refrescarPreview);
+    window.addEventListener('resize', refrescarPreview);
+    if (document.fonts && document.fonts.load) {
+        document.fonts.load('800 60px Montserrat').then(refrescarPreview).catch(() => {});
+        document.fonts.load('600 30px Montserrat').catch(() => {});
+    }
+}
+window.addEventListener('load', initPortada);
+
+function hookActual() {
+    const v = document.getElementById('f-hook').value;
+    if (v === 'custom') return document.getElementById('f-hook-custom').value.trim() || HOOKS[0];
+    return HOOKS[parseInt(v, 10)] || HOOKS[0];
+}
+function bannerActual() {
+    return document.getElementById('f-banner').value || 'OUT TODAY';
+}
+function desarPortada() {
+    try {
+        localStorage.setItem('releases_hook_sel', document.getElementById('f-hook').value);
+        localStorage.setItem('releases_hook_custom', document.getElementById('f-hook-custom').value);
+        localStorage.setItem('releases_banner', document.getElementById('f-banner').value);
+    } catch (e) {}
+}
+function canviHook() {
+    const custom = document.getElementById('f-hook').value === 'custom';
+    const inp = document.getElementById('f-hook-custom');
+    inp.style.display = custom ? 'block' : 'none';
+    if (custom) inp.focus();
+    desarPortada();
+}
+function hookAleatori() {
+    const s_ = document.getElementById('f-hook');
+    let i;
+    do { i = Math.floor(Math.random() * HOOKS.length); } while (HOOKS.length > 1 && String(i) === s_.value);
+    s_.value = String(i);
+    document.getElementById('f-hook-custom').style.display = 'none';
+    desarPortada();
+    refrescarPreview();
+}
+
+// Mateix algoritme que el generador (Python): preferentment 2 linies equilibrades, mida 84 -> 56; si no, 3 linies
+let _cv = null;
+function amplada(txt, size) {
+    if (!_cv) _cv = document.createElement('canvas').getContext('2d');
+    _cv.font = `800 ${size}px Montserrat, 'Segoe UI', sans-serif`;
+    return _cv.measureText(txt).width;
+}
+function liniesGreedy(t, size, maxw) {
+    const out = []; let cur = '';
+    t.split(/\s+/).filter(Boolean).forEach(p => {
+        const test = (cur + ' ' + p).trim();
+        if (cur && amplada(test, size) > maxw) { out.push(cur); cur = p; } else { cur = test; }
+    });
+    if (cur) out.push(cur);
+    return out;
+}
+function liniesHook(t, maxw) {
+    const words = t.split(/\s+/).filter(Boolean);
+    t = words.join(' ');
+    for (let size = 84; size >= 56; size -= 4) {
+        if (amplada(t, size) <= maxw) return { size, lines: [t] };
+        let best = null;
+        for (let k = 1; k < words.length; k++) {
+            const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+            const m = Math.max(amplada(a, size), amplada(b, size));
+            if (m <= maxw && (best === null || m < best.m)) best = { m, lines: [a, b] };
+        }
+        if (best) return { size, lines: best.lines };
+    }
+    for (let size = 76; size >= 52; size -= 4) {
+        const l = liniesGreedy(t, size, maxw);
+        if (l.length <= 3) return { size, lines: l };
+    }
+    return { size: 52, lines: liniesGreedy(t, 52, maxw) };
+}
+
+function refrescarPreview() {
+    const wrap = document.getElementById('pv-wrap');
+    const pv = document.getElementById('pv');
+    if (!wrap || !pv) return;
+    const w = wrap.clientWidth;
+    if (!w) return;
+    const k = w / 1080;
+    pv.style.transform = `scale(${k})`;
+    wrap.style.height = Math.round(1920 * k) + 'px';
+    const cov = document.getElementById('pv-cover');
+    const url = (sel && sel.portada) ? sel.portada : '';
+    if (url && cov.getAttribute('src') !== url) cov.src = url;
+    if (!url) { cov.removeAttribute('src'); cov.style.visibility = 'hidden'; }
+    const { size, lines } = liniesHook(hookActual(), 780);
+    const lh = Math.floor(size * 1.22);
+    const ph = 64, sep = 38, swGap = 34, swh = 30;
+    const bloc = lines.length * lh + sep + ph + swGap + swh;
+    const y0 = 1120 - Math.floor(bloc / 2);
+    const hk = document.getElementById('pv-hook');
+    hk.style.top = y0 + 'px';
+    hk.style.fontSize = size + 'px';
+    hk.style.lineHeight = lh + 'px';
+    hk.innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join('');
+    const ry = y0 + lines.length * lh + sep;
+    document.getElementById('pv-fila').style.top = ry + 'px';
+    document.getElementById('pv-pill').textContent = bannerActual();
+    const n = parseInt(document.getElementById('f-numero').value, 10) || 0;
+    const nm = document.getElementById('pv-num');
+    nm.style.display = n > 0 ? 'inline' : 'none';
+    nm.textContent = '#' + String(n).padStart(3, '0');
+    document.getElementById('pv-swipe').style.top = (ry + ph + swGap) + 'px';
 }
 
 // ---------------------------------------------------------------- descripcio
@@ -353,6 +543,8 @@ async function generarCarrusel() {
         etiqueta: document.getElementById('f-etiqueta').value.trim(),
         numero: parseInt(document.getElementById('f-numero').value, 10) || 0,
         playlist_nom: document.getElementById('f-playlist').value.trim(),
+        hook: hookActual(),
+        banner: bannerActual(),
         portada_hdrr: sel.portada || ''
     };
     mostrarStatus('⏳ Generant carrusel...', 'info');
