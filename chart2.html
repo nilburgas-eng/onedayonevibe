@@ -80,7 +80,7 @@
 
     <div id="tracks-card" class="card" style="display:none;">
         <h2>🎬 Pas 2 — Revisar i ajustar</h2>
-        <p style="font-size:12px;color:#666;margin-bottom:14px;">Es carreguen fins a 25 temes: <b>els 10 primers surten al vídeo</b> i els de sota de la ratlla blava són suplents. Amb ⬆ ⬇ els mous d'ordre (si en puges un suplent per sobre de la ratlla, el #10 passa a suplent), o bé fes servir «Intercanviar amb…». Edita nom, artista, moment o cola temes propis amb la URL de YouTube. També pots pujar un vídeo propi directament. El botó 🎬 obre el vídeo o la cerca a YouTube.</p>
+        <p style="font-size:12px;color:#666;margin-bottom:14px;">Es carreguen fins a 25 temes: <b>els 10 primers surten al vídeo</b> i els de sota de la ratlla blava són suplents. Amb ⬆ ⬇ els mous d'ordre (si en puges un suplent per sobre de la ratlla, el #10 passa a suplent), o bé fes servir «Intercanviar amb…». Edita nom, artista, moment o cola temes propis amb la URL de YouTube. També pots pujar un vídeo propi directament, o només un fons alternatiu (la imatge d'aquell clip; el so continua sent el del tema). El botó 🎬 obre el vídeo o la cerca a YouTube.</p>
         <div class="opcions-chart">
             <label class="check"><input type="checkbox" id="opt-marques" checked onchange="renderTracks()" /> Mostrar NEW i fletxes ▲▼ (vs setmana anterior)</label>
             <label class="check"><input type="checkbox" id="opt-historial" checked /> Guardar aquesta setmana a l'historial</label>
@@ -193,6 +193,12 @@ async function carregarChart() {
         }
         const data = await r.json();
         tracksActuals = data.tracks;
+        // es recorda quin tema era cada fila i quines dades automàtiques (portada, vídeo, moment) portava,
+        // per poder-les descartar si més tard canvies el tema a mà
+        tracksActuals.forEach(t => {
+            t._auto = { nom: t.nom, artista: t.artista, cover_url: t.cover_url || null, yt_url: t.yt_url || null,
+                        ts: (t.timestamp_manual === undefined ? null : t.timestamp_manual) };
+        });
         renumerar();
         await carregarHistorial();
         setmanaText = data.setmana_text || '';
@@ -372,6 +378,14 @@ function renderTracks() {
                 </div>
             </div>
             <div class="track-full">
+                <label style="margin-top:6px;">🎞️ Vídeo de fons alternatiu (opcional, només per a aquest clip): canvia la imatge; el so continua sent el del tema</label>
+                <input type="file" accept="video/*" onchange="pujarFonsAlt(${i}, this)" />
+                <div id="fons-status-${i}" style="font-size:12px;color:${t.fons_alt ? '#00ff88' : '#666'};margin-top:-6px;margin-bottom:6px;">
+                    ${t.fons_alt ? '✅ Fons alternatiu: ' + t.fons_alt.split('/').pop() + ' (la imatge serà aquest vídeo; el so, el del tema)' : ''}
+                </div>
+                <button type="button" onclick="treureFonsAlt(${i})" style="background:#2a2a2a;color:#999;border:1px solid #444;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;margin-bottom:10px;">🗑️ Treure el fons alternatiu</button>
+            </div>
+            <div class="track-full">
                 <label style="margin-top:6px;">🖼️ Portada pròpia (opcional, per exemple si canvies el tema)</label>
                 <input type="file" accept="image/*" onchange="pujarPortadaManual(${i}, this)" />
                 <div id="cover-status-${i}" style="font-size:12px;color:${(t.cover_manual || t.cover_none) ? '#00ff88' : '#666'};margin-top:-6px;margin-bottom:6px;">
@@ -423,12 +437,28 @@ function intercanviar(i, j) {
 
 function actualitzar(i, camp, valor) {
     if (camp === 'ts') tracksActuals[i].timestamp_manual = parseTimestamp(valor);
-    else if (camp === 'nom') tracksActuals[i].nom = valor.trim();
+    else if (camp === 'nom') { tracksActuals[i].nom = valor.trim(); tracksActuals[i].nom_manual = null; }
     else if (camp === 'artista') tracksActuals[i].artista = valor.trim();
     else if (camp === 'yt') tracksActuals[i].yt_url = valor.trim() || null;
     else if (camp === 'prev') { tracksActuals[i].prev = valor; renderTracks(); aniarA(i); }
     // si canvies nom o artista, la marca automàtica es recalcula (sense redibuixar tota la llista)
-    if (camp === 'nom' || camp === 'artista') refrescarMarca(i);
+    if (camp === 'nom' || camp === 'artista') {
+        if (oblidarDadesDelTemaAnterior(tracksActuals[i])) { renderTracks(); aniarA(i); }
+        else refrescarMarca(i);
+    }
+}
+
+// Si una fila deixa de ser el tema que s'havia carregat, se'n descarten la portada, el vídeo i el moment que
+// portava (eren del tema anterior). El que hagis posat tu a mà (portada pujada, vídeo propi, un altre URL) es manté.
+function oblidarDadesDelTemaAnterior(t) {
+    const a = t._auto;
+    if (!a) return false;
+    if (mateixTema({ nom: t.nom, artista: t.artista }, { nom: a.nom, artista: a.artista })) return false;
+    if (t.cover_url === a.cover_url) t.cover_url = null;
+    if (t.yt_url === a.yt_url) t.yt_url = null;
+    if (t.timestamp_manual === a.ts) t.timestamp_manual = null;
+    t._auto = null;
+    return true;
 }
 
 function refrescarMarca(i) {
@@ -518,6 +548,41 @@ async function pujarVideoManual(i, inputEl) {
     }
 }
 
+async function pujarFonsAlt(i, inputEl) {
+    const file = inputEl.files[0];
+    if (!file) return;
+    if (file.size > 500 * 1024 * 1024) {
+        mostrarStatus('❌ Vídeo massa gran (màxim ~500MB)', 'error');
+        inputEl.value = '';
+        return;
+    }
+    mostrarStatus(`⏳ Pujant el fons alternatiu (${(file.size/1024/1024).toFixed(1)} MB)... pot trigar una estona, no tanquis la pestanya.`, 'info');
+    try {
+        const extensio = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+        const nomFitxer = `fons_pos${tracksActuals[i].pos}_${Date.now()}.${extensio}`;
+        const url = await pujarAssetManual(file, nomFitxer);
+        tracksActuals[i].fons_alt = url;
+        const statusEl = document.getElementById(`fons-status-${i}`);
+        if (statusEl) {
+            statusEl.style.color = '#00ff88';
+            statusEl.innerHTML = `✅ Fons alternatiu: ${nomFitxer} (la imatge serà aquest vídeo; el so, el del tema)`;
+        }
+        mostrarStatus('✅ Fons alternatiu pujat! En aquest clip es veurà aquest vídeo amb el so del tema.', 'ok');
+    } catch (e) {
+        mostrarStatus('❌ Error pujant el fons alternatiu: ' + e.message, 'error');
+    }
+}
+
+function treureFonsAlt(i) {
+    tracksActuals[i].fons_alt = null;
+    const statusEl = document.getElementById(`fons-status-${i}`);
+    if (statusEl) {
+        statusEl.style.color = '#666';
+        statusEl.innerHTML = '';
+    }
+    mostrarStatus('✅ Aquest clip tornarà a fer servir el vídeo del tema', 'ok');
+}
+
 async function pujarPortadaManual(i, inputEl) {
     const file = inputEl.files[0];
     if (!file) return;
@@ -589,7 +654,7 @@ function afegirTrack() {
         pos: tracksActuals.length + 1,
         nom: '', artista: '', cover_url: null,
         timestamp_manual: null, nom_manual: null, yt_url: null,
-        video_manual: null, cover_manual: null, cover_none: false, prev: ''
+        video_manual: null, fons_alt: null, cover_manual: null, cover_none: false, prev: ''
     });
     renderTracks();
 }
@@ -615,6 +680,7 @@ function netejarTracks() {
         if (t.timestamp_manual !== null && t.timestamp_manual !== undefined) o.timestamp_manual = t.timestamp_manual;
         if (t.yt_url) o.yt_url = t.yt_url;
         if (t.video_manual) o.video_manual = t.video_manual;
+        if (t.fons_alt) o.fons_alt = t.fons_alt;
         if (t.cover_manual) o.cover_manual = t.cover_manual;
         if (t.cover_none) o.cover_none = true;
         if (t.prev) o.prev = String(t.prev);
