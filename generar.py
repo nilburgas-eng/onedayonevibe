@@ -35,8 +35,15 @@ TIMEOUT_CLIP    = 600    # codificar un clip
 TIMEOUT_FINAL   = 1200   # muntatge final
 
 # Qualitat: els clips intermedis es guarden gairebe sense perdua (crf 12) i el video final es codifica una sola vegada mes (crf 16)
-VIDEO_OPTS = "-c:v libx264 -preset slow -crf 16 -profile:v high -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart"
-VIDEO_OPTS_CLIP = "-c:v libx264 -preset fast -crf 12 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709"
+# Qualitat maxima (el temps no importa): els clips intermedis es guarden gairebe sense perdua (crf 10, preset slow, audio PCM sense comprimir)
+# i el video final es codifica una sola vegada mes (crf 14, preset slow, audio AAC 320k).
+VIDEO_OPTS = "-c:v libx264 -preset slow -crf 14 -profile:v high -maxrate 40M -bufsize 80M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart"
+VIDEO_OPTS_CLIP = "-c:v libx264 -preset slow -crf 10 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709"
+# El tram que baixa yt-dlp es talla amb ffmpeg i, si no se li diu res, es recodifica amb qualitat estandard (crf 23, audio a 128k).
+# Aixi es talla amb una qualitat quasi sense perdua i l'audio en PCM; el contenidor es .mkv per poder guardar-lo aixi.
+DL_ARGS = "-c:v libx264 -preset veryfast -crf 8 -pix_fmt yuv420p -c:a pcm_s16le"
+MIN_ALTURA_BONA = 1080     # si el tram baixat te menys alcada, es proven altres clients de YouTube i es queda el millor
+NIVELL_AGUDITZAR = 1500    # si el video font es mes petit (es ampliara per fer-lo vertical), s'hi aplica una agudització lleu
 
 LOGO_PATH    = "logo.png"
 LOGO_W       = 90
@@ -202,15 +209,44 @@ def audio_estereo(path):
     return ("", "0:a", "-ac 2")
 
 
+def info_video(path):
+    """(amplada, alcada, codec) del primer video del fitxer; (0, 0, '') si no es pot llegir."""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                            "stream=width,height,codec_name", "-of", "json", path], capture_output=True, text=True)
+        st = json.loads(r.stdout)['streams'][0]
+        return int(st.get('width', 0)), int(st.get('height', 0)), st.get('codec_name', '')
+    except Exception:
+        return 0, 0, ''
+
+
+_ESTAT_BAIXADA = {'min_bona': MIN_ALTURA_BONA, 'preferit': None}
+
+
 def baixar_tram(url, inici, durada_tram, output_path):
-    """Baixa nomes el tram [inici, inici+durada_tram] del video font, sense baixar-lo sencer.
-    Reintenta si YouTube dona errors temporals (5XX); l'ultim intent usa un format mes simple."""
+    """Baixa nomes el tram [inici, inici+durada_tram] del video font, sense baixar-lo sencer, amb la maxima qualitat.
+    Comprova l'alcada del que ha baixat: si es baixa (p. ex. 360p perque YouTube no ha donat els formats bons), prova
+    altres clients de YouTube i es queda el millor. Reintenta si YouTube dona errors temporals."""
     fi = inici + durada_tram
-    format_principal = "bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best"
+    format_principal = "bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best"
+    format_av1 = "bestvideo[height<=2160]+bestaudio/best[height<=2160]/best"
     format_reserva = "best[height<=1080][ext=mp4]/best[ext=mp4]/best"
-    intents = [(format_principal, 0), (format_principal, 8), (format_reserva, 15)]
+    intents = [
+        (format_principal, "", 0),
+        (format_principal, "youtube:player_client=default,web_safari", 8),
+        (format_principal, "youtube:player_client=tv,web_safari,mweb", 8),
+        (format_av1, "youtube:player_client=default,web_safari", 8),
+        (format_reserva, "", 15),
+    ]
+    if _ESTAT_BAIXADA['preferit'] in intents:          # el que ha funcionat millor en el clip anterior va primer
+        intents.remove(_ESTAT_BAIXADA['preferit'])
+        intents.insert(0, _ESTAT_BAIXADA['preferit'])
+    base, _ext = os.path.splitext(output_path)
+    millor_path = base + "_millor.mkv"
+    millor = None                                      # (alcada, intent)
     r = None
-    for n, (fmt, pausa) in enumerate(intents, 1):
+    for n, intent in enumerate(intents, 1):
+        fmt, ex_args, pausa = intent
         if pausa:
             print(f"   Reintent {n}/{len(intents)} en {pausa}s" + (" (format alternatiu)" if fmt == format_reserva else ""))
             time.sleep(pausa)
@@ -219,8 +255,11 @@ def baixar_tram(url, inici, durada_tram, output_path):
         cmd = (
             f'yt-dlp -f "{fmt}" '
             f'--download-sections "*{inici:.2f}-{fi:.2f}" --force-keyframes-at-cuts '
-            f'--merge-output-format mp4 --cookies cookies.txt --js-runtime node '
-            f'--remote-components ejs:github -o "{output_path}" "{url}"'
+            f'--downloader-args "ffmpeg_o:{DL_ARGS}" '
+            f'--merge-output-format mkv --cookies cookies.txt --js-runtime node '
+            f'--remote-components ejs:github '
+            + (f'--extractor-args "{ex_args}" ' if ex_args else '')
+            + f'-o "{output_path}" "{url}"'
         )
         t0 = time.time()
         print(f"   Baixant tram (intent {n}/{len(intents)}, maxim {TIMEOUT_BAIXADA//60} min)...", flush=True)
@@ -233,11 +272,31 @@ def baixar_tram(url, inici, durada_tram, output_path):
             r = subprocess.CompletedProcess(cmd, 124, "", "TIMEOUT. " + sortida)
             continue
         ok = r.returncode == 0 and os.path.exists(output_path) and os.path.getsize(output_path) > 10000
-        if ok:
-            print(f"   Tram baixat en {time.time() - t0:.0f}s", flush=True)
+        if not ok:
+            continue
+        w, h, codec = info_video(output_path)
+        print(f"   Tram baixat en {time.time() - t0:.0f}s: {w}x{h} ({codec}), {os.path.getsize(output_path)/1024/1024:.0f} MB", flush=True)
+        if h >= _ESTAT_BAIXADA['min_bona']:
+            if os.path.exists(millor_path):
+                os.remove(millor_path)
+            _ESTAT_BAIXADA['preferit'] = intent
             return True
-    print(f"   YT-DLP STDERR: {r.stderr[-1500:]}")
-    print(f"   YT-DLP STDOUT: {r.stdout[-500:]}")
+        print(f"   AVIS: el tram nomes te {h}p (es volen {_ESTAT_BAIXADA['min_bona']}p o mes); provo un altre client de YouTube", flush=True)
+        if millor is None or h > millor[0]:
+            os.replace(output_path, millor_path)
+            millor = (h, intent)
+        else:
+            os.remove(output_path)
+    if millor:
+        # cap intent ha arribat a la qualitat desitjada: ens quedem amb el millor (potser el video font no n'te mes)
+        os.replace(millor_path, output_path)
+        _ESTAT_BAIXADA['min_bona'] = millor[0]           # els clips seguents ja no insisteixen mes enlla d'aixo
+        _ESTAT_BAIXADA['preferit'] = millor[1]
+        print(f"   AVIS: QUALITAT LIMITADA - el millor que s'ha aconseguit es {millor[0]}p. Si el set es mes gran a YouTube, "
+              f"renova cookies.txt o prova una altra pujada del set.", flush=True)
+        return True
+    print(f"   YT-DLP STDERR: {r.stderr[-1500:] if r else ''}")
+    print(f"   YT-DLP STDOUT: {r.stdout[-500:] if r else ''}")
     return False
 
 
@@ -287,8 +346,8 @@ for i, track in enumerate(tracks_ordenats):
 
     print(f"\nGenerant clip {posicio} (#{numero}): {nom} @ {int(timestamp//60):02d}:{int(timestamp%60):02d}")
 
-    tram_path = os.path.expanduser(f"~/videos/tram_{numero:02d}.mp4")
-    output_path = f"{OUTPUT}/clip_{numero:02d}.mp4"
+    tram_path = os.path.expanduser(f"~/videos/tram_{numero:02d}.mkv")
+    output_path = f"{OUTPUT}/clip_{numero:02d}.mkv"
 
     inici_baixada = max(0, timestamp - PADDING)
     durada_baixada = durada + 2 * PADDING
@@ -345,7 +404,10 @@ for i, track in enumerate(tracks_ordenats):
         filtres.append(dt(FONT_MEDIUM, SUBTITOL, 30, '0x00BFFF', 0.75, '(w-text_w)/2', '(h/2)+248', vora=0, ombra=(1, 2), enable=f"gte(t,{t_aparicio})"))
 
     vf = ",".join(filtres)
-    fc_base = f'[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,setsar=1,colorchannelmixer=ra=0.85:ga=0.85:ba=0.85,{vf}[txted]'
+    _w, alt_font, _c = info_video(tram_path)
+    agudiza = ",unsharp=5:5:0.5:5:5:0.0" if 0 < alt_font < NIVELL_AGUDITZAR else ""   # el video es retalla en vertical i s'amplia: agudització lleu
+    print(f"   Video font: {_w}x{alt_font}" + (" (s'amplia, agudització lleu)" if agudiza else " (no cal agudir)"))
+    fc_base = f'[0:v]crop=ih*9/16:ih:(iw-ih*9/16)/2:0,scale=1080:1920:flags=lanczos,setsar=1{agudiza},colorchannelmixer=ra=0.85:ga=0.85:ba=0.85,{vf}[txted]'
     input_parts = [f'-ss {offset_dins_tram:.2f} -i "{tram_path}"']
     seguent_idx = 1
 
@@ -392,7 +454,7 @@ for i, track in enumerate(tracks_ordenats):
     fc = ";".join(fc_parts)
     fc_audio, mapa_audio, opts_audio = audio_estereo(tram_path)
     fc = fc + fc_audio
-    cmd = f'ffmpeg {inputs} -t {durada} -filter_complex "{fc}" -map "{mapa_final}" -map {mapa_audio} {VIDEO_OPTS_CLIP} -c:a aac {opts_audio} -b:a 320k -ar 48000 "{output_path}" -y -loglevel error'
+    cmd = f'ffmpeg {inputs} -t {durada} -filter_complex "{fc}" -map "{mapa_final}" -map {mapa_audio} {VIDEO_OPTS_CLIP} -c:a pcm_s16le {opts_audio} -ar 48000 "{output_path}" -y -loglevel error'
     t_clip = time.time()
     try:
         result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=TIMEOUT_CLIP)
@@ -528,7 +590,7 @@ if PROVA_FOLLOW_MIG and (LOGO_ACTIU or STICKER_ACTIU):
 
 filter_complex = ";".join(video_filters + overlay_filters + audio_filters)
 output_final = f"{OUTPUT}/top5_final.mp4"
-cmd = f'ffmpeg {inputs_str}{extra_inputs} -filter_complex "{filter_complex}" -map "{mapa_video}" -map "[afinal]" {VIDEO_OPTS} -c:a aac -b:a 256k -ar 48000 {limit_durada} "{output_final}" -y -loglevel error'
+cmd = f'ffmpeg {inputs_str}{extra_inputs} -filter_complex "{filter_complex}" -map "{mapa_video}" -map "[afinal]" {VIDEO_OPTS} -c:a aac -b:a 320k -ar 48000 {limit_durada} "{output_final}" -y -loglevel error'
 try:
     ret_final = subprocess.run(cmd, shell=True, timeout=TIMEOUT_FINAL).returncode
 except subprocess.TimeoutExpired:
