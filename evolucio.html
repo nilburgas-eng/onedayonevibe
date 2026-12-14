@@ -236,6 +236,7 @@ function renderTracks() {
                 <span class="track-nom">#${t.pos} ${t.nom}</span>
                 <div>
                     <span class="badge">${t.any}</span>
+                    <button onclick="obrirYoutube(${i})" title="Obrir el tema a YouTube" style="background:#00BFFF;color:#000;border:none;border-radius:5px;padding:3px 10px;font-size:14px;font-weight:700;cursor:pointer;margin-left:6px;">🎬</button>
                     <button onclick="eliminarTrack(${i})" style="background:#ff4444;color:#fff;border:none;border-radius:5px;padding:3px 10px;font-size:14px;font-weight:700;cursor:pointer;margin-left:6px;">🗑️</button>
                 </div>
             </div>
@@ -257,6 +258,23 @@ function renderTracks() {
         cont.appendChild(div);
     });
     document.getElementById('tracks-card').style.display = 'block';
+}
+
+// Obre el tema a YouTube: la URL si n'hi ha, i si no la cerca amb l'artista i el nom (el manual, si n'hi ha)
+function obrirYoutube(i) {
+    const t = tracksActuals[i];
+    const artista = document.getElementById('artista').value.trim();
+    const nom = (t.nom_manual || t.nom || '').trim();
+    const url = t.yt_url
+        ? t.yt_url
+        : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${artista} ${nom} official video`.replace(/\s+/g, ' ').trim())}`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
 }
 
 function actualitzar(i, camp, valor) {
