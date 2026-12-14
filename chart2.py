@@ -554,6 +554,7 @@ for track in tracks:
     artista          = track.get('artista', '')
     yt_url           = track.get('yt_url')
     video_manual     = track.get('video_manual')
+    fons_alt         = track.get('fons_alt')
     timestamp_manual = track.get('timestamp_manual')
     nom_manual       = track.get('nom_manual')
     durada           = DURADA_TOP1 if pos == 1 else DURADA_CLIP
@@ -611,6 +612,32 @@ for track in tracks:
     else:
         print(f"   Sense portada (marcat manualment)")
 
+    # ---------- FONS ALTERNATIU (opcional: nomes la imatge; el so continua sent el del tema) ----------
+    fons_path = None
+    if fons_alt:
+        fons_path = os.path.expanduser(f"~/videos/{pos:02d}_fons_alt.mp4")
+        try:
+            if os.path.exists(fons_path):
+                os.remove(fons_path)
+            if fons_alt.startswith('http'):
+                r = requests.get(fons_alt, timeout=180, stream=True)
+                if r.status_code == 200:
+                    with open(fons_path, 'wb') as f:
+                        for chunk in r.iter_content(chunk_size=1024 * 1024):
+                            if chunk:
+                                f.write(chunk)
+                else:
+                    print(f"   ERROR descarregant el fons alternatiu: HTTP {r.status_code}")
+            elif os.path.exists(fons_alt):
+                shutil.copy(fons_alt, fons_path)
+        except Exception as e:
+            print(f"   ERROR descarregant el fons alternatiu: {e}")
+        if os.path.exists(fons_path) and os.path.getsize(fons_path) > 10000:
+            print(f"   Fons alternatiu: {fons_alt}")
+        else:
+            print("   AVIS: no s'ha pogut obtenir el fons alternatiu; es farà servir el vídeo del tema")
+            fons_path = None
+
     # ---------- VIDEO ----------
     if video_manual:
         print(f"   Video manual: {video_manual}")
@@ -645,6 +672,13 @@ for track in tracks:
         font = f"ytsearch1:{artista} {nom} official video"
         print(f"   Cerca: {artista} {nom}")
         ret = os.system(f'yt-dlp -4 -f "bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{font}" --no-playlist -q')
+
+    fons_sense_so_del_tema = False
+    if (ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 10000) and fons_path:
+        print("   AVIS: no s'ha trobat el vídeo del tema; faig servir el fons alternatiu amb el seu propi so")
+        shutil.copy(fons_path, video_path)
+        ret = 0
+        fons_sense_so_del_tema = True
 
     if ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 10000:
         print(f"   No s'ha trobat videoclip - usant portada")
@@ -681,6 +715,23 @@ for track in tracks:
         inici_original = inici
         inici = max(0, duracio_total - durada - 0.5)
         print(f"   AVIS: timestamp {int(inici_original//60):02d}:{int(inici_original%60):02d} + {durada}s superava la durada del video ({duracio_total:.1f}s). Ajustat a {int(inici//60):02d}:{int(inici%60):02d}")
+
+    if fons_path and not fons_sense_so_del_tema:
+        # imatge: el fons alternatiu (en bucle si es mes curt); so: el del tema a partir del moment triat
+        mix_path = os.path.expanduser(f"~/videos/{pos:02d}_mix.mkv")
+        if os.path.exists(mix_path):
+            os.remove(mix_path)
+        necessari = durada * SPEED_FACTOR + 1.0
+        cmd_mix = (f'ffmpeg -y -loglevel error -ss {inici} -t {necessari:.3f} -i "{video_path}" '
+                   f'-stream_loop -1 -i "{fons_path}" -map 1:v:0 -map 0:a:0 -t {necessari:.3f} '
+                   f'-c:v libx264 -preset veryfast -crf 8 -pix_fmt yuv420p -c:a pcm_s16le "{mix_path}"')
+        res_mix = subprocess.run(cmd_mix, shell=True, capture_output=True, text=True)
+        if os.path.exists(mix_path) and os.path.getsize(mix_path) > 10000:
+            video_path = mix_path
+            inici = 0.0
+            print("   Fons alternatiu aplicat (imatge del fons + so del tema)")
+        else:
+            print(f"   AVIS: no s'ha pogut combinar el fons alternatiu; es fa servir el vídeo del tema ({res_mix.stderr[-300:]})")
 
     output_path = f"{OUTPUT}/clip_{pos:02d}.mp4"
     setmana_disp = setmana_text if setmana_text else "TOP 10 OF THE WEEK"
