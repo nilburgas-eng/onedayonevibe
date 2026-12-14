@@ -334,6 +334,138 @@
      "artista": "Revelation"
     }
    ]
+  },
+  {
+   "data": "2026-12-14T20:25:49+00:00",
+   "setmana": "Week of December 14, 2026",
+   "genere": "hardstyle",
+   "tracks": [
+    {
+     "pos": 1,
+     "nom": "Losing Gravity",
+     "artista": "Da Tweekaz"
+    },
+    {
+     "pos": 2,
+     "nom": "Love Is Not Enough",
+     "artista": "Project One"
+    },
+    {
+     "pos": 3,
+     "nom": "Back To The Moment",
+     "artista": "Sub Zero Project"
+    },
+    {
+     "pos": 4,
+     "nom": "Last December",
+     "artista": "Phuture Noize"
+    },
+    {
+     "pos": 5,
+     "nom": "Symphony Of Memories",
+     "artista": "Wasted & Fenyn"
+    },
+    {
+     "pos": 6,
+     "nom": "Be Yours",
+     "artista": "Digital Madness"
+    },
+    {
+     "pos": 7,
+     "nom": "Pump The Horn",
+     "artista": "Fraw"
+    },
+    {
+     "pos": 8,
+     "nom": "Fireman",
+     "artista": "The Straikerz"
+    },
+    {
+     "pos": 9,
+     "nom": "Showdown",
+     "artista": "D-Charged"
+    },
+    {
+     "pos": 10,
+     "nom": "MEMORIES",
+     "artista": "Adjuzt"
+    },
+    {
+     "pos": 11,
+     "nom": "OLDSCHOOL FLOW",
+     "artista": "Warface"
+    },
+    {
+     "pos": 12,
+     "nom": "EXECUTED",
+     "artista": "Revelation"
+    },
+    {
+     "pos": 13,
+     "nom": "The Third Tale",
+     "artista": "Mortis"
+    },
+    {
+     "pos": 14,
+     "nom": "Cocaine MF",
+     "artista": "Dj Duro"
+    },
+    {
+     "pos": 15,
+     "nom": "FIRE (REACTIVATED)",
+     "artista": "Mutilator"
+    },
+    {
+     "pos": 16,
+     "nom": "Still nr.1 (Brennan Heart Remix)",
+     "artista": "Neophyte"
+    },
+    {
+     "pos": 17,
+     "nom": "Expand & Evolve (Spoontech Society 2026 Anthem)",
+     "artista": "Vasto"
+    },
+    {
+     "pos": 18,
+     "nom": "MOTHERF#CKER",
+     "artista": "Vieze Asbak"
+    },
+    {
+     "pos": 19,
+     "nom": "EVASIVE",
+     "artista": "Revelation"
+    },
+    {
+     "pos": 20,
+     "nom": "The Raptor",
+     "artista": "Damaxy"
+    },
+    {
+     "pos": 21,
+     "nom": "IN YOUR FACE",
+     "artista": "Revelation"
+    },
+    {
+     "pos": 22,
+     "nom": "Safe For Now",
+     "artista": "Damaxy"
+    },
+    {
+     "pos": 23,
+     "nom": "I CHOOSE U",
+     "artista": "Dual Damage"
+    },
+    {
+     "pos": 24,
+     "nom": "The Rebellion",
+     "artista": "Anderex"
+    },
+    {
+     "pos": 25,
+     "nom": "Twisted Dreams",
+     "artista": "E-Force"
+    }
+   ]
   }
  ]
 }
