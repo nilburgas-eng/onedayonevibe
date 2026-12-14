@@ -88,7 +88,7 @@ PLATES = {
     "vista": dict(plate="nostalgia_plate_hp.jpg", quad=[(56, 434), (847, 452), (836, 931), (71, 952)], inset=0.003,
                   amb=(0.80, 0.76, 0.72), crt=False, screen=(1440, 900), eq="brightness=0.02:contrast=1.06:saturation=1.18:gamma=0.95",
                   flicker=0.005, blur=0.7, halo=0.55, bloom_s=12, bloom=0.20, deg=(640, 1138), noise=8, unsharp="3:3:0.5",
-                  cam=(1.04, 1.16, 880), sticker_y=1285, note=(250, 1220), shade_r=5, shade_v=0.16),
+                  cam=(1.0, 1.6, 880), focus="video", sticker_y=1285, note=(250, 1220), shade_r=5, shade_v=0.16),
     "w7": dict(plate=["IMG_1311.jpeg", "nostalgia_plate_benq.jpg"], quad=[(34, 505), (889, 510), (880, 973), (43, 985)], inset=0.003,
                amb=(0.70, 0.68, 0.66), crt=False, screen=(1280, 720), eq="brightness=0.02:contrast=1.06:saturation=1.18:gamma=0.95",
                flicker=0.005, blur=0.7, halo=0.55, bloom_s=12, bloom=0.20, deg=(864, 1536), noise=8, unsharp="3:3:0.5",
