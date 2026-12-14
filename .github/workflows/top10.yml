@@ -76,7 +76,7 @@ jobs:
 
       - name: Descarregar videoclips i generar Top
         env:
-          GITHUB_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ARTISTA: ${{ github.event.inputs.artista }}
           TRACKS: ${{ github.event.inputs.tracks }}
           ESTIL: ${{ github.event.inputs.estil }}
@@ -86,7 +86,7 @@ jobs:
 
       - name: Pujar video final a GitHub Releases
         env:
-          GITHUB_TOKEN: ${{ secrets.MY_GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           artista="${{ github.event.inputs.artista }}"
           nom=$(echo "$artista" | tr '[:upper:]' '[:lower:]' | tr ' ' '_')
