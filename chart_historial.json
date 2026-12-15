@@ -336,7 +336,7 @@
    ]
   },
   {
-   "data": "2026-12-15T16:57:50+00:00",
+   "data": "2026-12-15T20:07:42+00:00",
    "setmana": "Week of December 14, 2026",
    "genere": "hardstyle",
    "tracks": [
@@ -392,58 +392,58 @@
     },
     {
      "pos": 11,
-     "nom": "Cocaine MF",
-     "artista": "Dj Duro"
+     "nom": "What Is This Called",
+     "artista": "The Saints"
     },
     {
      "pos": 12,
+     "nom": "BLOW IT UP (USH Remix)",
+     "artista": "Vieze Asbak"
+    },
+    {
+     "pos": 13,
      "nom": "EXECUTED",
      "artista": "Revelation"
     },
     {
-     "pos": 13,
+     "pos": 14,
      "nom": "The Third Tale",
      "artista": "Mortis"
     },
     {
-     "pos": 14,
-     "nom": "I CHOOSE U",
-     "artista": "Dual Damage"
-    },
-    {
      "pos": 15,
-     "nom": "The Raptor",
-     "artista": "Damaxy"
-    },
-    {
-     "pos": 16,
-     "nom": "Still nr.1 (Brennan Heart Remix)",
-     "artista": "Neophyte"
-    },
-    {
-     "pos": 17,
-     "nom": "Expand & Evolve (Spoontech Society 2026 Anthem)",
-     "artista": "Vasto"
-    },
-    {
-     "pos": 18,
-     "nom": "MOTHERF#CKER",
-     "artista": "Vieze Asbak"
-    },
-    {
-     "pos": 19,
-     "nom": "EVASIVE",
-     "artista": "Revelation"
-    },
-    {
-     "pos": 20,
      "nom": "PSYCHEDELICS (REACTIVATED)",
      "artista": "Mutilator"
     },
     {
-     "pos": 21,
+     "pos": 16,
+     "nom": "Expand & Evolve (Spoontech Society 2026 Anthem)",
+     "artista": "Vasto"
+    },
+    {
+     "pos": 17,
+     "nom": "FIRE (REACTIVATED)",
+     "artista": "Mutilator"
+    },
+    {
+     "pos": 18,
+     "nom": "EVASIVE",
+     "artista": "Revelation"
+    },
+    {
+     "pos": 19,
+     "nom": "MOTHERF#CKER",
+     "artista": "Vieze Asbak"
+    },
+    {
+     "pos": 20,
      "nom": "IN YOUR FACE",
      "artista": "Revelation"
+    },
+    {
+     "pos": 21,
+     "nom": "The Raptor",
+     "artista": "Damaxy"
     },
     {
      "pos": 22,
@@ -452,18 +452,18 @@
     },
     {
      "pos": 23,
-     "nom": "What Is This Called",
-     "artista": "The Saints"
+     "nom": "Twisted Dreams",
+     "artista": "E-Force"
     },
     {
      "pos": 24,
-     "nom": "The Rebellion",
-     "artista": "Anderex"
+     "nom": "Warbound Protocol (Bloodline 2027 OST)",
+     "artista": "Unresolved"
     },
     {
      "pos": 25,
-     "nom": "Twisted Dreams",
-     "artista": "E-Force"
+     "nom": "Cocaine MF",
+     "artista": "Dj Duro"
     }
    ]
   }
