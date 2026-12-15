@@ -213,6 +213,71 @@ async function carregarChart() {
     }
 }
 
+
+// ---------------------------------------------------------------- desat automàtic de la llista
+// Si la pàgina es recarrega o es tanca sense voler, la llista editada es pot recuperar (fins a 3 dies).
+const CLAU_AUTODESAT = 'chart2_autodesat_v1';
+let _ultimAutodesat = '';
+
+function estatPerDesar() {
+    const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+    const c = id => { const el = document.getElementById(id); return el ? !!el.checked : true; };
+    return {
+        genere: v('genere'), estil: v('estil'), setmana: v('setmana'), setmanaText,
+        marques: c('opt-marques'), historial: c('opt-historial'), tracks: tracksActuals
+    };
+}
+
+setInterval(() => {
+    try {
+        if (!tracksActuals.length) return;
+        const cos = JSON.stringify(estatPerDesar());
+        if (cos === _ultimAutodesat) return;
+        localStorage.setItem(CLAU_AUTODESAT, JSON.stringify({ ts: Date.now(), estat: JSON.parse(cos) }));
+        _ultimAutodesat = cos;
+    } catch (e) { /* sense espai o sense permís: no passa res */ }
+}, 3000);
+
+function mostrarAutodesat() {
+    try {
+        const raw = localStorage.getItem(CLAU_AUTODESAT);
+        if (!raw || tracksActuals.length) return;
+        const d = JSON.parse(raw);
+        if (!d || !d.estat || !Array.isArray(d.estat.tracks) || !d.estat.tracks.length) return;
+        const minuts = Math.round((Date.now() - d.ts) / 60000);
+        if (minuts > 3 * 24 * 60) return;
+        const fa = minuts < 90 ? `${minuts} min` : `${Math.round(minuts / 60)} h`;
+        mostrarStatus(`↩️ Tens una llista desada fa ${fa} (${d.estat.tracks.length} temes). ` +
+            `<button class="btn-mini" onclick="recuperarAutodesat()">Recuperar-la</button> ` +
+            `<button class="btn-mini" onclick="descartarAutodesat()">Descartar</button>`, 'info');
+    } catch (e) { /* res */ }
+}
+
+async function recuperarAutodesat() {
+    try {
+        const d = JSON.parse(localStorage.getItem(CLAU_AUTODESAT));
+        const e = d.estat;
+        tracksActuals = e.tracks;
+        setmanaText = e.setmanaText || '';
+        const posa = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+        posa('genere', e.genere); posa('estil', e.estil); posa('setmana', e.setmana);
+        const m = document.getElementById('opt-marques'); if (m) m.checked = e.marques !== false;
+        const h = document.getElementById('opt-historial'); if (h) h.checked = e.historial !== false;
+        await carregarHistorial();
+        renderTracks();
+        mostrarStatus(`✅ Llista recuperada (${tracksActuals.length} temes). Revisa-la i continua.`, 'ok');
+    } catch (err) {
+        mostrarStatus('❌ No s\'ha pogut recuperar la llista: ' + err.message, 'error');
+    }
+}
+
+function descartarAutodesat() {
+    try { localStorage.removeItem(CLAU_AUTODESAT); } catch (e) {}
+    mostrarStatus('Llista desada descartada.', 'info');
+}
+
+window.addEventListener('load', mostrarAutodesat);
+
 // ---------------------------------------------------------------- historial i marques NEW / fletxes
 // (mateixes regles que chart2.py: un tema es reconeix per titol + artista)
 let historial = { snapshots: [] };
@@ -479,6 +544,7 @@ async function obtenirReleaseManual() {
     let r = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/tags/manual-media`, {
         headers: { 'Authorization': `token ${GITHUB_TOKEN}` }
     });
+    const estatCerca = r.status;
     if (r.status === 200) {
         const data = await r.json();
         releaseManualId = data.id;
@@ -499,28 +565,95 @@ async function obtenirReleaseManual() {
         releaseManualId = data.id;
         return releaseManualId;
     }
-    throw new Error('No s\'ha pogut crear/trobar el release per als fitxers manuals');
+    throw new Error(`No s'ha pogut crear/trobar el lloc on es guarden els fitxers manuals (GitHub ha respost ${estatCerca} i ${r.status}). Si és 401 o 403, el token de la pàgina ha caducat o no té permís per pujar fitxers: canvia'l amb el botó del token.`);
 }
 
-async function pujarAssetManual(file, nomFitxer) {
-    const releaseId = await obtenirReleaseManual();
-    const r = await fetch(
-        `https://uploads.github.com/repos/${GITHUB_REPO}/releases/${releaseId}/assets?name=${encodeURIComponent(nomFitxer)}`,
-        {
-            method: 'POST',
-            headers: {
-                'Authorization': `token ${GITHUB_TOKEN}`,
-                'Content-Type': file.type || 'application/octet-stream'
-            },
-            body: file
+function estatLocal(id, html, color) {
+    const el = document.getElementById(id);
+    if (el) { el.style.color = color; el.innerHTML = html; }
+}
+
+const MAX_PUJADA_REPO = 50 * 1024 * 1024;   // la via de reserva (API del repositori) arriba fins a ~50 MB
+
+function pujarViaRelease(file, nomFitxer, alProgres) {
+    return obtenirReleaseManual().catch(e => {
+        if (e instanceof TypeError) e.xarxa = true;     // "Load failed" / "Failed to fetch"
+        throw e;
+    }).then(releaseId => new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `https://uploads.github.com/repos/${GITHUB_REPO}/releases/${releaseId}/assets?name=${encodeURIComponent(nomFitxer)}`);
+        xhr.setRequestHeader('Authorization', `token ${GITHUB_TOKEN}`);
+        xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+        xhr.timeout = 30 * 60 * 1000;
+        xhr.upload.onprogress = e => {
+            if (alProgres && e.lengthComputable) alProgres(Math.round(100 * e.loaded / e.total), 1);
+        };
+        xhr.onload = () => {
+            if (xhr.status === 201) {
+                try { resolve(JSON.parse(xhr.responseText).browser_download_url); }
+                catch (e) { reject(new Error('Resposta no vàlida de GitHub')); }
+            } else {
+                let msg = '';
+                try { msg = JSON.parse(xhr.responseText).message || ''; } catch (e) {}
+                reject(new Error(`${xhr.status} ${msg}`.trim()));
+            }
+        };
+        xhr.onerror = () => { const e = new Error('la connexió amb GitHub s\'ha tallat'); e.xarxa = true; reject(e); };
+        xhr.ontimeout = () => { const e = new Error('temps esgotat (30 minuts)'); e.xarxa = true; reject(e); };
+        xhr.send(file);
+    }));
+}
+
+function llegirBase64(file) {
+    return new Promise((res, rej) => {
+        const reader = new FileReader();
+        reader.onload = () => res(String(reader.result).split(',')[1]);
+        reader.onerror = () => rej(new Error('no s\'ha pogut llegir el fitxer'));
+        reader.readAsDataURL(file);
+    });
+}
+
+// Via de reserva: es desa dins del repositori (carpeta manual_media) amb l'API de continguts, la mateixa que
+// fan servir les portades. Retorna la ruta dins del repositori; el generador la troba en fer el checkout.
+async function pujarViaRepo(file, nomFitxer, alProgres) {
+    const base64 = await llegirBase64(file);
+    const cos = '{"message":"Fitxer manual del Chart","content":"' + base64 + '"}';
+    const ruta = `manual_media/${nomFitxer}`;
+    await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', `https://api.github.com/repos/${GITHUB_REPO}/contents/${ruta}`);
+        xhr.setRequestHeader('Authorization', `token ${GITHUB_TOKEN}`);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.timeout = 30 * 60 * 1000;
+        xhr.upload.onprogress = e => {
+            if (alProgres && e.lengthComputable) alProgres(Math.round(100 * e.loaded / e.total), 2);
+        };
+        xhr.onload = () => {
+            if (xhr.status === 201 || xhr.status === 200) resolve();
+            else {
+                let msg = '';
+                try { msg = JSON.parse(xhr.responseText).message || ''; } catch (e) {}
+                reject(new Error(`${xhr.status} ${msg}`.trim()));
+            }
+        };
+        xhr.onerror = () => reject(new Error('la connexió amb GitHub s\'ha tallat (també per la via de reserva)'));
+        xhr.ontimeout = () => reject(new Error('temps esgotat (30 minuts)'));
+        xhr.send(cos);
+    });
+    return ruta;
+}
+
+async function pujarAssetManual(file, nomFitxer, alProgres) {
+    try {
+        return await pujarViaRelease(file, nomFitxer, alProgres);
+    } catch (e) {
+        if (e && e.xarxa && file.size <= MAX_PUJADA_REPO) {
+            if (alProgres) alProgres(0, 2);       // avisa que es reintenta per la via de reserva
+            return await pujarViaRepo(file, nomFitxer, alProgres);
         }
-    );
-    if (r.status === 201) {
-        const data = await r.json();
-        return data.browser_download_url;
+        if (e && e.xarxa) e.message += ` (el fitxer pesa ${(file.size/1024/1024).toFixed(0)} MB i la via de reserva arriba fins a 50 MB)`;
+        throw e;
     }
-    const err = await r.json().catch(() => ({}));
-    throw new Error(`${r.status} ${err.message || ''}`);
 }
 
 async function pujarVideoManual(i, inputEl) {
@@ -531,11 +664,13 @@ async function pujarVideoManual(i, inputEl) {
         inputEl.value = '';
         return;
     }
-    mostrarStatus(`⏳ Pujant vídeo (${(file.size/1024/1024).toFixed(1)} MB)... pot trigar una estona, no tanquis la pestanya.`, 'info');
+    const mb = (file.size / 1024 / 1024).toFixed(1);
+    mostrarStatus(`⏳ Pujant vídeo (${mb} MB)... pot trigar una estona, no tanquis la pestanya.`, 'info');
+    estatLocal(`video-status-${i}`, `⏳ Pujant vídeo (${mb} MB)… 0%`, '#00BFFF');
     try {
         const extensio = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
         const nomFitxer = `pos${tracksActuals[i].pos}_${Date.now()}.${extensio}`;
-        const url = await pujarAssetManual(file, nomFitxer);
+        const url = await pujarAssetManual(file, nomFitxer, (p, via) => estatLocal(`video-status-${i}`, `⏳ Pujant vídeo (${mb} MB)… ${p}%${via === 2 ? ' (reintentant per una altra via)' : ''}`, '#00BFFF'));
         tracksActuals[i].video_manual = url;
         const statusEl = document.getElementById(`video-status-${i}`);
         if (statusEl) {
@@ -545,6 +680,8 @@ async function pujarVideoManual(i, inputEl) {
         mostrarStatus('✅ Vídeo pujat correctament! Ja té prioritat sobre YouTube per aquesta pista.', 'ok');
     } catch (e) {
         mostrarStatus('❌ Error pujant el vídeo: ' + e.message, 'error');
+        estatLocal(`video-status-${i}`, '❌ No s\'ha pujat: ' + e.message, '#ff4444');
+        try { inputEl.value = ''; } catch (x) {}      // així es pot tornar a triar el mateix fitxer
     }
 }
 
@@ -556,11 +693,13 @@ async function pujarFonsAlt(i, inputEl) {
         inputEl.value = '';
         return;
     }
-    mostrarStatus(`⏳ Pujant el fons alternatiu (${(file.size/1024/1024).toFixed(1)} MB)... pot trigar una estona, no tanquis la pestanya.`, 'info');
+    const mb = (file.size / 1024 / 1024).toFixed(1);
+    mostrarStatus(`⏳ Pujant el fons alternatiu (${mb} MB)... pot trigar una estona, no tanquis la pestanya.`, 'info');
+    estatLocal(`fons-status-${i}`, `⏳ Pujant el fons alternatiu (${mb} MB)… 0%`, '#00BFFF');
     try {
         const extensio = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
         const nomFitxer = `fons_pos${tracksActuals[i].pos}_${Date.now()}.${extensio}`;
-        const url = await pujarAssetManual(file, nomFitxer);
+        const url = await pujarAssetManual(file, nomFitxer, (p, via) => estatLocal(`fons-status-${i}`, `⏳ Pujant el fons alternatiu (${mb} MB)… ${p}%${via === 2 ? ' (reintentant per una altra via)' : ''}`, '#00BFFF'));
         tracksActuals[i].fons_alt = url;
         const statusEl = document.getElementById(`fons-status-${i}`);
         if (statusEl) {
@@ -570,6 +709,8 @@ async function pujarFonsAlt(i, inputEl) {
         mostrarStatus('✅ Fons alternatiu pujat! En aquest clip es veurà aquest vídeo amb el so del tema.', 'ok');
     } catch (e) {
         mostrarStatus('❌ Error pujant el fons alternatiu: ' + e.message, 'error');
+        estatLocal(`fons-status-${i}`, '❌ No s\'ha pujat: ' + e.message, '#ff4444');
+        try { inputEl.value = ''; } catch (x) {}      // així es pot tornar a triar el mateix fitxer
     }
 }
 
