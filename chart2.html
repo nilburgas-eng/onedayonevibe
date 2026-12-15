@@ -448,6 +448,9 @@ function renderTracks() {
                 <div id="fons-status-${i}" style="font-size:12px;color:${t.fons_alt ? '#00ff88' : '#666'};margin-top:-6px;margin-bottom:6px;">
                     ${t.fons_alt ? '✅ Fons alternatiu: ' + t.fons_alt.split('/').pop() + ' (la imatge serà aquest vídeo; el so, el del tema)' : ''}
                 </div>
+                <label style="margin-top:6px;">🔗 O bé, enllaç de YouTube per al fons alternatiu (si també hi puges un fitxer, el fitxer té prioritat)</label>
+                <input type="text" placeholder="URL YouTube del fons alternatiu" value="${t.fons_alt_yt||''}" onchange="actualitzar(${i}, 'fonsyt', this.value)" />
+                <input type="text" placeholder="Moment del fons (mm:ss, opcional; per defecte, des del principi)" value="${segonsAStr(t.fons_alt_ts)}" onchange="actualitzar(${i}, 'fonsts', this.value)" />
                 <button type="button" onclick="treureFonsAlt(${i})" style="background:#2a2a2a;color:#999;border:1px solid #444;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer;margin-bottom:10px;">🗑️ Treure el fons alternatiu</button>
             </div>
             <div class="track-full">
@@ -505,6 +508,8 @@ function actualitzar(i, camp, valor) {
     else if (camp === 'nom') { tracksActuals[i].nom = valor.trim(); tracksActuals[i].nom_manual = null; }
     else if (camp === 'artista') tracksActuals[i].artista = valor.trim();
     else if (camp === 'yt') tracksActuals[i].yt_url = valor.trim() || null;
+    else if (camp === 'fonsyt') tracksActuals[i].fons_alt_yt = valor.trim() || null;
+    else if (camp === 'fonsts') tracksActuals[i].fons_alt_ts = parseTimestamp(valor);
     else if (camp === 'prev') { tracksActuals[i].prev = valor; renderTracks(); aniarA(i); }
     // si canvies nom o artista, la marca automàtica es recalcula (sense redibuixar tota la llista)
     if (camp === 'nom' || camp === 'artista') {
@@ -716,11 +721,10 @@ async function pujarFonsAlt(i, inputEl) {
 
 function treureFonsAlt(i) {
     tracksActuals[i].fons_alt = null;
-    const statusEl = document.getElementById(`fons-status-${i}`);
-    if (statusEl) {
-        statusEl.style.color = '#666';
-        statusEl.innerHTML = '';
-    }
+    tracksActuals[i].fons_alt_yt = null;
+    tracksActuals[i].fons_alt_ts = null;
+    renderTracks();
+    aniarA(i);
     mostrarStatus('✅ Aquest clip tornarà a fer servir el vídeo del tema', 'ok');
 }
 
@@ -795,7 +799,7 @@ function afegirTrack() {
         pos: tracksActuals.length + 1,
         nom: '', artista: '', cover_url: null,
         timestamp_manual: null, nom_manual: null, yt_url: null,
-        video_manual: null, fons_alt: null, cover_manual: null, cover_none: false, prev: ''
+        video_manual: null, fons_alt: null, fons_alt_yt: null, fons_alt_ts: null, cover_manual: null, cover_none: false, prev: ''
     });
     renderTracks();
 }
@@ -822,6 +826,10 @@ function netejarTracks() {
         if (t.yt_url) o.yt_url = t.yt_url;
         if (t.video_manual) o.video_manual = t.video_manual;
         if (t.fons_alt) o.fons_alt = t.fons_alt;
+        if (t.fons_alt_yt) {
+            o.fons_alt_yt = t.fons_alt_yt;
+            if (t.fons_alt_ts !== null && t.fons_alt_ts !== undefined) o.fons_alt_ts = t.fons_alt_ts;
+        }
         if (t.cover_manual) o.cover_manual = t.cover_manual;
         if (t.cover_none) o.cover_none = true;
         if (t.prev) o.prev = String(t.prev);
