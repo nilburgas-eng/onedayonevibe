@@ -1,20 +1,49 @@
 {
- "data": "2026-12-14",
- "generat": "2026-12-14T03:44:48+00:00",
+ "data": "2026-12-15",
+ "generat": "2026-12-15T02:02:07+00:00",
  "font": "hdrr.info",
  "candidats": [],
  "tots": [
   {
-   "titol": "WINTER BEAT",
+   "titol": "Lost",
    "artistes": [
-    "El Desperado"
+    "The Smiler"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-13",
+   "data": "2026-12-14",
+   "punts": 7.5,
+   "versio": false,
+   "spotify_id": "1AqXfxvkx6cJHPqB7XbKbu",
+   "hdrr_url": "https://www.hdrr.info/tracks/lost-46"
+  },
+  {
+   "titol": "ELA GOSTA MUITO DESSA VIDINHA",
+   "artistes": [
+    "Mc TalibÃ£",
+    "Dj TG Beats",
+    "Calixto",
+    "UM pelo outro"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-14",
    "punts": 0.0,
    "versio": false,
-   "spotify_id": "0fVyZXQcbDCOwlqc53Ltg4",
-   "hdrr_url": "https://www.hdrr.info/tracks/winter-beat"
+   "spotify_id": "4m1QwlPN0nSk80dt7EpyWR",
+   "hdrr_url": "https://www.hdrr.info/tracks/ela-gosta-muito-dessa-vidinha"
+  },
+  {
+   "titol": "Sextasy",
+   "artistes": [
+    "MADD",
+    "ODWI33RT",
+    "Fortiz"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-14",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "00raellfdzielbhH2r9b1I",
+   "hdrr_url": "https://www.hdrr.info/tracks/sextasy"
   }
  ],
  "resta": [],
@@ -22,8 +51,8 @@
   "llegits": 40,
   "del_dia": 0,
   "despres_filtre": 0,
-  "artistes_top100": 139,
-  "temes_chart_propi": 11
+  "artistes_top100": 141,
+  "temes_chart_propi": 25
  },
  "avisos": [
   "Cap llancament d'aquesta data a HDRR (potser encara no s'han afegit)"
