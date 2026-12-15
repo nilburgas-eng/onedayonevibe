@@ -555,6 +555,8 @@ for track in tracks:
     yt_url           = track.get('yt_url')
     video_manual     = track.get('video_manual')
     fons_alt         = track.get('fons_alt')
+    fons_alt_yt      = track.get('fons_alt_yt')
+    fons_alt_ts      = track.get('fons_alt_ts')
     timestamp_manual = track.get('timestamp_manual')
     nom_manual       = track.get('nom_manual')
     durada           = DURADA_TOP1 if pos == 1 else DURADA_CLIP
@@ -614,7 +616,10 @@ for track in tracks:
 
     # ---------- FONS ALTERNATIU (opcional: nomes la imatge; el so continua sent el del tema) ----------
     fons_path = None
+    fons_ss = 0.0            # segon del fons des d'on comença la imatge
+    fons_te_so = False       # només els fitxers pujats es poden fer servir com a vídeo principal si falta el del tema
     if fons_alt:
+        fons_te_so = True
         fons_path = os.path.expanduser(f"~/videos/{pos:02d}_fons_alt.mp4")
         try:
             if os.path.exists(fons_path):
@@ -636,6 +641,40 @@ for track in tracks:
             print(f"   Fons alternatiu: {fons_alt}")
         else:
             print("   AVIS: no s'ha pogut obtenir el fons alternatiu; es farà servir el vídeo del tema")
+            fons_path = None
+    elif fons_alt_yt:
+        fons_path = os.path.expanduser(f"~/videos/{pos:02d}_fons_alt.mp4")
+        for _f in (fons_path, fons_path + '.part'):
+            if os.path.exists(_f):
+                os.remove(_f)
+        print(f"   Fons alternatiu (YouTube): {fons_alt_yt}")
+        try:
+            _ini = float(fons_alt_ts) if fons_alt_ts not in (None, '') else 0.0
+        except (TypeError, ValueError):
+            _ini = 0.0
+        _fmt = "bestvideo[height<=1080][vcodec!^=av01]/bestvideo[height<=1080]/best[height<=1080]/best"
+        _base = (f'yt-dlp -4 -f "{_fmt}" --merge-output-format mp4 --cookies cookies.txt --js-runtime node '
+                 f'--remote-components ejs:github -o "{fons_path}" "{fons_alt_yt}" --no-playlist -q')
+        _ok = False
+        if _ini > 0:
+            # primer intent: baixar només el tros que cal (més ràpid si el vídeo és llarg)
+            _a = max(0.0, _ini - 2.0)
+            _b = _ini + durada * SPEED_FACTOR + 6.0
+            os.system(f'{_base} --download-sections "*{_a:.0f}-{_b:.0f}" --force-keyframes-at-cuts')
+            _ok = os.path.exists(fons_path) and os.path.getsize(fons_path) > 10000
+            if _ok:
+                fons_ss = _ini - int(_a)
+            else:
+                print("   AVIS: no s'ha pogut baixar només el tros; es baixa el vídeo sencer")
+        if not _ok:
+            for _f in (fons_path, fons_path + '.part'):
+                if os.path.exists(_f):
+                    os.remove(_f)
+            os.system(_base)
+            _ok = os.path.exists(fons_path) and os.path.getsize(fons_path) > 10000
+            fons_ss = _ini
+        if not _ok:
+            print("   AVIS: no s'ha pogut baixar el fons alternatiu de YouTube; es farà servir el vídeo del tema")
             fons_path = None
 
     # ---------- VIDEO ----------
@@ -674,7 +713,7 @@ for track in tracks:
         ret = os.system(f'yt-dlp -4 -f "bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{font}" --no-playlist -q')
 
     fons_sense_so_del_tema = False
-    if (ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 10000) and fons_path:
+    if (ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 10000) and fons_path and fons_te_so:
         print("   AVIS: no s'ha trobat el vídeo del tema; faig servir el fons alternatiu amb el seu propi so")
         shutil.copy(fons_path, video_path)
         ret = 0
@@ -723,7 +762,7 @@ for track in tracks:
             os.remove(mix_path)
         necessari = durada * SPEED_FACTOR + 1.0
         cmd_mix = (f'ffmpeg -y -loglevel error -ss {inici} -t {necessari:.3f} -i "{video_path}" '
-                   f'-stream_loop -1 -i "{fons_path}" -map 1:v:0 -map 0:a:0 -t {necessari:.3f} '
+                   f'-ss {fons_ss:.2f} -stream_loop -1 -i "{fons_path}" -map 1:v:0 -map 0:a:0 -t {necessari:.3f} '
                    f'-c:v libx264 -preset veryfast -crf 8 -pix_fmt yuv420p -c:a pcm_s16le "{mix_path}"')
         res_mix = subprocess.run(cmd_mix, shell=True, capture_output=True, text=True)
         if os.path.exists(mix_path) and os.path.getsize(mix_path) > 10000:
