@@ -336,7 +336,7 @@
    ]
   },
   {
-   "data": "2026-12-14T20:25:49+00:00",
+   "data": "2026-12-15T10:32:18+00:00",
    "setmana": "Week of December 14, 2026",
    "genere": "hardstyle",
    "tracks": [
@@ -362,8 +362,8 @@
     },
     {
      "pos": 5,
-     "nom": "Symphony Of Memories",
-     "artista": "Wasted & Fenyn"
+     "nom": "Twisted Dreams",
+     "artista": "E-Force"
     },
     {
      "pos": 6,
@@ -377,13 +377,13 @@
     },
     {
      "pos": 8,
-     "nom": "Fireman",
-     "artista": "The Straikerz"
+     "nom": "Showdown",
+     "artista": "D-Charged"
     },
     {
      "pos": 9,
-     "nom": "Showdown",
-     "artista": "D-Charged"
+     "nom": "Fireman",
+     "artista": "The Straikerz"
     },
     {
      "pos": 10,
@@ -392,8 +392,8 @@
     },
     {
      "pos": 11,
-     "nom": "OLDSCHOOL FLOW",
-     "artista": "Warface"
+     "nom": "EVASIVE",
+     "artista": "Revelation"
     },
     {
      "pos": 12,
@@ -407,8 +407,8 @@
     },
     {
      "pos": 14,
-     "nom": "Cocaine MF",
-     "artista": "Dj Duro"
+     "nom": "I CHOOSE U",
+     "artista": "Dual Damage"
     },
     {
      "pos": 15,
@@ -432,8 +432,8 @@
     },
     {
      "pos": 19,
-     "nom": "EVASIVE",
-     "artista": "Revelation"
+     "nom": "OLDSCHOOL FLOW",
+     "artista": "Warface"
     },
     {
      "pos": 20,
@@ -452,8 +452,8 @@
     },
     {
      "pos": 23,
-     "nom": "I CHOOSE U",
-     "artista": "Dual Damage"
+     "nom": "Cocaine MF",
+     "artista": "Dj Duro"
     },
     {
      "pos": 24,
@@ -462,8 +462,8 @@
     },
     {
      "pos": 25,
-     "nom": "Twisted Dreams",
-     "artista": "E-Force"
+     "nom": "goodbye",
+     "artista": "Thyron"
     }
    ]
   }
