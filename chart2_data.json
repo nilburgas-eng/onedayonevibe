@@ -22,18 +22,18 @@
     },
     {
       "pos": 3,
-      "nom": "BLOW IT UP (USH Remix)",
-      "artista": "Vieze Asbak",
-      "cover_url": "https://hardstyle.com/track_image/5f862e42-35f8-4347-a61a-b983ac0b01d8/250x250/375",
+      "nom": "I CHOOSE U",
+      "artista": "Dual Damage",
+      "cover_url": "https://hardstyle.com/track_image/d8e5c365-eee4-4eb2-a48d-42e80d7b89df/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
     },
     {
       "pos": 4,
-      "nom": "I CHOOSE U",
-      "artista": "Dual Damage",
-      "cover_url": "https://hardstyle.com/track_image/d8e5c365-eee4-4eb2-a48d-42e80d7b89df/250x250/375",
+      "nom": "BLOW IT UP (USH Remix)",
+      "artista": "Vieze Asbak",
+      "cover_url": "https://hardstyle.com/track_image/5f862e42-35f8-4347-a61a-b983ac0b01d8/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
@@ -49,15 +49,6 @@
     },
     {
       "pos": 6,
-      "nom": "PSYCHEDELICS (REACTIVATED)",
-      "artista": "Mutilator",
-      "cover_url": "https://hardstyle.com/track_image/774fcf3c-8772-4ec4-a129-c35021fbe28a/250x250/375",
-      "timestamp_manual": null,
-      "nom_manual": null,
-      "yt_url": null
-    },
-    {
-      "pos": 7,
       "nom": "OLDSCHOOL FLOW",
       "artista": "Warface",
       "cover_url": "https://hardstyle.com/track_image/2eff7a2d-f68e-4e7c-a4d2-48097f63b518/250x250/375",
@@ -66,16 +57,7 @@
       "yt_url": null
     },
     {
-      "pos": 8,
-      "nom": "Cocaine MF",
-      "artista": "Dj Duro",
-      "cover_url": "https://hardstyle.com/track_image/bf42155d-df30-4e2e-8ced-3349b7801252/250x250/375",
-      "timestamp_manual": null,
-      "nom_manual": null,
-      "yt_url": null
-    },
-    {
-      "pos": 9,
+      "pos": 7,
       "nom": "Pump The Horn",
       "artista": "Fraw",
       "cover_url": "https://hardstyle.com/track_image/29df2ac2-c97e-406d-a777-e43537def9b6/250x250/335",
@@ -84,19 +66,37 @@
       "yt_url": null
     },
     {
+      "pos": 8,
+      "nom": "PSYCHEDELICS (REACTIVATED)",
+      "artista": "Mutilator",
+      "cover_url": "https://hardstyle.com/track_image/774fcf3c-8772-4ec4-a129-c35021fbe28a/250x250/375",
+      "timestamp_manual": null,
+      "nom_manual": null,
+      "yt_url": null
+    },
+    {
+      "pos": 9,
+      "nom": "Cocaine MF",
+      "artista": "Dj Duro",
+      "cover_url": "https://hardstyle.com/track_image/bf42155d-df30-4e2e-8ced-3349b7801252/250x250/375",
+      "timestamp_manual": null,
+      "nom_manual": null,
+      "yt_url": null
+    },
+    {
       "pos": 10,
-      "nom": "Last December",
-      "artista": "Phuture Noize",
-      "cover_url": "https://hardstyle.com/track_image/0df488f5-d353-4b38-9b69-4fc709ed09a7/250x250/375",
+      "nom": "Fireman",
+      "artista": "The Straikerz",
+      "cover_url": "https://hardstyle.com/track_image/387c771b-c40b-4dd2-a9fd-7d5fe64ff48a/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
     },
     {
       "pos": 11,
-      "nom": "Fireman",
-      "artista": "The Straikerz",
-      "cover_url": "https://hardstyle.com/track_image/387c771b-c40b-4dd2-a9fd-7d5fe64ff48a/250x250/375",
+      "nom": "Last December",
+      "artista": "Phuture Noize",
+      "cover_url": "https://hardstyle.com/track_image/0df488f5-d353-4b38-9b69-4fc709ed09a7/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
@@ -112,33 +112,6 @@
     },
     {
       "pos": 13,
-      "nom": "The Third Tale",
-      "artista": "Mortis",
-      "cover_url": "https://hardstyle.com/track_image/eea3788c-6b8b-482f-97ac-c0e2a0347b7b/250x250/335",
-      "timestamp_manual": null,
-      "nom_manual": null,
-      "yt_url": null
-    },
-    {
-      "pos": 14,
-      "nom": "MEMORIES",
-      "artista": "Adjuzt",
-      "cover_url": "https://hardstyle.com/track_image/b7111447-145f-4c24-a273-3170a62cd44e/250x250/335",
-      "timestamp_manual": null,
-      "nom_manual": null,
-      "yt_url": null
-    },
-    {
-      "pos": 15,
-      "nom": "FIRE (REACTIVATED)",
-      "artista": "Mutilator",
-      "cover_url": "https://hardstyle.com/track_image/9169d907-0128-4919-be2d-dd8fc09ebecb/250x250/375",
-      "timestamp_manual": null,
-      "nom_manual": null,
-      "yt_url": null
-    },
-    {
-      "pos": 16,
       "nom": "Still nr.1 (Brennan Heart Remix)",
       "artista": "Neophyte",
       "cover_url": "https://hardstyle.com/track_image/e36a4447-1045-4c3a-b655-724e7a2e4ba3/250x250/128",
@@ -147,7 +120,25 @@
       "yt_url": null
     },
     {
-      "pos": 17,
+      "pos": 14,
+      "nom": "The Third Tale",
+      "artista": "Mortis",
+      "cover_url": "https://hardstyle.com/track_image/eea3788c-6b8b-482f-97ac-c0e2a0347b7b/250x250/335",
+      "timestamp_manual": null,
+      "nom_manual": null,
+      "yt_url": null
+    },
+    {
+      "pos": 15,
+      "nom": "MEMORIES",
+      "artista": "Adjuzt",
+      "cover_url": "https://hardstyle.com/track_image/b7111447-145f-4c24-a273-3170a62cd44e/250x250/335",
+      "timestamp_manual": null,
+      "nom_manual": null,
+      "yt_url": null
+    },
+    {
+      "pos": 16,
       "nom": "Expand & Evolve (Spoontech Society 2026 Anthem)",
       "artista": "Vasto",
       "cover_url": "https://hardstyle.com/track_image/23cfbd8a-2f6d-4318-9a5d-19983245e1d3/250x250/335",
@@ -156,16 +147,16 @@
       "yt_url": null
     },
     {
-      "pos": 18,
-      "nom": "MOTHERF#CKER",
-      "artista": "Vieze Asbak",
-      "cover_url": "https://hardstyle.com/track_image/b1d13f2b-5444-480a-954e-d2530690d448/250x250/375",
+      "pos": 17,
+      "nom": "FIRE (REACTIVATED)",
+      "artista": "Mutilator",
+      "cover_url": "https://hardstyle.com/track_image/9169d907-0128-4919-be2d-dd8fc09ebecb/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
     },
     {
-      "pos": 19,
+      "pos": 18,
       "nom": "EVASIVE",
       "artista": "Revelation",
       "cover_url": "https://hardstyle.com/track_image/a78f9347-94bd-46cf-9772-2eb2bc10848f/250x250/375",
@@ -174,19 +165,28 @@
       "yt_url": null
     },
     {
+      "pos": 19,
+      "nom": "MOTHERF#CKER",
+      "artista": "Vieze Asbak",
+      "cover_url": "https://hardstyle.com/track_image/b1d13f2b-5444-480a-954e-d2530690d448/250x250/375",
+      "timestamp_manual": null,
+      "nom_manual": null,
+      "yt_url": null
+    },
+    {
       "pos": 20,
-      "nom": "The Raptor",
-      "artista": "Damaxy",
-      "cover_url": "https://hardstyle.com/track_image/6ea72cd9-ebfb-4e72-894c-585c2ab86521/250x250/335",
+      "nom": "IN YOUR FACE",
+      "artista": "Revelation",
+      "cover_url": "https://hardstyle.com/track_image/5ec7cfe4-d153-490a-81ff-a911841c4134/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
     },
     {
       "pos": 21,
-      "nom": "IN YOUR FACE",
-      "artista": "Revelation",
-      "cover_url": "https://hardstyle.com/track_image/5ec7cfe4-d153-490a-81ff-a911841c4134/250x250/375",
+      "nom": "The Raptor",
+      "artista": "Damaxy",
+      "cover_url": "https://hardstyle.com/track_image/6ea72cd9-ebfb-4e72-894c-585c2ab86521/250x250/335",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
@@ -202,27 +202,27 @@
     },
     {
       "pos": 23,
-      "nom": "Showdown",
-      "artista": "D-Charged",
-      "cover_url": "https://hardstyle.com/track_image/e716aff2-339a-4662-a5b9-4388fe12db4b/250x250/375",
+      "nom": "Twisted Dreams",
+      "artista": "E-Force",
+      "cover_url": "https://hardstyle.com/track_image/9d50ca94-206b-4a02-a956-15607ce54821/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
     },
     {
       "pos": 24,
-      "nom": "The Rebellion",
-      "artista": "Anderex",
-      "cover_url": "https://hardstyle.com/track_image/e544234a-0208-42b8-bdce-5c6791b19e26/250x250/335",
+      "nom": "Warbound Protocol (Bloodline 2027 OST)",
+      "artista": "Unresolved",
+      "cover_url": "https://hardstyle.com/track_image/c4275924-6a28-4b3a-ba64-6adf83db0755/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
     },
     {
       "pos": 25,
-      "nom": "Twisted Dreams",
-      "artista": "E-Force",
-      "cover_url": "https://hardstyle.com/track_image/9d50ca94-206b-4a02-a956-15607ce54821/250x250/375",
+      "nom": "Showdown",
+      "artista": "D-Charged",
+      "cover_url": "https://hardstyle.com/track_image/e716aff2-339a-4662-a5b9-4388fe12db4b/250x250/375",
       "timestamp_manual": null,
       "nom_manual": null,
       "yt_url": null
