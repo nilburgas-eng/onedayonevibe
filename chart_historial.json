@@ -336,7 +336,7 @@
    ]
   },
   {
-   "data": "2026-12-15T10:32:18+00:00",
+   "data": "2026-12-15T13:28:26+00:00",
    "setmana": "Week of December 14, 2026",
    "genere": "hardstyle",
    "tracks": [
@@ -362,13 +362,13 @@
     },
     {
      "pos": 5,
-     "nom": "Twisted Dreams",
-     "artista": "E-Force"
+     "nom": "Be Yours",
+     "artista": "Digital Madness"
     },
     {
      "pos": 6,
-     "nom": "Be Yours",
-     "artista": "Digital Madness"
+     "nom": "OLDSCHOOL FLOW",
+     "artista": "Warface"
     },
     {
      "pos": 7,
@@ -377,13 +377,13 @@
     },
     {
      "pos": 8,
-     "nom": "Showdown",
-     "artista": "D-Charged"
+     "nom": "Fireman",
+     "artista": "The Straikerz"
     },
     {
      "pos": 9,
-     "nom": "Fireman",
-     "artista": "The Straikerz"
+     "nom": "Showdown",
+     "artista": "D-Charged"
     },
     {
      "pos": 10,
@@ -392,8 +392,8 @@
     },
     {
      "pos": 11,
-     "nom": "EVASIVE",
-     "artista": "Revelation"
+     "nom": "I CHOOSE U",
+     "artista": "Dual Damage"
     },
     {
      "pos": 12,
@@ -407,8 +407,8 @@
     },
     {
      "pos": 14,
-     "nom": "I CHOOSE U",
-     "artista": "Dual Damage"
+     "nom": "",
+     "artista": ""
     },
     {
      "pos": 15,
@@ -432,12 +432,12 @@
     },
     {
      "pos": 19,
-     "nom": "OLDSCHOOL FLOW",
-     "artista": "Warface"
+     "nom": "EVASIVE",
+     "artista": "Revelation"
     },
     {
      "pos": 20,
-     "nom": "The Raptor",
+     "nom": "Safe For Now",
      "artista": "Damaxy"
     },
     {
@@ -447,13 +447,13 @@
     },
     {
      "pos": 22,
-     "nom": "Safe For Now",
-     "artista": "Damaxy"
+     "nom": "",
+     "artista": ""
     },
     {
      "pos": 23,
-     "nom": "Cocaine MF",
-     "artista": "Dj Duro"
+     "nom": "The Raptor",
+     "artista": "Damaxy"
     },
     {
      "pos": 24,
@@ -462,8 +462,8 @@
     },
     {
      "pos": 25,
-     "nom": "goodbye",
-     "artista": "Thyron"
+     "nom": "Twisted Dreams",
+     "artista": "E-Force"
     }
    ]
   }
