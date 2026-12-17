@@ -1,88 +1,250 @@
 {
- "data": "2026-12-16",
- "generat": "2026-12-16T21:00:11+00:00",
+ "data": "2026-12-17",
+ "generat": "2026-12-17T13:21:29+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
-   "titol": "Lose Control (Rock It)",
+   "titol": "Believe",
    "artistes": [
-    "Resensed"
+    "Dual Damage"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 47.5,
+   "data": "2026-12-17",
+   "punts": 45.0,
    "motius": [
-    "Resensed: #6 al Top 100 de HDRR (+47.5)"
+    "Dual Damage: #11 al Top 100 de HDRR (+45.0)"
    ],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/lose-control-rock-it",
-   "spotify_id": "6zFVyd89PgWtaLe5jRa9yV",
-   "spotify_url": "https://open.spotify.com/track/6zFVyd89PgWtaLe5jRa9yV",
+   "hdrr_url": "https://www.hdrr.info/tracks/believe-45",
+   "spotify_id": "6aLZ59hkLHLJSlzG0ISzO5",
+   "spotify_url": "https://open.spotify.com/track/6aLZ59hkLHLJSlzG0ISzO5",
    "popularitat_hdrr": 0,
-   "isrc": "NLH2L2600450",
-   "portada": "https://www.hdrr.info/media/img/covers/480/resensed-lose-control-rock-it-cover-art-8e4e5ff2.webp"
+   "isrc": "BEB682601143",
+   "portada": "https://www.hdrr.info/media/img/covers/480/dual-damage-believe-cover-art-9000ca4e.webp"
   },
   {
-   "titol": "HARD MUSIC",
+   "titol": "Always Us",
    "artistes": [
-    "Cardination",
-    "Mortis"
+    "Sylence",
+    "Noiseshock"
    ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 4.0,
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-17",
+   "punts": 36.5,
    "motius": [
-    "Mortis: #14 al teu chart (+4.0)"
+    "Noiseshock: #72 al Top 100 de HDRR (+14.5)",
+    "Noiseshock: #5 al teu chart (+22.0)"
    ],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/hard-music",
-   "spotify_id": "6Hp1vfjEodmIgZsTyBiEiy",
-   "spotify_url": "https://open.spotify.com/track/6Hp1vfjEodmIgZsTyBiEiy",
+   "hdrr_url": "https://www.hdrr.info/tracks/always-us",
+   "spotify_id": "7rY6mEl9w26weNqbcN0OJZ",
+   "spotify_url": "https://open.spotify.com/track/7rY6mEl9w26weNqbcN0OJZ",
    "popularitat_hdrr": 0,
-   "isrc": "BEB682601206",
-   "portada": "https://www.hdrr.info/media/img/covers/480/cardination-hard-music-cover-art-b9764b72.webp"
+   "isrc": "BEB682601199",
+   "portada": "https://www.hdrr.info/media/img/covers/480/sylence-always-us-cover-art-345e1d02.webp"
   },
   {
-   "titol": "Forever",
+   "titol": "BURN THIS SHIT DOWN",
    "artistes": [
-    "Dirty Workz",
-    "VLTZ"
+    "Kronos"
    ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 0.0,
-   "motius": [],
+   "genere": "Rawstyle",
+   "data": "2026-12-17",
+   "punts": 23.0,
+   "motius": [
+    "Kronos: #55 al Top 100 de HDRR (+23.0)"
+   ],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/forever-54",
-   "spotify_id": "0tXYJp8gkJ2lfA0s6H8Zzo",
-   "spotify_url": "https://open.spotify.com/track/0tXYJp8gkJ2lfA0s6H8Zzo",
+   "hdrr_url": "https://www.hdrr.info/tracks/burn-this-shit-down",
+   "spotify_id": "2rzTfmAocU9OU7y1qT0FHS",
+   "spotify_url": "https://open.spotify.com/track/2rzTfmAocU9OU7y1qT0FHS",
    "popularitat_hdrr": 0,
-   "isrc": "BEB682601185",
-   "portada": "https://www.hdrr.info/media/img/covers/480/dirty-workz-forever-cover-art-4-306bb0f3.webp"
+   "isrc": "NLZ3R2600683",
+   "portada": "https://www.hdrr.info/media/img/covers/480/kronos-burn-this-shit-down-cover-art-7682ceb0.webp"
   },
   {
-   "titol": "Hear My Soul",
+   "titol": "It's RAW",
    "artistes": [
-    "IluSionerZ"
+    "ND4"
    ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
+   "genere": "Xtra Rawstyle",
+   "data": "2026-12-17",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/hear-my-soul",
-   "spotify_id": "7i0yosqGD4RMsWr3UZfsiH",
-   "spotify_url": "https://open.spotify.com/track/7i0yosqGD4RMsWr3UZfsiH",
+   "hdrr_url": "https://www.hdrr.info/tracks/it-s-raw",
+   "spotify_id": "11KSr0Rhans1KSlSOxTsdT",
+   "spotify_url": "https://open.spotify.com/track/11KSr0Rhans1KSlSOxTsdT",
    "popularitat_hdrr": 0,
-   "isrc": "QZWV32619089",
-   "portada": "https://www.hdrr.info/media/img/covers/480/ilusionerz-hear-my-soul-cover-art-cab090f8.webp"
+   "isrc": "SE6XY2649808",
+   "portada": "https://www.hdrr.info/media/img/covers/480/nd4-it-s-raw-cover-art-620a588f.webp"
   }
  ],
  "tots": [
+  {
+   "titol": "Believe",
+   "artistes": [
+    "Dual Damage"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 45.0,
+   "versio": false,
+   "spotify_id": "6aLZ59hkLHLJSlzG0ISzO5",
+   "hdrr_url": "https://www.hdrr.info/tracks/believe-45"
+  },
+  {
+   "titol": "Always Us",
+   "artistes": [
+    "Sylence",
+    "Noiseshock"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-17",
+   "punts": 36.5,
+   "versio": false,
+   "spotify_id": "7rY6mEl9w26weNqbcN0OJZ",
+   "hdrr_url": "https://www.hdrr.info/tracks/always-us"
+  },
+  {
+   "titol": "BURN THIS SHIT DOWN",
+   "artistes": [
+    "Kronos"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-17",
+   "punts": 23.0,
+   "versio": false,
+   "spotify_id": "2rzTfmAocU9OU7y1qT0FHS",
+   "hdrr_url": "https://www.hdrr.info/tracks/burn-this-shit-down"
+  },
+  {
+   "titol": "Old Habits",
+   "artistes": [
+    "Bassbrain"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6y630CXVdddBqr5OGuioFC",
+   "hdrr_url": "https://www.hdrr.info/tracks/old-habits"
+  },
+  {
+   "titol": "DESTROY THE WORLD",
+   "artistes": [
+    "Repeller",
+    "NIGHTSTALKER"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "34FmNkt10JVuoA3Bqk5Mqc",
+   "hdrr_url": "https://www.hdrr.info/tracks/destroy-the-world-2"
+  },
+  {
+   "titol": "Let it move you",
+   "artistes": [
+    "Andrew Liogas"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3gPtNBwgTTAbp52fv8Xq2Z",
+   "hdrr_url": "https://www.hdrr.info/tracks/let-it-move-you-2"
+  },
+  {
+   "titol": "Immortal Machine",
+   "artistes": [
+    "Hardstyle Mafia",
+    "Freakshow"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0n9KoJT99A2FkPo99WgG3B",
+   "hdrr_url": "https://www.hdrr.info/tracks/immortal-machine"
+  },
+  {
+   "titol": "I Live My Dream",
+   "artistes": [
+    "Strike Blood"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "5pRaRaIgBcsbcmY1MScKhl",
+   "hdrr_url": "https://www.hdrr.info/tracks/i-live-my-dream"
+  },
+  {
+   "titol": "Like A Boss",
+   "artistes": [
+    "HAKIM",
+    "R Samurai"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4DY48ZAFQxbXMDMCI8tX5i",
+   "hdrr_url": "https://www.hdrr.info/tracks/like-a-boss-6"
+  },
+  {
+   "titol": "It's RAW",
+   "artistes": [
+    "ND4"
+   ],
+   "genere": "Xtra Rawstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "11KSr0Rhans1KSlSOxTsdT",
+   "hdrr_url": "https://www.hdrr.info/tracks/it-s-raw"
+  },
+  {
+   "titol": "Ode To You",
+   "artistes": [
+    "Kinetic Firefliez"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "7EWrKMpfbyjw676MU5eRmX",
+   "hdrr_url": "https://www.hdrr.info/tracks/ode-to-you"
+  },
+  {
+   "titol": "RUN AWAY - Live Edit",
+   "artistes": [
+    "Superior Core"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "2CuZjPPxRPxxIgmNzeO8MT",
+   "hdrr_url": "https://www.hdrr.info/tracks/run-away-live-edit"
+  },
+  {
+   "titol": "MURDER & DEATH - Live Edit",
+   "artistes": [
+    "Superior Core"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "1knijZ93Yy49RGOeEpdJG6",
+   "hdrr_url": "https://www.hdrr.info/tracks/murder-death-live-edit"
+  },
   {
    "titol": "Lose Control (Rock It)",
    "artistes": [
@@ -171,76 +333,88 @@
    "versio": true,
    "spotify_id": "48c7ckhKgHfFib9lZxkWRp",
    "hdrr_url": "https://www.hdrr.info/tracks/monster-radio-edit-4"
-  },
-  {
-   "titol": "Rave with You",
-   "artistes": [
-    "Maxtreme"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-15",
-   "punts": 25.0,
-   "versio": false,
-   "spotify_id": "6sGa3wEBhIXg28WqLAjua2",
-   "hdrr_url": "https://www.hdrr.info/tracks/rave-with-you-2"
-  },
-  {
-   "titol": "Rescue Me",
-   "artistes": [
-    "M pire"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-15",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "1s8LXn1OszbaPE3GfkVOu6",
-   "hdrr_url": "https://www.hdrr.info/tracks/rescue-me-9"
-  },
-  {
-   "titol": "Breathe",
-   "artistes": [
-    "Rexuz"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-15",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "1FwJkLWQ0eC8B9kmgocuvv",
-   "hdrr_url": "https://www.hdrr.info/tracks/breathe-19"
   }
  ],
  "resta": [
   {
-   "titol": "Hear My Soul",
+   "titol": "DESTROY THE WORLD",
    "artistes": [
-    "IluSionerZ"
+    "Repeller",
+    "NIGHTSTALKER"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
   },
   {
-   "titol": "Nur Chaos und Kickdrums",
+   "titol": "I Live My Dream",
    "artistes": [
-    "Sizem"
+    "Strike Blood"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
   },
   {
-   "titol": "Wonderful Dream (Holidays Are Coming)",
+   "titol": "Immortal Machine",
    "artistes": [
-    "Kilian K",
-    "Emily Fox"
+    "Hardstyle Mafia",
+    "Freakshow"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
   },
   {
-   "titol": "MONSTER - Radio Edit",
+   "titol": "It's RAW",
    "artistes": [
-    "Xidian",
-    "SN PAGOLA",
-    "LVCA"
+    "ND4"
+   ],
+   "genere": "Xtra Rawstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Let it move you",
+   "artistes": [
+    "Andrew Liogas"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Like A Boss",
+   "artistes": [
+    "HAKIM",
+    "R Samurai"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Ode To You",
+   "artistes": [
+    "Kinetic Firefliez"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Old Habits",
+   "artistes": [
+    "Bassbrain"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "MURDER & DEATH - Live Edit",
+   "artistes": [
+    "Superior Core"
+   ],
+   "genere": "Hardstyle",
+   "punts": -20.0
+  },
+  {
+   "titol": "RUN AWAY - Live Edit",
+   "artistes": [
+    "Superior Core"
    ],
    "genere": "Hardstyle",
    "punts": -20.0
@@ -248,8 +422,8 @@
  ],
  "estadistiques": {
   "llegits": 40,
-  "del_dia": 7,
-  "despres_filtre": 7,
+  "del_dia": 13,
+  "despres_filtre": 13,
   "artistes_top100": 136,
   "temes_chart_propi": 25
  },
