@@ -200,6 +200,39 @@ def baixar_tros_fons(url, inici, durada_tros, output_path):
     ret = os.system(cmd)
     return ret == 0 and os.path.exists(output_path) and os.path.getsize(output_path) > 10000
 
+FORMAT_TEMA = ('bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/'
+               'bestvideo[height<=1440]+bestaudio/best[height<=1440]/best')
+MAX_BAIXADA_SENCERA = 1200   # segons: per sobre (un set, per exemple) no es baixa mai el video sencer
+PADDING_TEMA = 3.0           # segons de marge abans i despres del tros que es baixa
+
+def baixar_video_tema(font, video_path, inici_manual, durada):
+    """Baixa el video del tema. Si hi ha moment manual, baixa NOMES el tros necessari (rapid, i imprescindible
+    per a videos llargs com un set). Retorna (ret, desplacament): desplacament = segon del video original on
+    comença el fitxer baixat (0 si s'ha baixat sencer)."""
+    base = (f'yt-dlp -f "{FORMAT_TEMA}" --merge-output-format mp4 --cookies cookies.txt --js-runtime node '
+            f'--remote-components ejs:github -o "{video_path}" "{font}" --no-playlist -q')
+    def netejar():
+        for f in (video_path, video_path + '.part'):
+            if os.path.exists(f):
+                os.remove(f)
+    def ok():
+        return os.path.exists(video_path) and os.path.getsize(video_path) > 10000
+    netejar()
+    if inici_manual is not None:
+        a = max(0.0, float(inici_manual) - PADDING_TEMA)
+        b = float(inici_manual) + durada * SPEED_FACTOR + PADDING_TEMA + 1.0
+        print(f"   Baixant nomes el tros {int(a//60):02d}:{int(a%60):02d} - {int(b//60):02d}:{int(b%60):02d}")
+        ret = os.system(f'{base} --download-sections "*{a:.2f}-{b:.2f}" --force-keyframes-at-cuts')
+        if ret == 0 and ok():
+            return 0, a
+        print("   AVIS: no s'ha pogut baixar nomes el tros")
+        netejar()
+        durada_remota = get_durada_video_remot(font)
+        if durada_remota is not None and durada_remota > MAX_BAIXADA_SENCERA:
+            print(f"   AVIS: el video dura {int(durada_remota//60)} min; no es baixa sencer. Es fara servir la portada")
+            return 1, 0.0
+    return os.system(base), 0.0
+
 def partir_nom(nom, max_chars=22):
     if len(nom) <= max_chars:
         return nom, ""
@@ -426,6 +459,7 @@ for track in tracks:
     else:
         print(f"   Sense portada (marcat manualment)")
 
+    desplacament_tema = 0.0   # segon del video original on comenca el fitxer baixat (si nomes s'ha baixat un tros)
     if video_manual:
         print(f"   Video manual: {video_manual}")
         if video_manual.startswith('http'):
@@ -454,11 +488,11 @@ for track in tracks:
     elif yt_url:
         font = yt_url
         print(f"   URL manual: {yt_url}")
-        ret = os.system(f'yt-dlp -f "bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{font}" --no-playlist -q')
+        ret, desplacament_tema = baixar_video_tema(font, video_path, timestamp_manual, durada)
     else:
         font = f"ytsearch1:{artista} {nom} official video"
         print(f"   Cerca: {artista} {nom}")
-        ret = os.system(f'yt-dlp -f "bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{font}" --no-playlist -q')
+        ret, desplacament_tema = baixar_video_tema(font, video_path, timestamp_manual, durada)
 
     if ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 10000:
         print(f"   No s'ha trobat videoclip - usant portada")
@@ -483,6 +517,7 @@ for track in tracks:
     if timestamp_manual is not None:
         inici = float(timestamp_manual)
         print(f"   Timestamp manual: {int(inici//60):02d}:{int(inici%60):02d}")
+        inici = max(0.0, inici - desplacament_tema)
     else:
         inici = trobar_moment_impactant(audio_path, duracio_total, ESTIL) if os.path.exists(audio_path) else 30.0
 
