@@ -1,90 +1,781 @@
 {
- "data": "2026-12-17",
- "generat": "2026-12-17T17:53:50+00:00",
+ "data": "2026-12-18",
+ "generat": "2026-12-18T12:56:34+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
-   "titol": "Believe",
+   "titol": "WHERE HAVE YOU BEEN",
    "artistes": [
-    "Dual Damage"
+    "Sub Zero Project",
+    "D-Block & S-te-Fan",
+    "4444 OF A KIND"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 45.0,
+   "data": "2026-12-18",
+   "punts": 75.5,
    "motius": [
-    "Dual Damage: #11 al Top 100 de HDRR (+45.0)"
+    "Sub Zero Project: #2 al Top 100 de HDRR (+49.5)",
+    "Sub Zero Project: #3 al teu chart (+26.0)"
    ],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/believe-45",
-   "spotify_id": "6aLZ59hkLHLJSlzG0ISzO5",
-   "spotify_url": "https://open.spotify.com/track/6aLZ59hkLHLJSlzG0ISzO5",
+   "hdrr_url": "https://www.hdrr.info/tracks/where-have-you-been-8",
+   "spotify_id": "3yie5pXLlSz83nLcsFzcOz",
+   "spotify_url": "https://open.spotify.com/track/3yie5pXLlSz83nLcsFzcOz",
    "popularitat_hdrr": 0,
-   "isrc": "BEB682601143",
-   "portada": "https://www.hdrr.info/media/img/covers/480/dual-damage-believe-cover-art-9000ca4e.webp"
+   "isrc": "BE5KW2601379",
+   "portada": "https://www.hdrr.info/media/img/covers/480/sub-zero-project-where-have-you-been-cover-art-11b161ba.webp"
   },
   {
-   "titol": "Always Us",
+   "titol": "Arcadia - 2026 Yearmix",
    "artistes": [
-    "Sylence",
-    "Noiseshock"
+    "D-Block & S-te-Fan",
+    "Phuture Noize"
    ],
-   "genere": "Euphoric Hardstyle",
-   "data": "2026-12-17",
-   "punts": 36.5,
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 73.5,
    "motius": [
-    "Noiseshock: #72 al Top 100 de HDRR (+14.5)",
-    "Noiseshock: #5 al teu chart (+22.0)"
+    "D-Block & S-te-Fan: #2 al Top 100 de HDRR (+49.5)",
+    "Phuture Noize: #4 al teu chart (+24.0)"
    ],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/always-us",
-   "spotify_id": "7rY6mEl9w26weNqbcN0OJZ",
-   "spotify_url": "https://open.spotify.com/track/7rY6mEl9w26weNqbcN0OJZ",
+   "hdrr_url": "https://www.hdrr.info/tracks/arcadia-2026-yearmix",
+   "spotify_id": "041Kwl2e1Sk0IzNUMFwdz2",
+   "spotify_url": "https://open.spotify.com/track/041Kwl2e1Sk0IzNUMFwdz2",
    "popularitat_hdrr": 0,
-   "isrc": "BEB682601199",
-   "portada": "https://www.hdrr.info/media/img/covers/480/sylence-always-us-cover-art-345e1d02.webp"
+   "isrc": "NLS762600535",
+   "portada": "https://www.hdrr.info/media/img/covers/480/d-block-s-te-fan-arcadia-2026-yearmix-cover-art-a09414dd.webp"
   },
   {
-   "titol": "BURN THIS SHIT DOWN",
+   "titol": "Bastards",
    "artistes": [
-    "Kronos"
+    "The Straikerz",
+    "Damaxy",
+    "Detailed"
    ],
    "genere": "Rawstyle",
-   "data": "2026-12-17",
-   "punts": 23.0,
+   "data": "2026-12-18",
+   "punts": 65.0,
    "motius": [
-    "Kronos: #55 al Top 100 de HDRR (+23.0)"
+    "The Straikerz: #3 al Top 100 de HDRR (+49.0)",
+    "The Straikerz: #8 al teu chart (+16.0)"
    ],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/burn-this-shit-down",
-   "spotify_id": "2rzTfmAocU9OU7y1qT0FHS",
-   "spotify_url": "https://open.spotify.com/track/2rzTfmAocU9OU7y1qT0FHS",
+   "hdrr_url": "https://www.hdrr.info/tracks/bastards",
+   "spotify_id": "0qoSzvb48pNnd7V8W44wQ4",
+   "spotify_url": "https://open.spotify.com/track/0qoSzvb48pNnd7V8W44wQ4",
    "popularitat_hdrr": 0,
-   "isrc": "NLZ3R2600683",
-   "portada": "https://www.hdrr.info/media/img/covers/480/kronos-burn-this-shit-down-cover-art-7682ceb0.webp"
+   "isrc": "BEB682601146",
+   "portada": "https://www.hdrr.info/media/img/covers/480/the-straikerz-bastards-cover-art-7c1838d9.webp"
   },
   {
-   "titol": "Ode To You",
+   "titol": "Fiyaaah! 2K26 - 2026 Yearmix",
    "artistes": [
-    "Kinetic Firefliez"
+    "The Prophet",
+    "Lekkerfaces",
+    "Dutch Movement"
    ],
-   "genere": "Euphoric Hardstyle",
-   "data": "2026-12-17",
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/ode-to-you",
-   "spotify_id": "7EWrKMpfbyjw676MU5eRmX",
-   "spotify_url": "https://open.spotify.com/track/7EWrKMpfbyjw676MU5eRmX",
+   "hdrr_url": "https://www.hdrr.info/tracks/fiyaaah-2k26-2026-yearmix",
+   "spotify_id": "1TJgIvc3qcrklDJuAygsx0",
+   "spotify_url": "https://open.spotify.com/track/1TJgIvc3qcrklDJuAygsx0",
    "popularitat_hdrr": 0,
-   "isrc": "QTAJG2663841",
-   "portada": "https://www.hdrr.info/media/img/covers/480/kinetic-firefliez-ode-to-you-cover-art-9700e229.webp"
+   "isrc": "NLS762600584",
+   "portada": "https://www.hdrr.info/media/img/covers/480/the-prophet-fiyaaah-2k26-2026-yearmix-cover-art-a09414dd.webp"
   }
  ],
  "tots": [
+  {
+   "titol": "WHERE HAVE YOU BEEN",
+   "artistes": [
+    "Sub Zero Project",
+    "D-Block & S-te-Fan",
+    "4444 OF A KIND"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 75.5,
+   "versio": false,
+   "spotify_id": "3yie5pXLlSz83nLcsFzcOz",
+   "hdrr_url": "https://www.hdrr.info/tracks/where-have-you-been-8"
+  },
+  {
+   "titol": "Arcadia - 2026 Yearmix",
+   "artistes": [
+    "D-Block & S-te-Fan",
+    "Phuture Noize"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 73.5,
+   "versio": false,
+   "spotify_id": "041Kwl2e1Sk0IzNUMFwdz2",
+   "hdrr_url": "https://www.hdrr.info/tracks/arcadia-2026-yearmix"
+  },
+  {
+   "titol": "Bastards",
+   "artistes": [
+    "The Straikerz",
+    "Damaxy",
+    "Detailed"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-18",
+   "punts": 65.0,
+   "versio": false,
+   "spotify_id": "0qoSzvb48pNnd7V8W44wQ4",
+   "hdrr_url": "https://www.hdrr.info/tracks/bastards"
+  },
+  {
+   "titol": "The Next Dimension (APEX 2026 OST) - 2026 Yearmix",
+   "artistes": [
+    "D-Block & S-te-Fan"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 49.5,
+   "versio": false,
+   "spotify_id": "5dkVVJv7WesTIj8BZvZuHz",
+   "hdrr_url": "https://www.hdrr.info/tracks/the-next-dimension-apex-2026-ost-2026-yearmix"
+  },
+  {
+   "titol": "Make Me Dream",
+   "artistes": [
+    "Showtek",
+    "SURAYA"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 42.5,
+   "versio": false,
+   "spotify_id": "0BxmO1IckPAVeJmiTK1lLo",
+   "hdrr_url": "https://www.hdrr.info/tracks/make-me-dream"
+  },
+  {
+   "titol": "We Rise - 2026 Yearmix",
+   "artistes": [
+    "Adaro",
+    "Digital Punk"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 38.5,
+   "versio": false,
+   "spotify_id": "",
+   "hdrr_url": "https://www.hdrr.info/tracks/we-rise-2026-yearmix"
+  },
+  {
+   "titol": "We Are Fire (HARDFEST 2026 OST) - 2026 Yearmix",
+   "artistes": [
+    "Devin Wild",
+    "Rejecta"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 38.5,
+   "versio": false,
+   "spotify_id": "74cHrvSZjZJ6WU0bk7XTw6",
+   "hdrr_url": "https://www.hdrr.info/tracks/we-are-fire-hardfest-2026-ost-2026-yearmix"
+  },
+  {
+   "titol": "The Devil - 2026 Yearmix",
+   "artistes": [
+    "Rejecta"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-18",
+   "punts": 38.5,
+   "versio": false,
+   "spotify_id": "",
+   "hdrr_url": "https://www.hdrr.info/tracks/the-devil-2026-yearmix"
+  },
+  {
+   "titol": "Original Gangsters (Raw and Mean) - 2026 Yearmix",
+   "artistes": [
+    "Adaro",
+    "Unresolved"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 38.5,
+   "versio": false,
+   "spotify_id": "01kgOS2DJFZ6Y8WTy285Gq",
+   "hdrr_url": "https://www.hdrr.info/tracks/original-gangsters-raw-and-mean-2026-yearmix"
+  },
+  {
+   "titol": "Tear Shit Up - 2026 Yearmix",
+   "artistes": [
+    "Radical Redemption",
+    "Digital Punk"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-18",
+   "punts": 35.0,
+   "versio": false,
+   "spotify_id": "",
+   "hdrr_url": "https://www.hdrr.info/tracks/tear-shit-up-2026-yearmix"
+  },
+  {
+   "titol": "Dangerous (Hard Version) - 2026 Yearmix",
+   "artistes": [
+    "Creeds",
+    "Devin Wild"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 33.5,
+   "versio": false,
+   "spotify_id": "48w3onfhxP4b6fOdyuWpBh",
+   "hdrr_url": "https://www.hdrr.info/tracks/dangerous-hard-version-2026-yearmix"
+  },
+  {
+   "titol": "BREAK_THE_MACHINE",
+   "artistes": [
+    "Vasto"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-18",
+   "punts": 8.0,
+   "versio": false,
+   "spotify_id": "0aOHF6aqmCly9wlHGHxudz",
+   "hdrr_url": "https://www.hdrr.info/tracks/break-the-machine"
+  },
+  {
+   "titol": "BLACK_OUT",
+   "artistes": [
+    "Vasto"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-18",
+   "punts": 8.0,
+   "versio": false,
+   "spotify_id": "5Z0NxQA7UGWKfeVAmXZ4KA",
+   "hdrr_url": "https://www.hdrr.info/tracks/black-out-3"
+  },
+  {
+   "titol": "Fiyaaah! 2K26 - 2026 Yearmix",
+   "artistes": [
+    "The Prophet",
+    "Lekkerfaces",
+    "Dutch Movement"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1TJgIvc3qcrklDJuAygsx0",
+   "hdrr_url": "https://www.hdrr.info/tracks/fiyaaah-2k26-2026-yearmix"
+  },
+  {
+   "titol": "Not Alone (NMS 023) - NoMosk Uplifting Mix",
+   "artistes": [
+    "Roman Messer",
+    "Robin Vane",
+    "NoMosk"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "",
+   "hdrr_url": "https://www.hdrr.info/tracks/not-alone-nms-023-nomosk-uplifting-mix"
+  },
+  {
+   "titol": "Nobody Listens To Techno '26 - 2026 Yearmix",
+   "artistes": [
+    "DJ Isaac"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0ZWcdD8Pu3Iy1R9qE0JRin",
+   "hdrr_url": "https://www.hdrr.info/tracks/nobody-listens-to-techno-26-2026-yearmix"
+  },
+  {
+   "titol": "My House - 2026 Yearmix",
+   "artistes": [
+    "DJ Isaac"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1wzDmGfhGU9k5KEEhdIBdI",
+   "hdrr_url": "https://www.hdrr.info/tracks/my-house-2026-yearmix"
+  },
+  {
+   "titol": "Let Yourself Go - 2026 Yearmix",
+   "artistes": [
+    "DJ Isaac"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2OYOp1OhfEaYb3YsnxsJMH",
+   "hdrr_url": "https://www.hdrr.info/tracks/let-yourself-go-2026-yearmix"
+  },
+  {
+   "titol": "Trouble - 2026 Yearmix",
+   "artistes": [
+    "Frontliner",
+    "Hardstyle Pianist"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "5f0MAF7PuMST7GM74LRlE5",
+   "hdrr_url": "https://www.hdrr.info/tracks/trouble-2026-yearmix"
+  },
+  {
+   "titol": "Shock The Future - 2026 Yearmix",
+   "artistes": [
+    "Zatox"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1dS1DlJT6f6epahfpYxhzE",
+   "hdrr_url": "https://www.hdrr.info/tracks/shock-the-future-2026-yearmix"
+  },
+  {
+   "titol": "One More Night",
+   "artistes": [
+    "Kayzo",
+    "ANGEL CANNON"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2inyIjkTb9QiFNgXATsA00",
+   "hdrr_url": "https://www.hdrr.info/tracks/one-more-night-25"
+  },
+  {
+   "titol": "Beyond Time - 2026 Yearmix",
+   "artistes": [
+    "Tatanka"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4w9tZYUiUVIIcryPWGzeIE",
+   "hdrr_url": "https://www.hdrr.info/tracks/beyond-time-2026-yearmix"
+  },
+  {
+   "titol": "Last Judgement",
+   "artistes": [
+    "RiraN",
+    "é³ç´åæ"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1VlcD7PbfFPUHyDxAhtyDr",
+   "hdrr_url": "https://www.hdrr.info/tracks/last-judgement-3"
+  },
+  {
+   "titol": "When You Need Me",
+   "artistes": [
+    "Darksiderz",
+    "Frizzyboyz",
+    "CGK"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4ctHxFhHlKBgSN2uWGHpYI",
+   "hdrr_url": "https://www.hdrr.info/tracks/when-you-need-me"
+  },
+  {
+   "titol": "IN MY ARMS",
+   "artistes": [
+    "Chaoz",
+    "UVIQUE"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6lhRGO6wrtmkrxodz2C5tj",
+   "hdrr_url": "https://www.hdrr.info/tracks/in-my-arms-3"
+  },
+  {
+   "titol": "You & Me",
+   "artistes": [
+    "Asow"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6Hb73jbGyPbvCdXbgsWMGn",
+   "hdrr_url": "https://www.hdrr.info/tracks/you-me-28"
+  },
+  {
+   "titol": "Talking",
+   "artistes": [
+    "Asow"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2ygCTM9dZ89uwtIvVrN8jh",
+   "hdrr_url": "https://www.hdrr.info/tracks/talking-2"
+  },
+  {
+   "titol": "Run Away - 2026 Yearmix",
+   "artistes": [
+    "Brutalizer"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "06RWdwKP9D9TIkw1FJYKgF",
+   "hdrr_url": "https://www.hdrr.info/tracks/run-away-2026-yearmix"
+  },
+  {
+   "titol": "Pandora (2026 Rework)",
+   "artistes": [
+    "The Unknown"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4XHAtQpvq68HMWYhzm8WmV",
+   "hdrr_url": "https://www.hdrr.info/tracks/pandora-2026-rework"
+  },
+  {
+   "titol": "Impact",
+   "artistes": [
+    "Asow"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1Mu8mYUstqUO492OLYoe3R",
+   "hdrr_url": "https://www.hdrr.info/tracks/impact-10"
+  },
+  {
+   "titol": "Chasing Lights",
+   "artistes": [
+    "Ravon",
+    "Eternal Records"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "276KKDtLzqKCJLW3pquwQ6",
+   "hdrr_url": "https://www.hdrr.info/tracks/chasing-lights"
+  },
+  {
+   "titol": "Bad Decision",
+   "artistes": [
+    "Simox"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2g0MiJ2IXJjs5xINErqt6m",
+   "hdrr_url": "https://www.hdrr.info/tracks/bad-decision-2"
+  },
+  {
+   "titol": "Reversal",
+   "artistes": [
+    "Dark Rehab",
+    "Outer Mind"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "09WoYM4ZkJZCb749df60UU",
+   "hdrr_url": "https://www.hdrr.info/tracks/reversal-3"
+  },
+  {
+   "titol": "Payback",
+   "artistes": [
+    "Noizephere"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "7B5x83UzUAaXcw8iPDDtVJ",
+   "hdrr_url": "https://www.hdrr.info/tracks/payback-7"
+  },
+  {
+   "titol": "Canta con me",
+   "artistes": [
+    "Super Marco May",
+    "Joshua Il Dalailama"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0lVXQXeO4jzdsA0BtmMMiN",
+   "hdrr_url": "https://www.hdrr.info/tracks/canta-con-me"
+  },
+  {
+   "titol": "Justice",
+   "artistes": [
+    "Distress"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3rkAJNOdm4cWse6tA9MY0G",
+   "hdrr_url": "https://www.hdrr.info/tracks/justice-14"
+  },
+  {
+   "titol": "Delirium",
+   "artistes": [
+    "Distress"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "13iG83CH9JJ6gaTrWkWS6F",
+   "hdrr_url": "https://www.hdrr.info/tracks/delirium-9"
+  },
+  {
+   "titol": "Crucify",
+   "artistes": [
+    "Distress"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "7IrG1xRyRIUUlGUvtbWeCa",
+   "hdrr_url": "https://www.hdrr.info/tracks/crucify"
+  },
+  {
+   "titol": "Arrakeen",
+   "artistes": [
+    "Divisium"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4iWEd0d0OrPCJ1gkrW6rxF",
+   "hdrr_url": "https://www.hdrr.info/tracks/arrakeen"
+  },
+  {
+   "titol": "Never Gonna Die",
+   "artistes": [
+    "Sabotage"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1Vh5PQywntc4uueBTVvcKS",
+   "hdrr_url": "https://www.hdrr.info/tracks/never-gonna-die-2"
+  },
+  {
+   "titol": "Engine Of Chaos (Official Carnaval Festival Anthem 2027)",
+   "artistes": [
+    "UnderGalaxies",
+    "NIGHTD"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6YsPoBnvAVaG88Nf4XqozI",
+   "hdrr_url": "https://www.hdrr.info/tracks/engine-of-chaos-official-carnaval-festival-anthem-2027"
+  },
+  {
+   "titol": "Toxic",
+   "artistes": [
+    "E-DAX"
+   ],
+   "genere": "Rawphoric Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2Mf9StH07TE2phCR8jvFWq",
+   "hdrr_url": "https://www.hdrr.info/tracks/toxic-23"
+  },
+  {
+   "titol": "Nothing To Lose",
+   "artistes": [
+    "E-DAX"
+   ],
+   "genere": "Rawphoric Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4IDsc975H6VeAVmnhNnyi8",
+   "hdrr_url": "https://www.hdrr.info/tracks/nothing-to-lose-28"
+  },
+  {
+   "titol": "Meia Noite",
+   "artistes": [
+    "Retryx"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0gZVnwvNoFHQtN0DnXzt8v",
+   "hdrr_url": "https://www.hdrr.info/tracks/meia-noite"
+  },
+  {
+   "titol": "Days We Never Had",
+   "artistes": [
+    "Charly with y"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2r5ZPm2gzDOgbUBU3MegEC",
+   "hdrr_url": "https://www.hdrr.info/tracks/days-we-never-had"
+  },
+  {
+   "titol": "Oxygen (Hysta Remix) - 2026 Yearmix",
+   "artistes": [
+    "Bass Modulators",
+    "Hysta"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "5fMPjEskjTuLCHldyt57n3",
+   "hdrr_url": "https://www.hdrr.info/tracks/oxygen-hysta-remix-2026-yearmix"
+  },
+  {
+   "titol": "A Million Dreams - Radio Mix",
+   "artistes": [
+    "B-Stork",
+    "BAKRO"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "7E6B6nBxRfrC4PE3SIVhEq",
+   "hdrr_url": "https://www.hdrr.info/tracks/a-million-dreams-radio-mix"
+  },
+  {
+   "titol": "Crash The Party - Hardgroove Remix",
+   "artistes": [
+    "Technikal",
+    "Steve Hill",
+    "Kumara"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "32MGRB8LQp6YoAC22xyyQY",
+   "hdrr_url": "https://www.hdrr.info/tracks/crash-the-party-hardgroove-remix"
+  },
+  {
+   "titol": "Lost - Hands Up Freaks Extended Remix",
+   "artistes": [
+    "Mindblast",
+    "Hands Up Freaks",
+    "Grrtz"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "3EREPxs4nJIEZXH37KadpV",
+   "hdrr_url": "https://www.hdrr.info/tracks/lost-hands-up-freaks-extended-remix"
+  },
+  {
+   "titol": "The 1 U Want - Extended Mix",
+   "artistes": [
+    "DAAUZD"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "1yemqPMCXdTFKDM5Ih2pVv",
+   "hdrr_url": "https://www.hdrr.info/tracks/the-1-u-want-extended-mix"
+  },
+  {
+   "titol": "Meteorite - Extended Mix",
+   "artistes": [
+    "Volture",
+    "DAVOID"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "1HGwSwB2dcfM30Lu4GXdvi",
+   "hdrr_url": "https://www.hdrr.info/tracks/meteorite-extended-mix"
+  },
+  {
+   "titol": "Techno Makes Me Feel - DeeStylez und Nicky Sun Remix",
+   "artistes": [
+    "Nicky Sun",
+    "DeeStylez",
+    "Sebastian Hilgenfeld"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "5CX6xUEmAopmFMiroGLT9V",
+   "hdrr_url": "https://www.hdrr.info/tracks/techno-makes-me-feel-deestylez-und-nicky-sun-remix"
+  },
+  {
+   "titol": "Someday i will come back - Radio Edit",
+   "artistes": [
+    "Qulex"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "4IDC6tEUEoqJA5FeCQLmB5",
+   "hdrr_url": "https://www.hdrr.info/tracks/someday-i-will-come-back-radio-edit"
+  },
+  {
+   "titol": "Life - Yuebai Extended Remix",
+   "artistes": [
+    "Yuebai",
+    "Star-shards"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "6kaTD1UTx1hddLZTVWagFt",
+   "hdrr_url": "https://www.hdrr.info/tracks/life-yuebai-extended-remix"
+  },
   {
    "titol": "Believe",
    "artistes": [
@@ -92,7 +783,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-17",
-   "punts": 45.0,
+   "punts": 46.0,
    "versio": false,
    "spotify_id": "6aLZ59hkLHLJSlzG0ISzO5",
    "hdrr_url": "https://www.hdrr.info/tracks/believe-45"
@@ -105,7 +796,7 @@
    ],
    "genere": "Euphoric Hardstyle",
    "data": "2026-12-17",
-   "punts": 36.5,
+   "punts": 42.0,
    "versio": false,
    "spotify_id": "7rY6mEl9w26weNqbcN0OJZ",
    "hdrr_url": "https://www.hdrr.info/tracks/always-us"
@@ -117,10 +808,22 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-17",
-   "punts": 23.0,
+   "punts": 27.0,
    "versio": false,
    "spotify_id": "2rzTfmAocU9OU7y1qT0FHS",
    "hdrr_url": "https://www.hdrr.info/tracks/burn-this-shit-down"
+  },
+  {
+   "titol": "INTO THE CHAOS",
+   "artistes": [
+    "Yuta Imai"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3P9ESKL5VYYcxp4Xx3NLy6",
+   "hdrr_url": "https://www.hdrr.info/tracks/into-the-chaos"
   },
   {
    "titol": "Old Habits",
@@ -198,6 +901,18 @@
    "hdrr_url": "https://www.hdrr.info/tracks/it-s-raw"
   },
   {
+   "titol": "HEADSHOT",
+   "artistes": [
+    "Vazooka"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-17",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "4WBCz5S3UIi37bFZdEbDIH",
+   "hdrr_url": "https://www.hdrr.info/tracks/headshot-13"
+  },
+  {
    "titol": "Ode To You",
    "artistes": [
     "Kinetic Firefliez"
@@ -232,180 +947,421 @@
    "versio": true,
    "spotify_id": "1knijZ93Yy49RGOeEpdJG6",
    "hdrr_url": "https://www.hdrr.info/tracks/murder-death-live-edit"
-  },
-  {
-   "titol": "Lose Control (Rock It)",
-   "artistes": [
-    "Resensed"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 47.5,
-   "versio": false,
-   "spotify_id": "6zFVyd89PgWtaLe5jRa9yV",
-   "hdrr_url": "https://www.hdrr.info/tracks/lose-control-rock-it"
-  },
-  {
-   "titol": "HARD MUSIC",
-   "artistes": [
-    "Cardination",
-    "Mortis"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 4.0,
-   "versio": false,
-   "spotify_id": "6Hp1vfjEodmIgZsTyBiEiy",
-   "hdrr_url": "https://www.hdrr.info/tracks/hard-music"
-  },
-  {
-   "titol": "Wonderful Dream (Holidays Are Coming)",
-   "artistes": [
-    "Kilian K",
-    "Emily Fox"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "72RAs7JFiStTJOqevAdJd2",
-   "hdrr_url": "https://www.hdrr.info/tracks/wonderful-dream-holidays-are-coming-2"
-  },
-  {
-   "titol": "Forever",
-   "artistes": [
-    "Dirty Workz",
-    "VLTZ"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0tXYJp8gkJ2lfA0s6H8Zzo",
-   "hdrr_url": "https://www.hdrr.info/tracks/forever-54"
-  },
-  {
-   "titol": "Nur Chaos und Kickdrums",
-   "artistes": [
-    "Sizem"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5BDCjSTX86gcmjWKtwnaVn",
-   "hdrr_url": "https://www.hdrr.info/tracks/nur-chaos-und-kickdrums"
-  },
-  {
-   "titol": "Hear My Soul",
-   "artistes": [
-    "IluSionerZ"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "7i0yosqGD4RMsWr3UZfsiH",
-   "hdrr_url": "https://www.hdrr.info/tracks/hear-my-soul"
-  },
-  {
-   "titol": "MONSTER - Radio Edit",
-   "artistes": [
-    "Xidian",
-    "SN PAGOLA",
-    "LVCA"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-16",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "48c7ckhKgHfFib9lZxkWRp",
-   "hdrr_url": "https://www.hdrr.info/tracks/monster-radio-edit-4"
   }
  ],
  "resta": [
   {
-   "titol": "BLACKOUT",
+   "titol": "The Next Dimension (APEX 2026 OST) - 2026 Yearmix",
    "artistes": [
-    "Redhot",
-    "XVI"
+    "D-Block & S-te-Fan"
+   ],
+   "genere": "Hardstyle",
+   "punts": 49.5
+  },
+  {
+   "titol": "Make Me Dream",
+   "artistes": [
+    "Showtek",
+    "SURAYA"
+   ],
+   "genere": "Hardstyle",
+   "punts": 42.5
+  },
+  {
+   "titol": "Original Gangsters (Raw and Mean) - 2026 Yearmix",
+   "artistes": [
+    "Adaro",
+    "Unresolved"
+   ],
+   "genere": "Hardstyle",
+   "punts": 38.5
+  },
+  {
+   "titol": "The Devil - 2026 Yearmix",
+   "artistes": [
+    "Rejecta"
+   ],
+   "genere": "Rawstyle",
+   "punts": 38.5
+  },
+  {
+   "titol": "We Are Fire (HARDFEST 2026 OST) - 2026 Yearmix",
+   "artistes": [
+    "Devin Wild",
+    "Rejecta"
+   ],
+   "genere": "Hardstyle",
+   "punts": 38.5
+  },
+  {
+   "titol": "We Rise - 2026 Yearmix",
+   "artistes": [
+    "Adaro",
+    "Digital Punk"
+   ],
+   "genere": "Hardstyle",
+   "punts": 38.5
+  },
+  {
+   "titol": "Tear Shit Up - 2026 Yearmix",
+   "artistes": [
+    "Radical Redemption",
+    "Digital Punk"
+   ],
+   "genere": "Rawstyle",
+   "punts": 35.0
+  },
+  {
+   "titol": "Dangerous (Hard Version) - 2026 Yearmix",
+   "artistes": [
+    "Creeds",
+    "Devin Wild"
+   ],
+   "genere": "Hardstyle",
+   "punts": 33.5
+  },
+  {
+   "titol": "BLACK_OUT",
+   "artistes": [
+    "Vasto"
+   ],
+   "genere": "Rawstyle",
+   "punts": 8.0
+  },
+  {
+   "titol": "BREAK_THE_MACHINE",
+   "artistes": [
+    "Vasto"
+   ],
+   "genere": "Rawstyle",
+   "punts": 8.0
+  },
+  {
+   "titol": "Arrakeen",
+   "artistes": [
+    "Divisium"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
   },
   {
-   "titol": "DESTROY THE WORLD",
+   "titol": "Bad Decision",
    "artistes": [
-    "Repeller",
-    "NIGHTSTALKER"
+    "Simox"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
   },
   {
-   "titol": "I Live My Dream",
+   "titol": "Beyond Time - 2026 Yearmix",
    "artistes": [
-    "Strike Blood"
+    "Tatanka"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
   },
   {
-   "titol": "Immortal Machine",
+   "titol": "Canta con me",
    "artistes": [
-    "Hardstyle Mafia",
-    "Freakshow"
+    "Super Marco May",
+    "Joshua Il Dalailama"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
   },
   {
-   "titol": "It's RAW",
+   "titol": "Chasing Lights",
    "artistes": [
-    "ND4"
-   ],
-   "genere": "Xtra Rawstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Ode To You",
-   "artistes": [
-    "Kinetic Firefliez"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Old Habits",
-   "artistes": [
-    "Bassbrain"
+    "Ravon",
+    "Eternal Records"
    ],
    "genere": "Hardstyle",
    "punts": 0.0
   },
   {
-   "titol": "MURDER & DEATH - Live Edit",
+   "titol": "Crucify",
    "artistes": [
-    "Superior Core"
+    "Distress"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Days We Never Had",
+   "artistes": [
+    "Charly with y"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Delirium",
+   "artistes": [
+    "Distress"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Engine Of Chaos (Official Carnaval Festival Anthem 2027)",
+   "artistes": [
+    "UnderGalaxies",
+    "NIGHTD"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Fiyaaah! 2K26 - 2026 Yearmix",
+   "artistes": [
+    "The Prophet",
+    "Lekkerfaces",
+    "Dutch Movement"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Impact",
+   "artistes": [
+    "Asow"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "IN MY ARMS",
+   "artistes": [
+    "Chaoz",
+    "UVIQUE"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Justice",
+   "artistes": [
+    "Distress"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Last Judgement",
+   "artistes": [
+    "RiraN",
+    "é³ç´åæ"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Let Yourself Go - 2026 Yearmix",
+   "artistes": [
+    "DJ Isaac"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Meia Noite",
+   "artistes": [
+    "Retryx"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "My House - 2026 Yearmix",
+   "artistes": [
+    "DJ Isaac"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Never Gonna Die",
+   "artistes": [
+    "Sabotage"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Nobody Listens To Techno '26 - 2026 Yearmix",
+   "artistes": [
+    "DJ Isaac"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Not Alone (NMS 023) - NoMosk Uplifting Mix",
+   "artistes": [
+    "Roman Messer",
+    "Robin Vane",
+    "NoMosk"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Nothing To Lose",
+   "artistes": [
+    "E-DAX"
+   ],
+   "genere": "Rawphoric Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "One More Night",
+   "artistes": [
+    "Kayzo",
+    "ANGEL CANNON"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Pandora (2026 Rework)",
+   "artistes": [
+    "The Unknown"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Payback",
+   "artistes": [
+    "Noizephere"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Reversal",
+   "artistes": [
+    "Dark Rehab",
+    "Outer Mind"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Run Away - 2026 Yearmix",
+   "artistes": [
+    "Brutalizer"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Shock The Future - 2026 Yearmix",
+   "artistes": [
+    "Zatox"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Talking",
+   "artistes": [
+    "Asow"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Toxic",
+   "artistes": [
+    "E-DAX"
+   ],
+   "genere": "Rawphoric Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Trouble - 2026 Yearmix",
+   "artistes": [
+    "Frontliner",
+    "Hardstyle Pianist"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "When You Need Me",
+   "artistes": [
+    "Darksiderz",
+    "Frizzyboyz",
+    "CGK"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "You & Me",
+   "artistes": [
+    "Asow"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "A Million Dreams - Radio Mix",
+   "artistes": [
+    "B-Stork",
+    "BAKRO"
    ],
    "genere": "Hardstyle",
    "punts": -20.0
   },
   {
-   "titol": "RUN AWAY - Live Edit",
+   "titol": "Crash The Party - Hardgroove Remix",
    "artistes": [
-    "Superior Core"
+    "Technikal",
+    "Steve Hill",
+    "Kumara"
    ],
    "genere": "Hardstyle",
+   "punts": -20.0
+  },
+  {
+   "titol": "Oxygen (Hysta Remix) - 2026 Yearmix",
+   "artistes": [
+    "Bass Modulators",
+    "Hysta"
+   ],
+   "genere": "Hardstyle",
+   "punts": -20.0
+  },
+  {
+   "titol": "Someday i will come back - Radio Edit",
+   "artistes": [
+    "Qulex"
+   ],
+   "genere": "Hardstyle",
+   "punts": -20.0
+  },
+  {
+   "titol": "The 1 U Want - Extended Mix",
+   "artistes": [
+    "DAAUZD"
+   ],
+   "genere": "Euphoric Hardstyle",
    "punts": -20.0
   }
  ],
  "estadistiques": {
-  "llegits": 40,
-  "del_dia": 12,
-  "despres_filtre": 12,
-  "artistes_top100": 136,
+  "llegits": 100,
+  "del_dia": 60,
+  "despres_filtre": 50,
+  "artistes_top100": 139,
   "temes_chart_propi": 25
  },
- "avisos": []
+ "avisos": [
+  "We Rise - 2026 Yearmix: sense enllac de Spotify (no es pot afegir a la playlist)",
+  "The Devil - 2026 Yearmix: sense enllac de Spotify (no es pot afegir a la playlist)",
+  "Tear Shit Up - 2026 Yearmix: sense enllac de Spotify (no es pot afegir a la playlist)",
+  "Not Alone (NMS 023) - NoMosk Uplifting Mix: sense enllac de Spotify (no es pot afegir a la playlist)"
+ ]
 }
