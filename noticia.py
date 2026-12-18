@@ -85,7 +85,9 @@ def ajustar_text(text, font_path, ample_max, mides):
 video_path = os.path.expanduser("~/video.mp4")
 output_final = f"{OUTPUT}/noticia_final.mp4"
 
-FORMAT_TEMA = ('bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/'
+FORMAT_TEMA = ('bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a][audio_channels<=?2]/'
+               'bestvideo[height<=2160][vcodec!^=av01]+bestaudio[audio_channels<=?2]/'
+               'bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/'
                'bestvideo[height<=1440]+bestaudio/best[height<=1440]/best')
 MAX_BAIXADA_SENCERA = 1200   # segons: per sobre (un set, per exemple) no es baixa mai el video sencer
 PADDING_TEMA = 3.0           # segons de marge abans i despres del tros que es baixa
@@ -295,7 +297,7 @@ if LOGO_ACTIU:
 else:
     mapa_final = "[out]"
 
-cmd = f'ffmpeg {inputs} -t {DURADA} -filter_complex "{fc}" -map "{mapa_final}" -map 0:a {VIDEO_OPTS} -r 30 -c:a aac -b:a 256k -ar 48000 "{output_final}" -y -loglevel error'
+cmd = f'ffmpeg {inputs} -t {DURADA} -filter_complex "{fc}" -map "{mapa_final}" -map 0:a {VIDEO_OPTS} -r 30 -ac 2 -c:a aac -b:a 256k -ar 48000 "{output_final}" -y -loglevel error'
 os.system(cmd)
 
 if os.path.exists(output_final) and os.path.getsize(output_final) > 10000:
