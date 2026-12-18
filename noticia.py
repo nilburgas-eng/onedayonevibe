@@ -85,6 +85,52 @@ def ajustar_text(text, font_path, ample_max, mides):
 video_path = os.path.expanduser("~/video.mp4")
 output_final = f"{OUTPUT}/noticia_final.mp4"
 
+FORMAT_TEMA = ('bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/'
+               'bestvideo[height<=1440]+bestaudio/best[height<=1440]/best')
+MAX_BAIXADA_SENCERA = 1200   # segons: per sobre (un set, per exemple) no es baixa mai el video sencer
+PADDING_TEMA = 3.0           # segons de marge abans i despres del tros que es baixa
+
+def durada_video_remot(url):
+    try:
+        r = subprocess.run(['yt-dlp', '--dump-json', '--no-download', '--cookies', 'cookies.txt',
+                            '--js-runtime', 'node', '--remote-components', 'ejs:github', url],
+                           capture_output=True, text=True, timeout=60)
+        if r.returncode != 0 or not r.stdout:
+            return None
+        d = json.loads(r.stdout.splitlines()[0]).get('duration')
+        return float(d) if d else None
+    except Exception as e:
+        print(f"   (no s'ha pogut consultar la durada: {e})")
+        return None
+
+def baixar_video_yt(url, path, inici_s, durada_s):
+    """Baixa NOMES el tros que cal (des de uns segons abans del moment, i la durada del clip), perque un set
+    o un videoclip sencer en 4K pesa molt. Retorna (ret, desplacament): desplacament = segon del video original
+    on comença el fitxer baixat (0 si s'ha baixat sencer)."""
+    base = (f'yt-dlp -f "{FORMAT_TEMA}" --merge-output-format mp4 --cookies cookies.txt --js-runtime node '
+            f'--remote-components ejs:github -o "{path}" "{url}" --no-playlist -q')
+    def netejar():
+        for f in (path, path + '.part'):
+            if os.path.exists(f):
+                os.remove(f)
+    netejar()
+    a = max(0.0, inici_s - PADDING_TEMA)
+    b = inici_s + durada_s + PADDING_TEMA + 1.0
+    print(f"Baixant nomes el tros {int(a//60):02d}:{int(a%60):02d} - {int(b//60):02d}:{int(b%60):02d}")
+    ret = os.system(f'{base} --download-sections "*{a:.2f}-{b:.2f}" --force-keyframes-at-cuts')
+    if ret == 0 and os.path.exists(path) and os.path.getsize(path) > 10000:
+        return 0, a
+    print("AVIS: no s'ha pogut baixar nomes el tros")
+    netejar()
+    durada_remota = durada_video_remot(url)
+    if durada_remota is not None and durada_remota > MAX_BAIXADA_SENCERA:
+        print(f"ERROR: el video dura {int(durada_remota//60)} min i no s'ha pogut baixar nomes el tros; no es baixa sencer")
+        return 1, 0.0
+    return os.system(base), 0.0
+
+inici_demanat = float(TIMESTAMP_MANUAL) if TIMESTAMP_MANUAL not in ('', None) else 0.0
+desplacament_tema = 0.0
+
 if VIDEO_MANUAL:
     print(f"Video manual: {VIDEO_MANUAL}")
     ret = 1
@@ -105,7 +151,7 @@ if VIDEO_MANUAL:
         ret = 0
 elif YT_URL:
     print(f"URL YouTube: {YT_URL}")
-    ret = os.system(f'yt-dlp -f "bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=1440]+bestaudio/best[height<=1440]/best" --merge-output-format mp4 --cookies cookies.txt --js-runtime node --remote-components ejs:github -o "{video_path}" "{YT_URL}" --no-playlist -q')
+    ret, desplacament_tema = baixar_video_yt(YT_URL, video_path, inici_demanat, DURADA)
 else:
     print("ERROR: cal YT_URL o VIDEO_MANUAL")
     exit(1)
@@ -114,7 +160,7 @@ if ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 1
     print("ERROR: no s'ha pogut obtenir el video de fons")
     exit(1)
 
-inici = float(TIMESTAMP_MANUAL) if TIMESTAMP_MANUAL not in ('', None) else 0.0
+inici = max(0.0, inici_demanat - desplacament_tema)   # moment dins del fitxer baixat
 
 nom_net = NOM.replace("'", "").replace('"', '').upper()          # tot el text de la targeta en majuscules
 artista_net = ARTISTA.replace("'", "").replace('"', '')           # l'artista es deixa tal com s'escriu (llegible i fa de linia secundaria)
