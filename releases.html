@@ -130,7 +130,6 @@
                 <option value="frenchcore">#frenchcore</option>
                 <option value="">(cap)</option>
             </select>
-            <div class="fila"><input type="checkbox" id="f-playlist-add" checked /><label for="f-playlist-add" style="margin:0;color:#ccc;font-size:14px;">Assegurar que el tema és a la playlist (l'afegeix a dalt si no hi és)</label></div>
         </div>
 
         <div class="card">
@@ -190,7 +189,7 @@
 <script>
 const GITHUB_REPO = "nilburgas-eng/onedayonevibe";
 const TAG = "releases_generat";
-const PLAYLIST_PER_DEFECTE = "ODOV | Daily Hard Dance Releases";
+const PLAYLIST_PER_DEFECTE = "ODOV | Top Hard Dance Releases";
 let GITHUB_TOKEN = '';
 try { GITHUB_TOKEN = localStorage.getItem('github_token') || ''; } catch (e) {}
 let cand = null;
@@ -203,7 +202,7 @@ window.onload = function() {
         if (GITHUB_TOKEN) { try { localStorage.setItem('github_token', GITHUB_TOKEN); } catch (e) {} }
     }
     let nom = PLAYLIST_PER_DEFECTE;
-    try { nom = localStorage.getItem('releases_playlist_nom') || nom; } catch (e) {}
+    try { nom = localStorage.getItem('releases_playlist_nom2') || nom; } catch (e) {}
     // migra el nom antic guardat al navegador (OneDayOneVibe | ...) al nou prefix ODOV | ...
     nom = nom.replace(/^OneDayOneVibe\s*\|/, 'ODOV |');
     document.getElementById('f-playlist').value = nom;
@@ -214,7 +213,7 @@ function esc(t) {
     return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function desarPlaylist() {
-    try { localStorage.setItem('releases_playlist_nom', document.getElementById('f-playlist').value); } catch (e) {}
+    try { localStorage.setItem('releases_playlist_nom2', document.getElementById('f-playlist').value); } catch (e) {}
 }
 function canviarToken() {
     const nou = prompt('Introdueix el nou GitHub Token:');
@@ -515,7 +514,7 @@ function refrescarCaption() {
     const titol = document.getElementById('f-titol').value.trim();
     const artistes = document.getElementById('f-artistes').value.trim();
     const capcalera = [titol, artistes].filter(Boolean).join(' - ');
-    const caption = (capcalera ? capcalera + '\n\n' : '') + `New banger in the ${nomCurtPlaylist()} playlist. Link in bio!\n\n#harddance #newmusic #onedayonevibe` + (h ? ` #${h}` : '');
+    const caption = (capcalera ? capcalera + '\n\n' : '') + `New banger out today! The best releases of every week go into the playlist in bio 🔥\n\n#harddance #newmusic #onedayonevibe` + (h ? ` #${h}` : '');
     document.getElementById('caption-box').value = caption;
 }
 function copiarCaption() {
@@ -549,8 +548,7 @@ async function generarCarrusel() {
     };
     mostrarStatus('⏳ Generant carrusel...', 'info');
     const res = await dispararWorkflow('releases_carrusel.yml', {
-        data: JSON.stringify(dades),
-        afegir_playlist: document.getElementById('f-playlist-add').checked ? 'si' : 'no'
+        data: JSON.stringify(dades)
     });
     if (res.status === 204) {
         mostrarStatus('✅ Generació iniciada!<br>⏳ Tarda 1-2 min. Després «Carregar imatges del carrusel».', 'ok');
