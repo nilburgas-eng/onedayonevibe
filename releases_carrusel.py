@@ -59,7 +59,7 @@ if isinstance(artistes, list):
     artistes = ', '.join(artistes)
 artistes = artistes.strip()
 etiqueta = (D.get('etiqueta') if D.get('etiqueta') is not None else 'HARD DANCE').strip()
-playlist_nom = (D.get('playlist_nom') or 'ODOV | Daily Hard Dance Releases').strip()
+playlist_nom = (D.get('playlist_nom') or 'ODOV | Top Hard Dance Releases').strip()
 playlist_nom = playlist_nom.replace('OneDayOneVibe |', 'ODOV |', 1) if playlist_nom.startswith('OneDayOneVibe |') else playlist_nom
 try:
     numero = int(D.get('numero') or 0)
@@ -414,7 +414,7 @@ def slide2(con_logo=True):
     put(img, f_chev, 110, 372, 80)
     put(img, f_dots, 970, 372, 100)
     d = ImageDraw.Draw(img, 'RGBA')
-    ctext(d, 330, 'PLAYING FROM PLAYLIST', font(SB, 22), (220, 220, 220))
+    ctext(d, 330, 'PLAYLIST IN BIO', font(SB, 22), (220, 220, 220))
     nf = fit(playlist_nom, XB, 32, 730)
     ctext(d, 370, playlist_nom, nf, (255, 255, 255))
     X0, CW = (170, 740) if estil == 'nou' else (190, 700)
