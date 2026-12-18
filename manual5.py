@@ -200,7 +200,9 @@ def baixar_tros_fons(url, inici, durada_tros, output_path):
     ret = os.system(cmd)
     return ret == 0 and os.path.exists(output_path) and os.path.getsize(output_path) > 10000
 
-FORMAT_TEMA = ('bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/'
+FORMAT_TEMA = ('bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a][audio_channels<=?2]/'
+               'bestvideo[height<=2160][vcodec!^=av01]+bestaudio[audio_channels<=?2]/'
+               'bestvideo[height<=2160][vcodec!^=av01]+bestaudio[ext=m4a]/bestvideo[height<=2160][vcodec!^=av01]+bestaudio/'
                'bestvideo[height<=1440]+bestaudio/best[height<=1440]/best')
 MAX_BAIXADA_SENCERA = 1200   # segons: per sobre (un set, per exemple) no es baixa mai el video sencer
 PADDING_TEMA = 3.0           # segons de marge abans i despres del tros que es baixa
@@ -643,7 +645,7 @@ for track in tracks:
         mapa_final = "[out]"
 
     fc = ";".join(fc_parts)
-    cmd = f'ffmpeg {inputs} -t {durada} -filter_complex "{fc}" -map "{mapa_final}" -map "[aout]" {VIDEO_OPTS_CLIP} -r 30 -c:a aac -b:a 320k -ar 48000 "{output_path}" -y -loglevel error'
+    cmd = f'ffmpeg {inputs} -t {durada} -filter_complex "{fc}" -map "{mapa_final}" -map "[aout]" {VIDEO_OPTS_CLIP} -r 30 -ac 2 -c:a aac -b:a 320k -ar 48000 "{output_path}" -y -loglevel error'
 
     os.system(cmd)
     clips_paths.append((pos, output_path))
