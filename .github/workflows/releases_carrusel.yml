@@ -7,9 +7,9 @@ on:
         description: 'JSON amb el tema triat (titol, artistes, etiqueta, numero, ...)'
         required: true
       afegir_playlist:
-        description: 'Assegurar que el tema es a la playlist: si o no'
+        description: '(ja no s''usa: la playlist nomes la toca el Top 5 del dissabte)'
         required: false
-        default: 'si'
+        default: 'no'
 
 jobs:
   generar:
@@ -84,25 +84,12 @@ jobs:
               print(f"Pujat {nom}: {r2.status_code}")
           PYEOF
 
-      - name: Afegir el tema a la playlist si no hi es
-        if: ${{ github.event.inputs.afegir_playlist != 'no' }}
-        continue-on-error: true
-        env:
-          SPOTIFY_CLIENT_ID: ${{ secrets.ODOV_SPOTIFY_CLIENT_ID }}
-          SPOTIFY_REFRESH_TOKEN: ${{ secrets.ODOV_SPOTIFY_REFRESH_TOKEN }}
-          SPOTIFY_PLAYLIST_ID: ${{ secrets.ODOV_SPOTIFY_PLAYLIST_ID }}
-          DATA: ${{ github.event.inputs.data }}
-        run: |
-          export AFEGIR_ID=$(python3 -c "import json,os;print(json.loads(os.environ['DATA']).get('spotify_id',''))")
-          export AFEGIR_TITOL=$(python3 -c "import json,os;print(json.loads(os.environ['DATA']).get('titol',''))")
-          if [ -n "$AFEGIR_ID" ]; then python3 releases_playlist.py; else echo "Sense spotify_id: no toco la playlist"; fi
-
       - name: Guardar numero d'edicio i registre
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in releases_numero.json releases_playlist_log.json; do
+          for f in releases_numero.json; do
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Releases: numero d'edicio"
