@@ -1,97 +1,40 @@
 {
- "data": "2026-12-18",
- "generat": "2026-12-18T17:40:46+00:00",
+ "data": "2026-12-19",
+ "generat": "2026-12-19T12:25:42+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
-   "titol": "WHERE HAVE YOU BEEN",
+   "titol": "Forever",
    "artistes": [
-    "Sub Zero Project",
-    "D-Block & S-te-Fan",
-    "4444 OF A KIND"
+    "ColFearz"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": 75.5,
-   "motius": [
-    "Sub Zero Project: #2 al Top 100 de HDRR (+49.5)",
-    "Sub Zero Project: #3 al teu chart (+26.0)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/where-have-you-been-8",
-   "spotify_id": "3yie5pXLlSz83nLcsFzcOz",
-   "spotify_url": "https://open.spotify.com/track/3yie5pXLlSz83nLcsFzcOz",
-   "popularitat_hdrr": 0,
-   "isrc": "BE5KW2601379",
-   "portada": "https://www.hdrr.info/media/img/covers/480/sub-zero-project-where-have-you-been-cover-art-11b161ba.webp"
-  },
-  {
-   "titol": "Bastards",
-   "artistes": [
-    "The Straikerz",
-    "Damaxy",
-    "Detailed"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-18",
-   "punts": 65.0,
-   "motius": [
-    "The Straikerz: #3 al Top 100 de HDRR (+49.0)",
-    "The Straikerz: #8 al teu chart (+16.0)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/bastards",
-   "spotify_id": "0qoSzvb48pNnd7V8W44wQ4",
-   "spotify_url": "https://open.spotify.com/track/0qoSzvb48pNnd7V8W44wQ4",
-   "popularitat_hdrr": 0,
-   "isrc": "BEB682601146",
-   "portada": "https://www.hdrr.info/media/img/covers/480/the-straikerz-bastards-cover-art-7c1838d9.webp"
-  },
-  {
-   "titol": "Linge Culum",
-   "artistes": [
-    "Cryex",
-    "D-Charged",
-    "Serzo"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-18",
-   "punts": 52.0,
-   "motius": [
-    "D-Charged: #25 al Top 100 de HDRR (+38.0)",
-    "D-Charged: #9 al teu chart (+14.0)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/linge-culum",
-   "spotify_id": "3M7eriaIwY0wBtHyS0Ulwv",
-   "spotify_url": "https://open.spotify.com/track/3M7eriaIwY0wBtHyS0Ulwv",
-   "popularitat_hdrr": 0,
-   "isrc": "BEB682601204",
-   "portada": "https://www.hdrr.info/media/img/covers/480/cryex-linge-culum-cover-art-81151f18.webp"
-  },
-  {
-   "titol": "FORTRESS OF FAITH (Zaandam Anthem 2027)",
-   "artistes": [
-    "Radera"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-18",
+   "data": "2026-12-19",
    "punts": 0.0,
    "motius": [],
    "versio": false,
-   "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/fortress-of-faith-zaandam-anthem-2027",
-   "spotify_id": "0DW4UNLzkAUwHBBHq4ccBi",
-   "spotify_url": "https://open.spotify.com/track/0DW4UNLzkAUwHBBHq4ccBi",
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/forever-55",
+   "spotify_id": "5icPbhekCXP62BcmfDgavf",
+   "spotify_url": "https://open.spotify.com/track/5icPbhekCXP62BcmfDgavf",
    "popularitat_hdrr": 0,
-   "isrc": "QTAJE2689040",
-   "portada": "https://www.hdrr.info/media/img/covers/480/radera-fortress-of-faith-zaandam-anthem-2027-cover-art-5d58a349.webp"
+   "isrc": "MXA3V2625279",
+   "portada": "https://www.hdrr.info/media/img/covers/480/colfearz-forever-cover-art-38151a48.webp"
   }
  ],
  "tots": [
+  {
+   "titol": "Forever",
+   "artistes": [
+    "ColFearz"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-19",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "5icPbhekCXP62BcmfDgavf",
+   "hdrr_url": "https://www.hdrr.info/tracks/forever-55"
+  },
   {
    "titol": "WHERE HAVE YOU BEEN",
    "artistes": [
@@ -129,7 +72,7 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-18",
-   "punts": 52.0,
+   "punts": 52.5,
    "versio": false,
    "spotify_id": "3M7eriaIwY0wBtHyS0Ulwv",
    "hdrr_url": "https://www.hdrr.info/tracks/linge-culum"
@@ -142,7 +85,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-18",
-   "punts": 40.0,
+   "punts": 38.0,
    "versio": false,
    "spotify_id": "4ac4D6qSWLKZDT3ncrYPND",
    "hdrr_url": "https://www.hdrr.info/tracks/tsunami-6"
@@ -154,7 +97,7 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-18",
-   "punts": 33.5,
+   "punts": 34.0,
    "versio": false,
    "spotify_id": "2ih4Eo6MZrY60iI4lqy12h",
    "hdrr_url": "https://www.hdrr.info/tracks/jump-4-joy"
@@ -166,10 +109,23 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-18",
-   "punts": 33.0,
+   "punts": 33.5,
    "versio": false,
    "spotify_id": "16GYgiNL1CXFL3BHXBD7h0",
    "hdrr_url": "https://www.hdrr.info/tracks/thunder-24"
+  },
+  {
+   "titol": "TAKE AWAY THE PAIN",
+   "artistes": [
+    "Samuel Moriero",
+    "Anderex"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 26.0,
+   "versio": false,
+   "spotify_id": "452Dvp3bjqL9cIvFc9UhRl",
+   "hdrr_url": "https://www.hdrr.info/tracks/take-away-the-pain"
   },
   {
    "titol": "Indian Rage - Radio Edit",
@@ -180,7 +136,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-18",
-   "punts": 20.0,
+   "punts": 18.0,
    "versio": true,
    "spotify_id": "3EEKYpvj7U9naakeX5eLHv",
    "hdrr_url": "https://www.hdrr.info/tracks/indian-rage-radio-edit"
@@ -194,7 +150,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-18",
-   "punts": 19.5,
+   "punts": 15.0,
    "versio": false,
    "spotify_id": "4lLCYQ7UuxjOLhpEqT9kLZ",
    "hdrr_url": "https://www.hdrr.info/tracks/on-on-2"
@@ -206,7 +162,7 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-18",
-   "punts": 8.0,
+   "punts": 10.0,
    "versio": false,
    "spotify_id": "0ZYmwV83G7ODZ2KwBvtcVD",
    "hdrr_url": "https://www.hdrr.info/tracks/the-infection"
@@ -218,7 +174,7 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-18",
-   "punts": 8.0,
+   "punts": 10.0,
    "versio": false,
    "spotify_id": "03tqpzP3iWCVUAXa2LUPwU",
    "hdrr_url": "https://www.hdrr.info/tracks/shutting-down-2"
@@ -230,7 +186,7 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-18",
-   "punts": 8.0,
+   "punts": 10.0,
    "versio": false,
    "spotify_id": "4P2wVDOb5ojy0RcQFhcnqe",
    "hdrr_url": "https://www.hdrr.info/tracks/cyber-crime"
@@ -242,7 +198,7 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-18",
-   "punts": 8.0,
+   "punts": 10.0,
    "versio": false,
    "spotify_id": "0aOHF6aqmCly9wlHGHxudz",
    "hdrr_url": "https://www.hdrr.info/tracks/break-the-machine"
@@ -254,7 +210,7 @@
    ],
    "genere": "Rawstyle",
    "data": "2026-12-18",
-   "punts": 8.0,
+   "punts": 10.0,
    "versio": false,
    "spotify_id": "5Z0NxQA7UGWKfeVAmXZ4KA",
    "hdrr_url": "https://www.hdrr.info/tracks/black-out-3"
@@ -283,18 +239,6 @@
    "versio": false,
    "spotify_id": "4MWKuAMJOAFB9PZkAzrBts",
    "hdrr_url": "https://www.hdrr.info/tracks/break-the-chains-rebels-of-rave-pt-2"
-  },
-  {
-   "titol": "Maye - 2026 Yearmix",
-   "artistes": [
-    "A-RIZE"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "3SrAd0RGFY9WNtSdxqfkn2",
-   "hdrr_url": "https://www.hdrr.info/tracks/maye-2026-yearmix"
   },
   {
    "titol": "Live Forever",
@@ -344,6 +288,19 @@
    "versio": false,
    "spotify_id": "1VlcD7PbfFPUHyDxAhtyDr",
    "hdrr_url": "https://www.hdrr.info/tracks/last-judgement-3"
+  },
+  {
+   "titol": "You're Gonna Pay!",
+   "artistes": [
+    "NSIDE",
+    "YZZI"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2KpecX2OznNeSk8D357rOC",
+   "hdrr_url": "https://www.hdrr.info/tracks/you-re-gonna-pay"
   },
   {
    "titol": "When You Need Me",
@@ -397,30 +354,6 @@
    "hdrr_url": "https://www.hdrr.info/tracks/talking-2"
   },
   {
-   "titol": "Run Away - 2026 Yearmix",
-   "artistes": [
-    "Brutalizer"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "06RWdwKP9D9TIkw1FJYKgF",
-   "hdrr_url": "https://www.hdrr.info/tracks/run-away-2026-yearmix"
-  },
-  {
-   "titol": "Pandora (2026 Rework)",
-   "artistes": [
-    "The Unknown"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "4XHAtQpvq68HMWYhzm8WmV",
-   "hdrr_url": "https://www.hdrr.info/tracks/pandora-2026-rework"
-  },
-  {
    "titol": "Impact",
    "artistes": [
     "Asow"
@@ -431,6 +364,18 @@
    "versio": false,
    "spotify_id": "1Mu8mYUstqUO492OLYoe3R",
    "hdrr_url": "https://www.hdrr.info/tracks/impact-10"
+  },
+  {
+   "titol": "GRAND TOURNAMENT",
+   "artistes": [
+    "Kropek"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "7kgWKk5V8WZj7MZP7mtS05",
+   "hdrr_url": "https://www.hdrr.info/tracks/grand-tournament"
   },
   {
    "titol": "Chasing Lights",
@@ -446,31 +391,6 @@
    "hdrr_url": "https://www.hdrr.info/tracks/chasing-lights"
   },
   {
-   "titol": "Bad Decision",
-   "artistes": [
-    "Simox"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "2g0MiJ2IXJjs5xINErqt6m",
-   "hdrr_url": "https://www.hdrr.info/tracks/bad-decision-2"
-  },
-  {
-   "titol": "Reversal",
-   "artistes": [
-    "Dark Rehab",
-    "Outer Mind"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "09WoYM4ZkJZCb749df60UU",
-   "hdrr_url": "https://www.hdrr.info/tracks/reversal-3"
-  },
-  {
    "titol": "Payback",
    "artistes": [
     "Noizephere"
@@ -483,17 +403,16 @@
    "hdrr_url": "https://www.hdrr.info/tracks/payback-7"
   },
   {
-   "titol": "Canta con me",
+   "titol": "Pandora (2026 Rework)",
    "artistes": [
-    "Super Marco May",
-    "Joshua Il Dalailama"
+    "The Unknown"
    ],
    "genere": "Hardstyle",
    "data": "2026-12-18",
    "punts": 0.0,
    "versio": false,
-   "spotify_id": "0lVXQXeO4jzdsA0BtmMMiN",
-   "hdrr_url": "https://www.hdrr.info/tracks/canta-con-me"
+   "spotify_id": "4XHAtQpvq68HMWYhzm8WmV",
+   "hdrr_url": "https://www.hdrr.info/tracks/pandora-2026-rework"
   },
   {
    "titol": "Justice",
@@ -671,34 +590,6 @@
    "hdrr_url": "https://www.hdrr.info/tracks/a-million-dreams-radio-mix"
   },
   {
-   "titol": "Crash The Party - Hardgroove Remix",
-   "artistes": [
-    "Technikal",
-    "Steve Hill",
-    "Kumara"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "32MGRB8LQp6YoAC22xyyQY",
-   "hdrr_url": "https://www.hdrr.info/tracks/crash-the-party-hardgroove-remix"
-  },
-  {
-   "titol": "Lost - Hands Up Freaks Extended Remix",
-   "artistes": [
-    "Mindblast",
-    "Hands Up Freaks",
-    "Grrtz"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "3EREPxs4nJIEZXH37KadpV",
-   "hdrr_url": "https://www.hdrr.info/tracks/lost-hands-up-freaks-extended-remix"
-  },
-  {
    "titol": "The 1 U Want - Extended Mix",
    "artistes": [
     "DAAUZD"
@@ -711,7 +602,20 @@
    "hdrr_url": "https://www.hdrr.info/tracks/the-1-u-want-extended-mix"
   },
   {
-   "titol": "Meteorite - Extended Mix",
+   "titol": "Reversal - Radio Edit",
+   "artistes": [
+    "Dark Rehab",
+    "Outer Mind"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-18",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "1ParTBhIJXcqLenKVCs8XI",
+   "hdrr_url": "https://www.hdrr.info/tracks/reversal-radio-edit"
+  },
+  {
+   "titol": "Meteorite - Radio Edit",
    "artistes": [
     "Volture",
     "DAVOID"
@@ -720,22 +624,8 @@
    "data": "2026-12-18",
    "punts": -20.0,
    "versio": true,
-   "spotify_id": "1HGwSwB2dcfM30Lu4GXdvi",
-   "hdrr_url": "https://www.hdrr.info/tracks/meteorite-extended-mix"
-  },
-  {
-   "titol": "Techno Makes Me Feel - DeeStylez und Nicky Sun Remix",
-   "artistes": [
-    "Nicky Sun",
-    "DeeStylez",
-    "Sebastian Hilgenfeld"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-18",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "5CX6xUEmAopmFMiroGLT9V",
-   "hdrr_url": "https://www.hdrr.info/tracks/techno-makes-me-feel-deestylez-und-nicky-sun-remix"
+   "spotify_id": "5xpCyFi7I9EA7MNjDY1oRc",
+   "hdrr_url": "https://www.hdrr.info/tracks/meteorite-radio-edit"
   },
   {
    "titol": "Someday i will come back - Radio Edit",
@@ -750,7 +640,7 @@
    "hdrr_url": "https://www.hdrr.info/tracks/someday-i-will-come-back-radio-edit"
   },
   {
-   "titol": "Life - Yuebai Extended Remix",
+   "titol": "Life - Yuebai Remix",
    "artistes": [
     "Yuebai",
     "Star-shards"
@@ -759,570 +649,16 @@
    "data": "2026-12-18",
    "punts": -20.0,
    "versio": true,
-   "spotify_id": "6kaTD1UTx1hddLZTVWagFt",
-   "hdrr_url": "https://www.hdrr.info/tracks/life-yuebai-extended-remix"
-  },
-  {
-   "titol": "Believe",
-   "artistes": [
-    "Dual Damage"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 46.0,
-   "versio": false,
-   "spotify_id": "6aLZ59hkLHLJSlzG0ISzO5",
-   "hdrr_url": "https://www.hdrr.info/tracks/believe-45"
-  },
-  {
-   "titol": "Always Us",
-   "artistes": [
-    "Sylence",
-    "Noiseshock"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "data": "2026-12-17",
-   "punts": 42.0,
-   "versio": false,
-   "spotify_id": "7rY6mEl9w26weNqbcN0OJZ",
-   "hdrr_url": "https://www.hdrr.info/tracks/always-us"
-  },
-  {
-   "titol": "BURN THIS SHIT DOWN",
-   "artistes": [
-    "Kronos"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-17",
-   "punts": 27.0,
-   "versio": false,
-   "spotify_id": "2rzTfmAocU9OU7y1qT0FHS",
-   "hdrr_url": "https://www.hdrr.info/tracks/burn-this-shit-down"
-  },
-  {
-   "titol": "INTO THE CHAOS",
-   "artistes": [
-    "Yuta Imai"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "3P9ESKL5VYYcxp4Xx3NLy6",
-   "hdrr_url": "https://www.hdrr.info/tracks/into-the-chaos"
-  },
-  {
-   "titol": "Old Habits",
-   "artistes": [
-    "Bassbrain"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "6y630CXVdddBqr5OGuioFC",
-   "hdrr_url": "https://www.hdrr.info/tracks/old-habits"
-  },
-  {
-   "titol": "BLACKOUT",
-   "artistes": [
-    "Redhot",
-    "XVI"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "7A43cv71Lt64Uc3FTJminD",
-   "hdrr_url": "https://www.hdrr.info/tracks/blackout-23"
-  },
-  {
-   "titol": "DESTROY THE WORLD",
-   "artistes": [
-    "Repeller",
-    "NIGHTSTALKER"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "34FmNkt10JVuoA3Bqk5Mqc",
-   "hdrr_url": "https://www.hdrr.info/tracks/destroy-the-world-2"
-  },
-  {
-   "titol": "Immortal Machine",
-   "artistes": [
-    "Hardstyle Mafia",
-    "Freakshow"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0n9KoJT99A2FkPo99WgG3B",
-   "hdrr_url": "https://www.hdrr.info/tracks/immortal-machine"
-  },
-  {
-   "titol": "I Live My Dream",
-   "artistes": [
-    "Strike Blood"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5pRaRaIgBcsbcmY1MScKhl",
-   "hdrr_url": "https://www.hdrr.info/tracks/i-live-my-dream"
-  },
-  {
-   "titol": "It's RAW",
-   "artistes": [
-    "ND4"
-   ],
-   "genere": "Xtra Rawstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "11KSr0Rhans1KSlSOxTsdT",
-   "hdrr_url": "https://www.hdrr.info/tracks/it-s-raw"
-  },
-  {
-   "titol": "HEADSHOT",
-   "artistes": [
-    "Vazooka"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "4WBCz5S3UIi37bFZdEbDIH",
-   "hdrr_url": "https://www.hdrr.info/tracks/headshot-13"
-  },
-  {
-   "titol": "Ode To You",
-   "artistes": [
-    "Kinetic Firefliez"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "data": "2026-12-17",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "7EWrKMpfbyjw676MU5eRmX",
-   "hdrr_url": "https://www.hdrr.info/tracks/ode-to-you"
-  },
-  {
-   "titol": "RUN AWAY - Live Edit",
-   "artistes": [
-    "Superior Core"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "2CuZjPPxRPxxIgmNzeO8MT",
-   "hdrr_url": "https://www.hdrr.info/tracks/run-away-live-edit"
-  },
-  {
-   "titol": "MURDER & DEATH - Live Edit",
-   "artistes": [
-    "Superior Core"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-17",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "1knijZ93Yy49RGOeEpdJG6",
-   "hdrr_url": "https://www.hdrr.info/tracks/murder-death-live-edit"
+   "spotify_id": "6CRfqSZS1lHCF8xSqQL28K",
+   "hdrr_url": "https://www.hdrr.info/tracks/life-yuebai-remix"
   }
  ],
- "resta": [
-  {
-   "titol": "Tsunami",
-   "artistes": [
-    "High Resistance",
-    "Crazy Twins"
-   ],
-   "genere": "Hardstyle",
-   "punts": 40.0
-  },
-  {
-   "titol": "JUMP 4 JOY",
-   "artistes": [
-    "The Purge"
-   ],
-   "genere": "Rawstyle",
-   "punts": 33.5
-  },
-  {
-   "titol": "Thunder",
-   "artistes": [
-    "Unresolved"
-   ],
-   "genere": "Rawstyle",
-   "punts": 33.0
-  },
-  {
-   "titol": "Indian Rage - Radio Edit",
-   "artistes": [
-    "Loic D",
-    "High Resistance",
-    "Ronald-V"
-   ],
-   "genere": "Hardstyle",
-   "punts": 20.0
-  },
-  {
-   "titol": "On & On",
-   "artistes": [
-    "Dirty Workz",
-    "Revizion",
-    "Essive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 19.5
-  },
-  {
-   "titol": "BLACK_OUT",
-   "artistes": [
-    "Vasto"
-   ],
-   "genere": "Rawstyle",
-   "punts": 8.0
-  },
-  {
-   "titol": "BREAK_THE_MACHINE",
-   "artistes": [
-    "Vasto"
-   ],
-   "genere": "Rawstyle",
-   "punts": 8.0
-  },
-  {
-   "titol": "CYBER_CRIME",
-   "artistes": [
-    "Vasto"
-   ],
-   "genere": "Rawstyle",
-   "punts": 8.0
-  },
-  {
-   "titol": "SHUTTING_DOWN",
-   "artistes": [
-    "Vasto"
-   ],
-   "genere": "Rawstyle",
-   "punts": 8.0
-  },
-  {
-   "titol": "THE_INFECTION",
-   "artistes": [
-    "Vasto"
-   ],
-   "genere": "Rawstyle",
-   "punts": 8.0
-  },
-  {
-   "titol": "Arrakeen",
-   "artistes": [
-    "Divisium"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Bad Decision",
-   "artistes": [
-    "Simox"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Beyond Time - 2026 Yearmix",
-   "artistes": [
-    "Tatanka"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Break The Chains (Rebels Of Rave Pt. 2)",
-   "artistes": [
-    "BassWar & CaoX",
-    "FLUFFY"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Canta con me",
-   "artistes": [
-    "Super Marco May",
-    "Joshua Il Dalailama"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Chasing Lights",
-   "artistes": [
-    "Ravon",
-    "Eternal Records"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Crucify",
-   "artistes": [
-    "Distress"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Days We Never Had",
-   "artistes": [
-    "Charly with y"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Delirium",
-   "artistes": [
-    "Distress"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Engine Of Chaos (Official Carnaval Festival Anthem 2027)",
-   "artistes": [
-    "UnderGalaxies",
-    "NIGHTD"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "FORTRESS OF FAITH (Zaandam Anthem 2027)",
-   "artistes": [
-    "Radera"
-   ],
-   "genere": "Rawstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Help Me",
-   "artistes": [
-    "REKALL"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Impact",
-   "artistes": [
-    "Asow"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "IN MY ARMS",
-   "artistes": [
-    "Chaoz",
-    "UVIQUE"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Justice",
-   "artistes": [
-    "Distress"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Last Judgement",
-   "artistes": [
-    "RiraN",
-    "é³ç´åæ"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Live Forever",
-   "artistes": [
-    "RADYX"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Maye - 2026 Yearmix",
-   "artistes": [
-    "A-RIZE"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Meia Noite",
-   "artistes": [
-    "Retryx"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Never Gonna Die",
-   "artistes": [
-    "Sabotage"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Nothing To Lose",
-   "artistes": [
-    "E-DAX"
-   ],
-   "genere": "Rawphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Pandora (2026 Rework)",
-   "artistes": [
-    "The Unknown"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Payback",
-   "artistes": [
-    "Noizephere"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Reversal",
-   "artistes": [
-    "Dark Rehab",
-    "Outer Mind"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Run Away - 2026 Yearmix",
-   "artistes": [
-    "Brutalizer"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Talking",
-   "artistes": [
-    "Asow"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Toxic",
-   "artistes": [
-    "E-DAX"
-   ],
-   "genere": "Rawphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "When You Need Me",
-   "artistes": [
-    "Darksiderz",
-    "Frizzyboyz",
-    "CGK"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "You & Me",
-   "artistes": [
-    "Asow"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "A Million Dreams - Radio Mix",
-   "artistes": [
-    "B-Stork",
-    "BAKRO"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Crash The Party - Hardgroove Remix",
-   "artistes": [
-    "Technikal",
-    "Steve Hill",
-    "Kumara"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Don't Come Back - Mindblast Remix",
-   "artistes": [
-    "DJ THT",
-    "Timster",
-    "Ninth",
-    "Mindblast"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Someday i will come back - Radio Edit",
-   "artistes": [
-    "Qulex"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "The 1 U Want - Extended Mix",
-   "artistes": [
-    "DAAUZD"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "VogelÃ¨r (ANGUZ Remix)",
-   "artistes": [
-    "ANGUZ",
-    "C.V. De Kinkeluten"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  }
- ],
+ "resta": [],
  "estadistiques": {
-  "llegits": 100,
-  "del_dia": 60,
-  "despres_filtre": 48,
-  "artistes_top100": 139,
+  "llegits": 80,
+  "del_dia": 1,
+  "despres_filtre": 1,
+  "artistes_top100": 142,
   "temes_chart_propi": 25
  },
  "avisos": []
