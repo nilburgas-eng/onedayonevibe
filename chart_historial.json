@@ -466,6 +466,93 @@
      "artista": "Dj Duro"
     }
    ]
+  },
+  {
+   "data": "2026-12-21T16:50:43+00:00",
+   "setmana": "Week of December 21, 2026",
+   "genere": "hardstyle",
+   "tracks": [
+    {
+     "pos": 1,
+     "nom": "WHERE HAVE YOU BEEN",
+     "artista": "4444 OF A KIND"
+    },
+    {
+     "pos": 2,
+     "nom": "Losing Gravity",
+     "artista": "Da Tweekaz"
+    },
+    {
+     "pos": 3,
+     "nom": "Last December",
+     "artista": "Phuture Noize"
+    },
+    {
+     "pos": 4,
+     "nom": "Love Is Not Enough",
+     "artista": "Project One"
+    },
+    {
+     "pos": 5,
+     "nom": "In The Deep",
+     "artista": "KELTEK"
+    },
+    {
+     "pos": 6,
+     "nom": "Pump The Horn",
+     "artista": "Fraw"
+    },
+    {
+     "pos": 7,
+     "nom": "Always Us",
+     "artista": "Noiseshock & Sylence"
+    },
+    {
+     "pos": 8,
+     "nom": "MEMORIES",
+     "artista": "Adjuzt"
+    },
+    {
+     "pos": 9,
+     "nom": "Linge Culum",
+     "artista": "Serzo, Cryex & D-Charged"
+    },
+    {
+     "pos": 10,
+     "nom": "PSYCHEDELICS (REACTIVATED)",
+     "artista": "Mutilator"
+    },
+    {
+     "pos": 11,
+     "nom": "IN YOUR FACE",
+     "artista": "Revelation"
+    },
+    {
+     "pos": 12,
+     "nom": "PRIMETIME",
+     "artista": "Aversion"
+    },
+    {
+     "pos": 13,
+     "nom": "HARD MUSIC",
+     "artista": "Cardination"
+    },
+    {
+     "pos": 14,
+     "nom": "EVASIVE",
+     "artista": "Revelation"
+    },
+    {
+     "pos": 15,
+     "nom": "Safe For Now",
+     "artista": "Damaxy"
+    },
+    {
+     "pos": 16,
+     "nom": "MOTHERF#CKER",
+     "artista": "Vieze Asbak"
+    }
+   ]
   }
  ]
 }
