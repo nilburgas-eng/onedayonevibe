@@ -1,0 +1,87 @@
+{
+  "titol": "HEADHUNTERZ",
+  "handle": "@onedayonevibe",
+  "beats": [
+    {"id": "p01", "dur": 3, "size": 88, "continu": true,
+     "text": "**15,000** tickets.\nSold out in\n**15 minutes**.",
+     "src": {"url": "https://youtu.be/0IIjOpc7S2Y", "t": 54}, "audio": 0.4},
+
+    {"id": "p02", "dur": 3, "size": 88,
+     "text": "This is the story of\n**HEADHUNTERZ**",
+     "src": {"url": "https://youtu.be/0IIjOpc7S2Y", "t": 57}, "audio": 0.4},
+
+    {"id": "p03", "dur": 5, "tag": "1985",
+     "text": "Willem Rebergen.\nBorn **12 Sept 1985**\nin Veenendaal.",
+     "src": {"foto": "minidoc_foto_p03.jpg"},
+     "card": {"label": "THE BEGINNING", "big": "1985", "small": "VEENENDAAL, NETHERLANDS"}},
+
+    {"id": "p04", "dur": 5, "tag": "2003", "illus": true,
+     "text": "A friend gives him a ticket\nto **Qlimax**.\nThat night changes his life.",
+     "src": {"url": "https://youtu.be/-LMT0B2hJNQ", "t": 3496}},
+
+    {"id": "p05", "dur": 5, "tag": "2005", "illus": true,
+     "text": "He starts as **Nasty D-Tuners**,\na duo with Bobby van Putten.",
+     "src": {"url": "https://youtu.be/PHJmQ_nlD70", "t": 198}},
+
+    {"id": "p06", "dur": 6, "tag": "2008",
+     "text": "He founds **Project One**\nwith his lifelong friend\n**Wildstylez**.",
+     "src": {"url": "https://youtu.be/J6Csmh_BpeI", "t": 148}},
+
+    {"id": "p07", "dur": 5, "tag": "2013",
+     "text": "He signs with\n**Ultra Music**.",
+     "src": {"url": "https://youtu.be/8huo2N26drM", "t": 3477}},
+
+    {"id": "p08", "dur": 6, "tag": "2014",
+     "text": "He leaves hardstyle\nto pursue **house music**.",
+     "src": {"url": "https://youtu.be/8huo2N26drM", "t": 3482, "sat": 0.25}},
+
+    {"id": "p09", "dur": 8, "tag": "2016",
+     "text": "A surprise at **Defqon.1**.\nProject One returns\nat **Qlimax**.",
+     "srcs": [
+       {"url": "https://youtu.be/Ic8NFI96f58", "t": 494, "dur": 4, "audio": 1.0},
+       {"url": "https://youtu.be/R5sQx_UwYnk", "t": 2491, "dur": 4, "audio": 1.0}
+     ]},
+
+    {"id": "p10", "dur": 7, "tag": "2017",
+     "text": "He returns to hardstyle.\n**'Destiny'** is #1 of the\n2017 Hardstyle Top 100.\n2018: **'The Return of Headhunterz'**",
+     "src": {"url": "https://youtu.be/bZkK1DgipzQ", "t": 95}},
+
+    {"id": "p11", "dur": 7, "tag": "2025",
+     "text": "Then he retires from DJing.\n**Dec 13:** a surprise\ncomeback in Sydney.",
+     "src": {"url": "https://youtube.com/shorts/QaN55A4yWYI", "t": 4}},
+
+    {"id": "p12", "dur": 9, "tag": "2026",
+     "text": "**Jan 3, Den Bosch.**\nFirst time since 2018,\n**Project One** is back.\nUnder snow and\nfreezing temperatures.",
+     "src": {"url": "https://youtu.be/0IIjOpc7S2Y", "t": 0}},
+
+    {"id": "p13", "dur": 7, "tag": "2026",
+     "text": "**Project One** tours\ninternationally with new masks.",
+     "sub": "FOLLOW @ONEDAYONEVIBE",
+     "src": {"url": "https://youtu.be/0IIjOpc7S2Y", "t": 149, "src_len": 5}}
+  ],
+
+  "music": [
+    {"id": "power", "url": "https://youtu.be/rZk5Uz96hwg", "start": 211, "dur": 16.5, "at": 6,
+     "fade_in": 0.8, "fade_out": 1.0, "vol_pts": [[0, 0.65], [9.5, 0.65], [10.5, 1.0]]},
+    {"id": "art", "url": "https://youtu.be/DRwH4yeBgP8", "start": 172, "dur": 6.8, "at": 21,
+     "fade_in": 0.6, "fade_out": 0.8},
+    {"id": "toulouse_a", "url": "https://youtu.be/ypEo7kXcOfY", "start": 187, "dur": 5.6, "at": 27,
+     "fade_in": 0.5, "fade_out": 0.6},
+    {"id": "toulouse_b", "url": "https://youtu.be/ypEo7kXcOfY", "start": 192, "dur": 6.4, "at": 32,
+     "fade_in": 0.6, "fade_out": 1.2, "lowpass": 700, "vol": 0.35},
+    {"id": "destiny", "url": "https://youtu.be/kGfc6mnjIzI", "start": 64, "dur": 7.8, "at": 46,
+     "fade_in": 0.5, "fade_out": 1.4},
+    {"id": "lbe", "url": "https://youtu.be/pBKh6dVZ6yM", "start": 137, "dur": 21, "at": 55,
+     "fade_in": 1.2, "fade_out": 2.2, "vol_pts": [[0, 0.55], [5, 0.65], [5.1, 1.0]]}
+  ],
+
+  "duck": [
+    {"from": 0.3, "to": 6.0, "gain": 0.5},
+    {"from": 69.4, "to": 75.6, "gain": 0.3}
+  ],
+
+  "voice": [
+    {"file": "minidoc_voz_gancho.mp3", "at": 0.4},
+    {"file": "minidoc_voz_final.mp3", "at": 69.6}
+  ]
+}
