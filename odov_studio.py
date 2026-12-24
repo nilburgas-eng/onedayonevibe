@@ -1,4 +1,4 @@
-# odov_studio.py - v1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v1.1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un sol tema de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
@@ -44,9 +44,11 @@ LOGO_W, LOGO_CY = 84, 1505
 POS = {'dalt': 600, 'centre': 940, 'baix': 1270}      # centre vertical del text (zona segura de TikTok)
 rng = np.random.default_rng(4)
 
-FORMAT_VIDEO = ('bestvideo[height<=2160][vcodec!^=av01]/bestvideo[height<=2160]/best[height<=2160]/best')
+FORMAT_VIDEO = ('bestvideo[height<=2160][vcodec!^=av01]+bestaudio/bestvideo[height<=2160]+bestaudio/best[height<=2160]/best')
+CLIENTS = ['', 'youtube:player_client=default,web_safari', 'youtube:player_client=tv,web_safari,mweb']
 FORMAT_AUDIO = 'bestaudio[audio_channels<=?2]/bestaudio/best'
-DL_ARGS = 'ffmpeg_o:-c:v libx264 -preset veryfast -crf 12 -pix_fmt yuv420p'
+# El tram es desa sempre en Matroska: els videos bons de YouTube son WebM, i WebM no accepta H.264
+DL_ARGS = 'ffmpeg_o:-c:v libx264 -preset veryfast -crf 10 -pix_fmt yuv420p -c:a pcm_s16le -f matroska'
 
 AVISOS = []
 
@@ -189,6 +191,9 @@ def yt_base():
     return c
 
 
+ERROR_YT = ['']
+
+
 def provar(cmd, fitxer, intents=2):
     for i in range(intents):
         for f in glob.glob(glob.escape(os.path.splitext(fitxer)[0]) + '.*'):
@@ -196,7 +201,8 @@ def provar(cmd, fitxer, intents=2):
         r = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
         if r.returncode == 0 and os.path.exists(fitxer) and os.path.getsize(fitxer) > 5000:
             return True
-        print(f"   intent {i + 1} fallit: {(r.stderr or r.stdout).strip()[-300:]}", flush=True)
+        ERROR_YT[0] = (r.stderr or r.stdout).strip()[-300:]
+        print(f"   intent {i + 1} fallit: {ERROR_YT[0]}", flush=True)
     return False
 
 
@@ -215,11 +221,26 @@ def baixar_tram(url, a, b, base):
     """-> (fitxer, segon del video on comenca el fitxer) o None"""
     if os.path.exists(url):
         return url, 0.0
-    comu = yt_base() + ['-f', FORMAT_VIDEO, '--merge-output-format', 'mp4', '--remux-video', 'mp4']
-    if provar(comu + ['--download-sections', f'*{a:.2f}-{b:.2f}', '--force-keyframes-at-cuts',
-                      '--downloader-args', DL_ARGS, '-o', base + '.mp4', url], base + '.mp4'):
-        return base + '.mp4', a
-    return None
+    millor = None
+    for k, client in enumerate(CLIENTS):   # si YouTube nomes dona baixa qualitat, prova altres clients i es queda el millor
+        f = f"{base}_{k}.mkv"
+        if not provar(yt_base() + ['-f', FORMAT_VIDEO, '--merge-output-format', 'mkv', '--download-sections', f'*{a:.2f}-{b:.2f}',
+                                   '--force-keyframes-at-cuts', '--downloader-args', DL_ARGS] +
+                      (['--extractor-args', client] if client else []) + ['-o', f, url], f, 1):
+            continue
+        w, h, _ = sonda(f)
+        if millor is None or min(w, h) > millor[0]:
+            millor = (min(w, h), f)
+        if min(w, h) >= 1080 or millor[0] <= QUALITAT.get(url, 0):
+            break
+    if not millor:
+        return None
+    QUALITAT[url] = millor[0]              # els altres clips del mateix video ja no insisteixen
+    print(f"   {millor[0]}p", flush=True)
+    return millor[1], a
+
+
+QUALITAT = {}
 
 
 # ----------------------------------------------------------------------------------------
@@ -460,7 +481,7 @@ def preparar_clip(p, k):
     a = max(0.0, c['t'] - 1.0)
     r = baixar_tram(c['url'], a, c['t'] + llarg + 1.5, f"{WORK}/clip{k}")
     if not r:
-        avis(f"pla {p['n']}: no s'ha pogut baixar el clip ({c['url']} al {mmss(c['t'])})")
+        avis(f"pla {p['n']}: no s'ha pogut baixar el clip ({c['url']} al {mmss(c['t'])}). {ERROR_YT[0][-160:]}")
         return
     fitxer, desp = r
     w, h, dur = sonda(fitxer)
@@ -555,7 +576,14 @@ for k, p in enumerate(PLANS):
         avis(f"pla {p['n']}: l'original es petit ({p['mida'][0]:.0f}x{p['mida'][1]:.0f}) i es veura tou; busca'l en mes qualitat o posa-hi epoca arxiu")
 bons = [p for p in PLANS if 'mida' in p]
 if not bons:
-    fatal("no s'ha pogut baixar cap clip. Segurament cal renovar cookies.txt al Drive.")
+    fatal("no s'ha pogut baixar cap clip. Segurament cal renovar cookies.txt al Drive. " + ERROR_YT[0])
+for k, p in enumerate(PLANS):              # un clip que falla no deixa mai la pantalla en negre
+    if not p.get('negre') and 'mida' not in p:
+        q = min(bons, key=lambda q: (abs(q['n'] - p['n']), q['n']))
+        for c in ('video', 'imatge', 'mida', 'cara', 'cx', 'cx2', 'cy', 'ple'):
+            if c in q:
+                p[c] = q[c]
+        avis(f"pla {p['n']}: hi poso la imatge del pla {q['n']}")
 
 
 # ----------------------------------------------------------------------------------------
