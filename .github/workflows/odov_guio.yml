@@ -15,6 +15,14 @@ on:
         description: 'Enllacos de pagines que vols que llegeixi (opcional)'
         required: false
         default: ''
+      recerca:
+        description: 'Aprofitar els fets ja comprovats o tornar a buscar-ho tot (mes car)'
+        required: false
+        type: choice
+        options:
+          - aprofitar
+          - nova
+        default: 'aprofitar'
       notes:
         description: 'Notes o dades teves (opcional)'
         required: false
@@ -45,6 +53,7 @@ jobs:
           ARTISTA: ${{ github.event.inputs.artista }}
           EPISODI: ${{ github.event.inputs.episodi }}
           ENLLACOS: ${{ github.event.inputs.enllacos }}
+          RECERCA: ${{ github.event.inputs.recerca }}
           NOTES: ${{ github.event.inputs.notes }}
         run: python3 -u odov_guio.py
 
