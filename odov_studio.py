@@ -1,0 +1,897 @@
+# odov_studio.py - v1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un sol tema de musica.
+#
+# El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
+# Sense cap dels dos, munta el projecte de prova del final d'aquest fitxer.
+#
+#  {
+#    "titol":  "HARD STORIES",
+#    "font":   "https://youtu.be/XXXX",                       <- video font d'on surten els clips (opcional)
+#    "musica": {"url": "...", "drop": "2:22", "bpm": 150, "obertura": true},
+#    "plans": [
+#      {"dur": 1.6, "text": "HEADHUNTERZ", "mode": "impacte", "clip": "1:35"},                   <- minut del video font
+#      {"dur": 3.2, "text": "Una **altra** frase.", "clip": "https://youtu.be/YYYY?t=95"},       <- imatge alternativa
+#      {"dur": 3.2, "text": "...", "foto": "nen.jpg"},                                           <- foto (repo o enllac)
+#      {"dur": 0.4, "negre": true},
+#      {"dur": 1.6, "drop": true, "clip": {"t": "0:10", "url": "...", "v": 0.6, "cx": 0.4}}
+#    ]
+#  }
+#  Opcions d'un pla:  mode  narracio | impacte | dada | cita (amb "autor")      pos  dalt | centre | baix
+#                     epoca present | passat | arxiu                            trans  tall | fosa
+#                     enquadrament  ample | ple                                 illus  true (Illustrative footage)
+#  Opcions d'un clip: t, url, v (velocitat, 0.5 = camera lenta), cx, cx2, cy (0 a 1), estira, tall (false = no moure'l)
+#
+#  "obertura": true  -> els plans d'abans del primer negre sonen amb el drop, i despres comenca la historia.
+#  Tots els talls cauen al pols, comptats cap enrere des del drop.
+import os, sys, json, re, glob, math, wave, shutil, subprocess
+import numpy as np
+import cv2
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
+
+PROJECTE = (os.environ.get('PROJECTE') or '').strip()
+OUTPUT = os.path.expanduser('~/output')
+FONTS = os.path.expanduser('~/fonts')
+WORK = os.path.expanduser('~/studio_work')
+FINAL = f"{OUTPUT}/studio_final.mp4"
+os.makedirs(OUTPUT, exist_ok=True)
+shutil.rmtree(WORK, ignore_errors=True)
+os.makedirs(WORK)
+
+W, H, FPS, SR = 1080, 1920, 30, 48000
+BLAU, BLANC = (0, 191, 255), (255, 255, 255)
+AMPLE_Y, AMPLE_H = 285, 1350               # clip horitzontal: retallat a 1080x1350, amb la resta difuminada
+LOGO_W, LOGO_CY = 84, 1505
+POS = {'dalt': 600, 'centre': 940, 'baix': 1270}      # centre vertical del text (zona segura de TikTok)
+rng = np.random.default_rng(4)
+
+FORMAT_VIDEO = ('bestvideo[height<=2160][vcodec!^=av01]/bestvideo[height<=2160]/best[height<=2160]/best')
+FORMAT_AUDIO = 'bestaudio[audio_channels<=?2]/bestaudio/best'
+DL_ARGS = 'ffmpeg_o:-c:v libx264 -preset veryfast -crf 12 -pix_fmt yuv420p'
+
+AVISOS = []
+
+
+def avis(t):
+    print("AVIS:", t, flush=True)
+    AVISOS.append(t)
+
+
+def resum(titol, linies):
+    if linies and os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as fh:
+            fh.write(f"### {titol}\n" + ''.join(f"- {a}\n" for a in linies))
+
+
+def fatal(t):
+    print("ERROR:", t)
+    resum('Error', [t])
+    sys.exit(1)
+
+
+def run(cmd):
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')
+    if r.returncode != 0:
+        print("ORDRE:", ' '.join(str(c) for c in cmd)[:400])
+        print(r.stdout[-3000:])
+        raise RuntimeError("error d'ffmpeg/ordre")
+    return r.stdout
+
+
+def segons(v):
+    """142, '2:22', '2:22.5', '1:02:03', '95s' o '1m35s' -> segons"""
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = str(v).strip().lower().replace(',', '.')
+    m = re.fullmatch(r'(?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s?)?', s)
+    if m and s:
+        return int(m[1] or 0) * 3600 + int(m[2] or 0) * 60 + float(m[3] or 0)
+    t = 0.0
+    for tros in s.split(':'):
+        t = t * 60 + float(tros)
+    return t
+
+
+def mmss(s):
+    return f"{int(s // 60)}:{s % 60:04.1f}"
+
+
+def llegir_clip(c, font):
+    """'1:35' (minut del video font), un enllac amb ?t=95, o un objecte. -> dict amb url i t"""
+    c = dict(c) if isinstance(c, dict) else ({'url': c} if str(c).startswith('http') else {'t': c})
+    c['url'] = c.get('url') or font
+    if c['url'] and c['url'].startswith('http'):
+        m = re.search(r'[?&#](?:t|start)=([0-9hms.]+)', c['url'])
+        if m and c.get('t') in (None, ''):
+            c['t'] = m[1]
+        vid = re.search(r'(?:youtu\.be/|[?&]v=|/shorts/|/live/|/embed/)([\w-]{11})', c['url'])
+        if vid:
+            c['url'] = f"https://www.youtube.com/watch?v={vid[1]}"
+    c['t'] = segons(c.get('t') or 0)
+    return c
+
+
+# ----------------------------------------------------------------------------------------
+#  PROJECTE
+# ----------------------------------------------------------------------------------------
+PROVA = {
+    "titol": "HARD STORIES",
+    "font": "https://youtu.be/0IIjOpc7S2Y",
+    "musica": {"url": "https://youtu.be/pBKh6dVZ6yM", "drop": "2:22", "bpm": 150, "obertura": True},
+    "plans": [
+        {"dur": 1.6, "text": "HEADHUNTERZ", "mode": "impacte", "clip": "https://youtu.be/bZkK1DgipzQ?t=95"},
+        {"dur": 1.6, "text": "**TEST**", "mode": "impacte", "clip": "https://youtube.com/shorts/QaN55A4yWYI?t=8"},
+        {"dur": 0.4, "negre": True},
+        {"dur": 3.2, "text": "This clip comes from **Qlimax 2003.**", "epoca": "arxiu",
+         "clip": {"url": "https://youtu.be/-LMT0B2hJNQ", "t": "58:16", "v": 0.7}},
+        {"dur": 3.2, "text": "This one, from the **main video.**", "clip": "0:54"},
+        {"dur": 1.6, "clip": "0:57"},
+        {"dur": 0.8, "clip": "1:00"},
+        {"dur": 0.4, "negre": True},
+        {"dur": 1.6, "drop": True, "clip": {"t": "0:04", "v": 0.8}},
+        {"dur": 1.6, "clip": "0:08"},
+        {"dur": 3.2, "text": "The drop lands **here.**", "clip": "https://youtube.com/shorts/QaN55A4yWYI?t=11"},
+    ]}
+
+cru = (os.environ.get('PROJECTE_JSON') or '').strip()
+if cru:
+    try:
+        CFG = json.loads(cru)
+    except Exception as e:
+        fatal(f"el projecte que ha arribat no es un JSON valid: {e}")
+elif PROJECTE and PROJECTE != 'prova':
+    cami = f"studio_{PROJECTE}.json"
+    if not os.path.exists(cami):
+        fatal(f"no trobo {cami} a l'arrel del repo")
+    with open(cami, encoding='utf-8') as fh:
+        CFG = json.load(fh)
+else:
+    print("Cap projecte indicat: munto el projecte de prova")
+    CFG = PROVA
+
+PLANS = CFG.get('plans') or []
+MUS = CFG.get('musica') or {}
+if not PLANS:
+    fatal("el projecte no te cap pla")
+if not MUS.get('url') or MUS.get('drop') in (None, ''):
+    fatal("falta la musica: cal l'enllac i el minut del drop")
+for n, p in enumerate(PLANS):
+    p['n'] = n + 1
+    p['dur'] = float(p.get('dur') or 3.2)
+    p['text'] = '' if p.get('negre') else (p.get('text') or '').strip()
+    p['epoca'] = p.get('epoca') or 'present'
+    p['mode'] = p.get('mode') or 'narracio'
+    if not p.get('negre') and not p.get('foto'):
+        if p.get('clip') in (None, ''):
+            fatal(f"el pla {n + 1} no te ni clip ni foto")
+        p['clip'] = llegir_clip(p['clip'], CFG.get('font'))
+        if not p['clip']['url']:
+            fatal(f"el pla {n + 1} demana un minut del video font, pero no hi ha cap video font")
+I_DROP = next((i for i, p in enumerate(PLANS) if p.get('drop')), None)
+if I_DROP is None:
+    tot, acc, cand = sum(p['dur'] for p in PLANS), 0.0, []
+    for i, p in enumerate(PLANS):
+        if i and not p.get('negre'):
+            cand.append((abs(acc - 0.65 * tot), i))
+        acc += p['dur']
+    if not cand:
+        fatal("calen almenys dos plans")
+    I_DROP = min(cand)[1]
+    avis(f"cap pla esta marcat com a drop: el poso al pla {I_DROP + 1}")
+
+
+# ----------------------------------------------------------------------------------------
+#  BAIXADES
+# ----------------------------------------------------------------------------------------
+def yt_base():
+    c = ['yt-dlp', '--js-runtime', 'node', '--remote-components', 'ejs:github', '--no-playlist', '-q']
+    if os.path.exists('cookies.txt'):
+        c += ['--cookies', 'cookies.txt']
+    return c
+
+
+def provar(cmd, fitxer, intents=2):
+    for i in range(intents):
+        for f in glob.glob(glob.escape(os.path.splitext(fitxer)[0]) + '.*'):
+            os.remove(f)
+        r = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+        if r.returncode == 0 and os.path.exists(fitxer) and os.path.getsize(fitxer) > 5000:
+            return True
+        print(f"   intent {i + 1} fallit: {(r.stderr or r.stdout).strip()[-300:]}", flush=True)
+    return False
+
+
+def baixar_musica(url):
+    """Sempre sencera: si es demana un tram, YouTube el pot tornar desplacat i el drop no cauria al lloc."""
+    out, cru_ = f"{WORK}/tema.wav", f"{WORK}/tema_yt.wav"
+    if os.path.exists(url):
+        cru_ = url
+    elif not provar(yt_base() + ['-f', FORMAT_AUDIO, '-x', '--audio-format', 'wav', '-o', f"{WORK}/tema_yt.%(ext)s", url], cru_):
+        return None
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', cru_, '-vn', '-ar', str(SR), '-ac', '2', '-c:a', 'pcm_s16le', out])
+    return out
+
+
+def baixar_tram(url, a, b, base):
+    """-> (fitxer, segon del video on comenca el fitxer) o None"""
+    if os.path.exists(url):
+        return url, 0.0
+    comu = yt_base() + ['-f', FORMAT_VIDEO, '--merge-output-format', 'mp4', '--remux-video', 'mp4']
+    if provar(comu + ['--download-sections', f'*{a:.2f}-{b:.2f}', '--force-keyframes-at-cuts',
+                      '--downloader-args', DL_ARGS, '-o', base + '.mp4', url], base + '.mp4'):
+        return base + '.mp4', a
+    return None
+
+
+# ----------------------------------------------------------------------------------------
+#  MUSICA: drop exacte i BPM real
+# ----------------------------------------------------------------------------------------
+print("Baixant la musica...", flush=True)
+WAV = baixar_musica(MUS['url'])
+if not WAV:
+    fatal("no s'ha pogut baixar la musica. Prova de renovar cookies.txt al Drive o canvia l'enllac.")
+with wave.open(WAV, 'rb') as w_:
+    TEMA = np.frombuffer(w_.readframes(w_.getnframes()), dtype='<i2').reshape(-1, 2).astype(np.float32) / 32768.0
+DUR_TEMA = len(TEMA) / SR
+HOP = 96                                   # 2 ms
+
+
+def greus(a, b):
+    """Energia per sota de ~150 Hz entre a i b, un valor cada 2 ms. -> (envolupant, segon d'inici)"""
+    a = max(0.0, a)
+    x = TEMA[int(a * SR):int(b * SR)].mean(axis=1)
+    if len(x) < SR:
+        return np.zeros(1), a
+    n = 1 << int(math.ceil(math.log2(len(x))))
+    F = np.fft.rfft(x, n) / (1 + (np.fft.rfftfreq(n, 1 / SR) / 150.0) ** 8)
+    g = np.fft.irfft(F, n)[:len(x)]
+    m = len(g) // HOP
+    e = np.sqrt((g[:m * HOP].reshape(m, HOP) ** 2).mean(axis=1))
+    return np.convolve(e, np.ones(5) / 5, 'same'), a
+
+
+def ajustar_drop(marca):
+    """Dins de +-0,5 s, el cop de bombo on el tema canvia de debo. -> (segon, es clar?)"""
+    e, a0 = greus(marca - 2.5, marca + 3.5)
+    dt = HOP / SR
+    if len(e) < 1000 or e.max() < 1e-4:
+        return marca, False
+    k, sep = int(0.030 / dt), int(0.12 / dt)
+    puja = np.zeros_like(e)
+    puja[k:] = np.maximum(0, e[k:] - e[:-k])
+    i0, i1 = max(k, int((marca - 0.5 - a0) / dt)), min(len(e) - 1, int((marca + 0.5 - a0) / dt))
+    zona = puja[i0:i1 + 1]
+    if len(zona) < 10 or zona.max() < 0.12 * e.max():
+        return marca, False
+    cand = []
+    for i in range(i0, i1 + 1):
+        v = puja[i]
+        if v >= 0.35 * zona.max() and v == puja[max(0, i - sep):i + sep + 1].max():
+            abans = np.sqrt((e[max(0, i - k - int(0.8 / dt)):i - k] ** 2).mean() + 1e-10)
+            despres = np.sqrt((e[i:i + int(0.8 / dt)] ** 2).mean() + 1e-10)
+            canvi = math.log2(despres / abans)
+            cand.append((v / zona.max() + 0.8 * min(canvi, 3.0) - 0.4 * abs(a0 + i * dt - marca), canvi, i))
+    if not cand:
+        return marca, False
+    _, canvi, i = max(cand)
+    j0 = max(0, i - 2 * k)
+    base, cim, j = e[j0:i + 1].min(), e[i], i
+    while j > j0 and e[j] > base + 0.15 * (cim - base):
+        j -= 1
+    return a0 + j * dt, canvi > 0.6
+
+
+def mesurar_bpm(drop, bpm):
+    """Afina el BPM (+-3%) amb els bombos dels 16 s de despres del drop."""
+    e, _ = greus(drop - 0.2, drop + 16.0)
+    dt = HOP / SR
+    if len(e) * dt < 6:
+        return bpm, False
+    k = int(0.020 / dt)
+    o = np.zeros_like(e)
+    o[k:] = np.maximum(0, e[k:] - e[:-k])
+    o = np.convolve(o, np.hanning(15) / np.hanning(15).sum(), 'same')
+    prova, punts = np.arange(bpm * 0.97, bpm * 1.03, 0.02), []
+    for q in prova:
+        per = 60.0 / q
+        cops = np.arange(0, int((len(o) * dt - per) / per)) * per
+        idx = ((cops[None, :] + np.arange(0, per, 0.004)[:, None]) / dt).astype(int)
+        punts.append(o[idx].mean(axis=1).max())
+    punts = np.array(punts)
+    if punts.max() < 2.5 * o.mean():
+        return bpm, False
+    q = float(np.median(prova[punts >= 0.985 * punts.max()]))
+    return (float(round(q)) if abs(q - round(q)) < 0.06 else round(q, 2)), True
+
+
+MARCA, BPM_DIT = segons(MUS['drop']), float(MUS.get('bpm') or 150)
+if MARCA > DUR_TEMA - 2:
+    fatal(f"el drop marcat ({mmss(MARCA)}) queda fora del tema, que dura {mmss(DUR_TEMA)}")
+DROP, clar = ajustar_drop(MARCA) if MUS.get('ajust', True) else (MARCA, True)
+if not clar:
+    avis(f"el drop de {mmss(MARCA)} no es gaire clar: escolta'l i, si cal, corregeix el minut")
+BPM, mesurat = mesurar_bpm(DROP, BPM_DIT)
+if not mesurat:
+    avis(f"no s'ha pogut mesurar el BPM: faig servir {BPM_DIT:g}")
+POLS = 60.0 / BPM
+
+pos = 0
+for i, p in enumerate(PLANS):              # cada pla dura un nombre enter de polsos
+    p['p0'] = pos
+    pos += max(1, int(round(p['dur'] / (60.0 / BPM_DIT))))
+    p['p1'] = pos
+    p['f0'], p['f1'] = int(round(p['p0'] * POLS * FPS)), int(round(pos * POLS * FPS))
+    p['t0'], p['t1'] = p['p0'] * POLS, pos * POLS
+    p['dur'] = (p['f1'] - p['f0']) / FPS
+TOTAL, T_DROP = PLANS[-1]['f1'] / FPS, PLANS[I_DROP]['t0']
+print(f"Drop {mmss(MARCA)} -> {DROP:.2f} s | {BPM:g} BPM | {len(PLANS)} plans, {TOTAL:.1f} s, drop al segon {T_DROP:.1f}", flush=True)
+
+
+# ----------------------------------------------------------------------------------------
+#  AUDIO: un sol tema, amb obertura opcional i cues als negres
+# ----------------------------------------------------------------------------------------
+def rampa(x, entra, surt):
+    x = x.copy()
+    a, b = min(len(x), int(entra * SR)), min(len(x), int(surt * SR))
+    if a:
+        x[:a] *= np.linspace(0, 1, a)[:, None]
+    if b:
+        x[-b:] *= np.linspace(1, 0, b)[:, None]
+    return x
+
+
+def cua(fi, durada, vol):
+    """Ressonancia curta del tema quan es talla, perque el negre no soni a error."""
+    n = int(durada * SR)
+    src = TEMA[max(0, int((fi - 0.25) * SR)):int(fi * SR)]
+    if len(src) < 1000:
+        return np.zeros((n, 2), np.float32)
+    ir = rng.normal(size=(n, 2)) * np.exp(-np.arange(n) / SR * 5.5)[:, None]
+    m = 1 << int(math.ceil(math.log2(len(src) + n)))
+    t = np.fft.irfft(np.fft.rfft(src, m, axis=0) * np.fft.rfft(ir, m, axis=0), m, axis=0)[len(src):len(src) + n]
+    return (rampa(t / max(1e-6, np.abs(t).max()) * vol * np.abs(src).max(), 0, durada * 0.5)).astype(np.float32)
+
+
+MIX = np.zeros((int(TOTAL * SR), 2), np.float32)
+
+
+def posar(x, at):
+    i = int(at * SR)
+    n = min(len(x), len(MIX) - i)
+    if n > 0:
+        MIX[i:i + n] += x[:n]
+
+
+blocs, ini = [], None                      # trams seguits sense negre
+for i, p in enumerate(PLANS):
+    if p.get('negre'):
+        if ini is not None:
+            blocs.append((ini, i))
+        ini = None
+    elif ini is None:
+        ini = i
+if ini is not None:
+    blocs.append((ini, len(PLANS)))
+obertura = bool(MUS.get('obertura')) and len(blocs) > 1 and blocs[0][1] <= I_DROP
+falta = 0.0
+for k, (a, b) in enumerate(blocs):
+    t0, t1 = PLANS[a]['t0'], PLANS[b - 1]['t1']
+    m0 = DROP + t0 if (obertura and k == 0) else DROP - T_DROP + t0
+    if m0 < 0:
+        falta = max(falta, -m0)
+        t0, m0 = t0 - m0, 0.0
+    primer = k == (1 if obertura else 0)
+    entra = 0.003 if a == I_DROP or (obertura and k == 0) else (float(MUS.get('fade', 1.5)) if primer else 0.02)
+    posar(rampa(TEMA[int(m0 * SR):int((m0 + t1 - t0) * SR)], entra, 0.6 if b == len(PLANS) else 0.01), t0)
+    if b < len(PLANS):
+        d = PLANS[b]['t1'] - PLANS[b]['t0']
+        posar(cua(m0 + t1 - t0, d if b + 1 == I_DROP else max(d, 1.0), 0.35 if b + 1 == I_DROP else 0.5), t1)
+if falta:
+    avis(f"el tema no te prou musica abans del drop: {falta:.1f} s de l'inici queden en silenci")
+if DROP + TOTAL - T_DROP > DUR_TEMA:
+    avis("el tema s'acaba abans que el video")
+with wave.open(f"{WORK}/mix.wav", 'wb') as w_:
+    w_.setnchannels(2)
+    w_.setsampwidth(2)
+    w_.setframerate(SR)
+    w_.writeframes((np.clip(MIX * 0.9, -1, 1) * 32767).astype('<i2').tobytes())
+
+
+# ----------------------------------------------------------------------------------------
+#  CLIPS I FOTOS
+# ----------------------------------------------------------------------------------------
+try:
+    CARES = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_alt2.xml')
+    CARES = None if CARES.empty() else CARES
+except Exception:
+    CARES = None
+
+
+def sonda(fitxer):
+    d = json.loads(run(['ffprobe', '-v', 'error', '-show_streams', '-show_format', '-of', 'json', fitxer]))
+    v = next(s for s in d['streams'] if s['codec_type'] == 'video')
+    w, h = int(v['width']), int(v['height'])
+    if any(abs(int(float(sd.get('rotation', 0) or 0))) in (90, 270) for sd in v.get('side_data_list', [])):
+        w, h = h, w
+    return w, h, float(d['format'].get('duration', 0) or 0)
+
+
+def mostres(fitxer, ss, durada, n, w, h):
+    """n fotogrames repartits, reduits a 640 px d'ample"""
+    hh = max(2, int(640 * h / w) // 2 * 2)
+    r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', f"{ss:.3f}", '-t', f"{durada:.3f}", '-i', fitxer, '-vf',
+                        f"fps={n / max(durada, 0.1):.4f},scale=640:{hh}", '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
+                       capture_output=True).stdout
+    return np.frombuffer(r[:len(r) // (640 * hh * 3) * (640 * hh * 3)], np.uint8).reshape(-1, hh, 640, 3)
+
+
+def talls(fitxer):
+    try:
+        from scenedetect import detect, ContentDetector
+        ll = detect(fitxer, ContentDetector(threshold=24.0, min_scene_len=6))
+        return [e[0].seconds if hasattr(e[0], 'seconds') else e[0].get_seconds() for e in ll[1:]]
+    except Exception as e:
+        print("   (sense deteccio de talls:", str(e)[:120], ")")
+        return []
+
+
+def buscar_cara(fr):
+    """-> (x, y) entre 0 i 1 de la cara mes estable, o None. Nomes si surt a mes d'un fotograma."""
+    if CARES is None or len(fr) < 2:
+        return None
+    h, w = fr.shape[1:3]
+    cares = []
+    for i, f in enumerate(fr):
+        for (x, y, a, b) in CARES.detectMultiScale(cv2.equalizeHist(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)), 1.08, 6,
+                                                  minSize=(int(h * .11),) * 2):
+            cares.append((i, (x + a / 2) / w, (y + b / 2) / h, a / w))
+    millor = None
+    for c in cares:
+        grup = [d for d in cares if abs(d[1] - c[1]) < 0.12 and abs(d[2] - c[2]) < 0.15]
+        pes = len({d[0] for d in grup}) * (1 + 3 * c[3])
+        if len({d[0] for d in grup}) >= max(2, len(fr) // 2) and (millor is None or pes > millor[0]):
+            millor = (pes, float(np.median([d[1] for d in grup])), float(np.median([d[2] for d in grup])))
+    return millor[1:] if millor else None
+
+
+def preparar_clip(p, k):
+    c = p['clip']
+    v = min(4.0, max(0.25, float(c.get('v') or 1.0)))
+    llarg = p['dur'] * v
+    a = max(0.0, c['t'] - 1.0)
+    r = baixar_tram(c['url'], a, c['t'] + llarg + 1.5, f"{WORK}/clip{k}")
+    if not r:
+        avis(f"pla {p['n']}: no s'ha pogut baixar el clip ({c['url']} al {mmss(c['t'])})")
+        return
+    fitxer, desp = r
+    w, h, dur = sonda(fitxer)
+    ss = c['t'] - desp
+    if ss > dur - 0.3:
+        avis(f"pla {p['n']}: el video no arriba al {mmss(c['t'])}")
+        return
+    if os.path.exists(c['url']):           # fitxer local sencer: en treballem nomes el tros
+        a0 = max(0.0, ss - 1.0)
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f"{a0:.3f}", '-t', f"{llarg + 2.5:.3f}", '-i', fitxer, '-an',
+             '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '10', f"{WORK}/clip{k}.mp4"])
+        fitxer, ss = f"{WORK}/clip{k}.mp4", ss - a0
+        w, h, dur = sonda(fitxer)
+    if c.get('tall', True):                # que el pla no porti a dins un canvi de camera del video original
+        tt = talls(fitxer)
+        if any(ss + 0.05 < x < ss + llarg - 0.05 for x in tt):
+            vores = [0.0] + tt + [dur]
+            opc = []
+            for x0, x1 in zip(vores, vores[1:]):
+                if x1 - x0 >= llarg + 0.08:
+                    s = min(max(ss, x0 + 0.04), x1 - llarg - 0.04)
+                    opc.append((abs(s - ss), s))
+            if opc and min(opc)[0] <= 1.5:
+                nou = min(opc)[1]
+                print(f"   pla {p['n']}: moc l'inici {nou - ss:+.2f} s per no agafar un canvi de camera")
+                ss = nou
+            else:
+                avis(f"pla {p['n']}: el video original canvia de camera durant el pla (l'escena es mes curta que {llarg:.1f} s)")
+    if ss + llarg > dur + 0.1:
+        avis(f"pla {p['n']}: el clip s'acaba abans que el pla; l'ultima imatge queda congelada")
+    fr = mostres(fitxer, ss, llarg, 6, w, h)
+    y0, y1, x0, x1 = 0, h, 0, w
+    if len(fr) > 1:                        # treu les bandes negres
+        m = fr.max(axis=3).max(axis=0)
+        fy, fx = np.where(np.percentile(m, 90, axis=1) > 26)[0], np.where(np.percentile(m, 90, axis=0) > 26)[0]
+        if len(fy) and len(fx) and (fy[-1] - fy[0]) > 0.4 * m.shape[0] and (fx[-1] - fx[0]) > 0.3 * m.shape[1]:
+            e = w / 640
+            if fy[0] > 3 or fy[-1] < m.shape[0] - 4:
+                y0, y1 = int((fy[0] + 1) * e), int(fy[-1] * e)
+            if fx[0] > 3 or fx[-1] < m.shape[1] - 4:
+                x0, x1 = int((fx[0] + 1) * e), int(fx[-1] * e)
+    cw, ch = (x1 - x0) // 2 * 2, (y1 - y0) // 2 * 2
+    e = 640 / w
+    retall = fr[:, int(y0 * e):max(int(y0 * e) + 2, int(y1 * e)), int(x0 * e):max(int(x0 * e) + 2, int(x1 * e))]
+    p['cara'] = buscar_cara(np.ascontiguousarray(retall))
+    p['video'] = dict(fitxer=fitxer, ss=ss, v=v, x=x0 // 2 * 2, y=y0 // 2 * 2, w=cw, h=ch, estira=float(c.get('estira') or 1.0))
+    p['mida'] = (cw, ch * p['video']['estira'])
+    p['cx'] = c.get('cx') if c.get('cx') is not None else (p['cara'][0] if p['cara'] else 0.5)
+    p['cx2'] = c.get('cx2') if c.get('cx2') is not None else p['cx']
+    p['cy'] = c.get('cy') if c.get('cy') is not None else (p['cara'][1] if p['cara'] else 0.5)
+
+
+def preparar_foto(p, k):
+    f = p['foto']
+    if str(f).startswith('http'):
+        try:
+            import requests
+            r = requests.get(f, timeout=60, headers={'User-Agent': 'Mozilla/5.0'})
+            r.raise_for_status()
+            with open(f"{WORK}/foto{k}", 'wb') as fh:
+                fh.write(r.content)
+            f = f"{WORK}/foto{k}"
+        except Exception as e:
+            avis(f"pla {p['n']}: no s'ha pogut baixar la foto ({str(e)[:100]})")
+            return
+    try:
+        im = ImageOps.exif_transpose(Image.open(f)).convert('RGB')
+    except Exception:
+        avis(f"pla {p['n']}: no puc obrir la foto {p['foto']}")
+        return
+    im.thumbnail((3000, 3000), Image.LANCZOS)
+    a = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2BGR)
+    s = cv2.resize(a, (640, max(2, int(640 * a.shape[0] / a.shape[1]))), interpolation=cv2.INTER_AREA)
+    p['cara'] = buscar_cara(np.stack([s, s]))
+    p['imatge'], p['mida'] = a, (a.shape[1], a.shape[0])
+    p['cx'] = p['cx2'] = p['cara'][0] if p['cara'] else 0.5
+    p['cy'] = p['cara'][1] if p['cara'] else 0.5
+
+
+print("Preparant clips...", flush=True)
+for k, p in enumerate(PLANS):
+    if p.get('negre'):
+        continue
+    print(f" - pla {p['n']}", flush=True)
+    (preparar_foto if p.get('foto') else preparar_clip)(p, k)
+    if 'mida' not in p:
+        continue
+    vertical = p['mida'][0] / p['mida'][1] < 0.7
+    p['ple'] = (p.get('enquadrament') == 'ple') if p.get('enquadrament') else (vertical or k == I_DROP)
+    amp = max(W / p['mida'][0], (H if p['ple'] else AMPLE_H) / p['mida'][1])
+    if amp > 2.2 and p['epoca'] != 'arxiu':
+        avis(f"pla {p['n']}: l'original es petit ({p['mida'][0]:.0f}x{p['mida'][1]:.0f}) i es veura tou; busca'l en mes qualitat o posa-hi epoca arxiu")
+bons = [p for p in PLANS if 'mida' in p]
+if not bons:
+    fatal("no s'ha pogut baixar cap clip. Segurament cal renovar cookies.txt al Drive.")
+
+
+# ----------------------------------------------------------------------------------------
+#  TEXT
+# ----------------------------------------------------------------------------------------
+_f = {}
+
+
+def lletra(nom, mida):
+    if (nom, mida) not in _f:
+        _f[(nom, mida)] = ImageFont.truetype(f"{FONTS}/Montserrat-{nom}.ttf", mida)
+    return _f[(nom, mida)]
+
+
+def paraules(linia):
+    ws, cur = [], []
+    for i, part in enumerate(linia.split('**')):
+        for tros in re.findall(r'\s+|\S+', part):
+            if tros.isspace():
+                if cur:
+                    ws.append(cur)
+                    cur = []
+            else:
+                cur.append((tros, i % 2 == 1))
+    return ws + [cur] if cur else ws
+
+
+def ample(f, l):
+    return sum(f.getlength(t) for w in l for t, _ in w) + f.getlength(' ') * (len(l) - 1)
+
+
+def partir(ws, n):
+    if n == 1:
+        yield [ws]
+        return
+    for i in range(1, len(ws) - n + 2):
+        for resta in partir(ws[i:], n - 1):
+            yield [ws[:i]] + resta
+
+
+def frase(l):
+    return l[-1][-1][0][-1:] in '.!?:'
+
+
+def maquetar(text, maxim, w_max, linies_max):
+    """La mida mes gran que hi cap, linies equilibrades i, si es pot, sense partir frases."""
+    fixes = [paraules(l) for l in text.split('\n') if l.replace('*', '').strip()]
+    ws = [w for l in fixes for w in l]
+    n_frases = sum(frase([w]) for w in ws[:-1]) + 1
+    millor = None
+    for mida in range(maxim, 39, -2):
+        f = lletra('ExtraBold', mida)
+        if len(fixes) > 1:
+            if all(ample(f, l) <= w_max for l in fixes):
+                return mida, fixes
+            continue
+        opc = []
+        for n in range(1, min(linies_max, len(ws)) + 1):
+            for ls in partir(ws, n):
+                am = [ample(f, l) for l in ls]
+                if max(am) <= w_max:
+                    opc.append(((max(am) - min(am)) / w_max + 0.3 * n - 0.45 * sum(frase(l) for l in ls[:-1]), ls))
+        if opc:
+            ls = min(opc, key=lambda o: o[0])[1]
+            millor = millor or (mida, ls)
+            if sum(frase(l) for l in ls[:-1]) >= min(1, n_frases - 1):
+                return mida, ls
+        if millor and mida <= millor[0] - 22:
+            break
+    return millor or (40, fixes if len(fixes) > 1 else [ws])
+
+
+def capa(items):
+    """[(text, font, x, y, color, ancora)] -> RGBA amb ombra suau (sense caixa)"""
+    im = Image.new('RGBA', (W, H))
+    d = ImageDraw.Draw(im)
+    for t, f, x, y, c, a in items:
+        d.text((x, y), t, font=f, fill=c + (255,), anchor=a)
+    al = im.getchannel('A')
+    k1 = al.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(190, v))
+    k2 = al.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * .55))
+    om = Image.new('RGBA', (W, H))
+    om.putalpha(Image.fromarray(np.maximum(np.asarray(k1), np.asarray(k2))))
+    return np.array(Image.alpha_composite(om, im))
+
+
+def fer_text(p, cy):
+    """-> [(tipus, segon d'entrada, capa)]"""
+    if not p['text']:
+        return []
+    mode = p['mode']
+    w_max = 900 if cy < 900 or mode in ('impacte', 'dada') else 830
+    if mode == 'dada' and '\n' in p['text']:           # xifra enorme + linia petita
+        gran, petit = p['text'].split('\n', 1)
+        blocs_ = [maquetar(gran, 330, w_max, 1), maquetar(petit, 76, w_max, 2)]
+    elif mode in ('impacte', 'dada'):
+        curt = len(p['text'].replace('*', '')) <= 8
+        blocs_ = [maquetar(p['text'], 300 if curt else 190, w_max, 3)]
+    else:
+        blocs_ = [maquetar(p['text'], 78 if mode == 'cita' else 96, w_max, 3)]
+    alt = sum(m * 1.12 * len(ls) for m, ls in blocs_) + (56 if p.get('autor') else 0)
+    y = min(cy, 1425 - alt / 2) - alt / 2
+    items, k, t_ant = [], 0, 0.0
+    for m, ls in blocs_:
+        f = lletra('ExtraBold', m)
+        for l in ls:
+            x = W / 2 - ample(f, l) / 2
+            for w in l:
+                it = []
+                for t, blau in w:
+                    it.append((t, f, x, y + m * .56, BLAU if blau else BLANC, 'lm'))
+                    x += f.getlength(t)
+                x += f.getlength(' ')
+                items.append((0.06 + 0.06 * k, it))
+                k += 1
+            y += m * 1.12
+    if p.get('autor'):
+        items.append((0.06 + 0.06 * k, [(str(p['autor']).upper(), lletra('Bold', 34), W / 2, y + 32, (225, 232, 238), 'mm')]))
+    if mode in ('impacte', 'dada'):
+        return [('cop', 0.0, capa([a for _, it in items for a in it]))]
+    if p['n'] == 1:                                    # el primer fotograma ja s'ha de poder llegir
+        return [('fix', 0.0, capa([a for _, it in items for a in it]))]
+    return [('mot', t, capa(it)) for t, it in items]
+
+
+ultimes = []
+for p in PLANS:                                        # lloc del text: lluny de la cara i sense repetir-se sempre
+    if not p['text']:
+        p['capes'] = []
+        continue
+    nom = p.get('pos')
+    if nom not in POS:
+        ordre = ['centre', 'baix', 'dalt'] if p['mode'] in ('impacte', 'dada') else ['baix', 'dalt', 'centre']
+        if len(ultimes) >= 2 and ultimes[-1] == ultimes[-2] == ordre[0]:
+            ordre = ordre[1:] + ordre[:1]
+        if p.get('cara'):
+            hh, yy0 = (H, 0) if p['ple'] else (AMPLE_H, AMPLE_Y)
+            visible = min(1.0, (hh / W) * p['mida'][0] / p['mida'][1])
+            y_cara = yy0 + hh * min(1, max(0, 0.5 + (p['cara'][1] - min(max(p['cy'], visible / 2), 1 - visible / 2)) / visible)) \
+                if visible < 1 else yy0 + hh * p['cara'][1]
+            lliures = [o for o in ordre if abs(POS[o] - y_cara) > 260]
+            ordre = lliures or ordre
+        nom = ordre[0]
+    ultimes.append(nom)
+    p['capes'] = fer_text(p, POS[nom])
+    par = len(re.findall(r"\S*\w\S*", p['text'].replace('*', '')))
+    if par > 9:
+        avis(f"pla {p['n']}: {par} paraules (millor 9 com a maxim)")
+    if p['dur'] + 0.05 < par / 3 + 0.5 and par > 3:
+        avis(f"pla {p['n']}: {p['dur']:.1f} s es just per llegir {par} paraules (caldrien {par / 3 + 0.5:.1f} s)")
+
+
+# ----------------------------------------------------------------------------------------
+#  IMATGE
+# ----------------------------------------------------------------------------------------
+def tres(a):
+    return cv2.merge([a] * 3)
+
+
+_y = np.arange(H, dtype=np.float32)
+_d = np.clip(np.minimum(_y - AMPLE_Y, AMPLE_Y + AMPLE_H - _y) / 110, 0, 1)
+MASCARA = tres(np.repeat(((_d * _d * (3 - 2 * _d)) * 255).astype(np.uint8)[:, None], W, 1))
+_gx, _gy = np.meshgrid(np.linspace(-1, 1, W), np.linspace(-1, 1, H))
+VINYETA = tres((255 * np.clip(1.12 - .38 * (_gx ** 2 * .7 + _gy ** 2 * .6), 0, 1)).astype(np.uint8))
+GRA = {k: [cv2.resize(np.clip(rng.normal(128, g, (H // 2, W // 2)), 0, 255).astype(np.uint8), (W, H)) for _ in range(6)]
+       for k, g in (('present', 3), ('passat', 9), ('arxiu', 18))}
+SAT = {'present': 1.0, 'passat': 0.55, 'arxiu': 0.35}
+_v = np.arange(256) / 255
+LUT = {k: np.clip((((_v ** g) - .5) * c + .5) * 255, 0, 255).astype(np.uint8)
+       for k, g, c in (('present', .95, 1.12), ('passat', .97, 1.10), ('arxiu', 1.0, 1.08))}
+
+
+def cobrir(a, w, h, cx, cy, z):
+    ih, iw = a.shape[:2]
+    k = max(w / iw, h / ih) * z
+    vw, vh = w / k, h / k
+    x, y = np.clip(cx * iw - vw / 2, 0, iw - vw), np.clip(cy * ih - vh / 2, 0, ih - vh)
+    return cv2.warpAffine(a, np.float32([[k, 0, -x * k], [0, k, -y * k]]), (w, h), flags=cv2.INTER_CUBIC,
+                          borderMode=cv2.BORDER_REPLICATE)
+
+
+def quadre(p, a, f, nf):
+    u = f / nf
+    z = 1.02 + (0.12 if p is PLANS[I_DROP] else 0.06) * u
+    if p['epoca'] == 'present':
+        z += 0.09 * max(0, 1 - f / 6) ** 2             # petit cop de zoom a cada tall
+    cx, cy, ep = p['cx'] + (p['cx2'] - p['cx']) * u, p['cy'], p['epoca']
+    if p['ple']:
+        im = cobrir(a, W, H, cx, cy, z)
+    else:
+        im = np.zeros((H, W, 3), np.uint8)
+        im[AMPLE_Y:AMPLE_Y + AMPLE_H] = cobrir(a, W, AMPLE_H, cx, cy, z)
+        b = cv2.resize(cobrir(a, 108, 192, cx, .5, 1.1), (54, 96), interpolation=cv2.INTER_AREA)
+        b = cv2.convertScaleAbs(cv2.resize(cv2.GaussianBlur(b, (0, 0), 5), (W, H), interpolation=cv2.INTER_CUBIC), alpha=.45)
+        im = cv2.add(cv2.multiply(im, MASCARA, scale=1 / 255), cv2.multiply(b, 255 - MASCARA, scale=1 / 255))
+    if ep != 'arxiu':
+        b = cv2.GaussianBlur(cv2.resize(im, (W // 2, H // 2)), (0, 0), 1.6)
+        im = cv2.addWeighted(im, 1.35, cv2.resize(b, (W, H)), -.35, 0)
+    if SAT[ep] < 1:
+        g = cv2.cvtColor(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+        im = cv2.addWeighted(im, SAT[ep], g, 1 - SAT[ep], 0)
+    if ep == 'arxiu':
+        im = cv2.multiply(im, np.array([.9, 1.0, 1.06, 0]))
+    return cv2.multiply(cv2.LUT(im, LUT[ep]), VINYETA, scale=1 / 255)
+
+
+def amb_gra(a, i, ep):
+    g = tres(np.roll(GRA[ep][(i // (2 if ep == 'arxiu' else 1)) % 6], (i * 137) % 500, 1))
+    return cv2.subtract(cv2.add(a, cv2.subtract(g, 128)), cv2.subtract(128, g))
+
+
+def posar_capa(im, L, op=1.0, z=1.0, dy=0.0):
+    if z != 1 or dy:
+        ys = np.where(L[..., 3].max(1) > 8)[0]
+        cy = (ys[0] + ys[-1]) / 2
+        L = cv2.warpAffine(L, np.float32([[z, 0, W / 2 * (1 - z)], [0, z, cy * (1 - z) + dy]]), (W, H))
+    ys = np.where(L[..., 3].max(1) > 0)[0]
+    if not len(ys) or op <= 0:
+        return im
+    q = slice(ys[0], ys[-1] + 1)
+    al = tres(cv2.convertScaleAbs(L[q, :, 3], alpha=op))
+    im[q] = cv2.add(cv2.multiply(im[q], 255 - al, scale=1 / 255),
+                    cv2.multiply(np.ascontiguousarray(L[q][..., 2::-1]), al, scale=1 / 255))
+    return im
+
+
+def fotogrames(p, nf):
+    """Fotogrames del clip a 30 fps. Si se'n queda curt, repeteix l'ultim."""
+    if 'imatge' in p:
+        for _ in range(nf):
+            yield p['imatge']
+        return
+    v = p['video']
+    w, h = v['w'], int(v['h'] * v['estira']) // 2 * 2
+    ritme = f"framerate=fps={FPS}" if v['v'] < 0.98 else f"fps={FPS}"
+    pr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-ss', f"{v['ss']:.3f}", '-i', v['fitxer'], '-an', '-vf',
+                           f"setpts=(PTS-STARTPTS)/{v['v']:.4f},{ritme},crop={v['w']}:{v['h']}:{v['x']}:{v['y']},scale={w}:{h}",
+                           '-frames:v', str(nf), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+    ultim = None
+    for _ in range(nf):
+        b = pr.stdout.read(w * h * 3) if pr else b''
+        if len(b) == w * h * 3:
+            ultim = np.frombuffer(b, np.uint8).reshape(h, w, 3)
+        yield ultim if ultim is not None else np.zeros((h, w, 3), np.uint8)
+    pr.stdout.close()
+    pr.kill()
+    pr.wait()
+
+
+LOGO = None
+if os.path.exists('logo.png'):
+    lg = Image.open('logo.png').convert('RGBA')
+    lg = lg.resize((LOGO_W, round(lg.height * LOGO_W / lg.width)), Image.LANCZOS)
+    LOGO = Image.new('RGBA', (W, H))
+    LOGO.alpha_composite(lg, ((W - LOGO_W) // 2, LOGO_CY - lg.height // 2))
+    LOGO = np.array(LOGO)
+else:
+    avis("no hi ha logo.png a l'arrel: el video surt sense marca d'aigua")
+TITOL = capa([(CFG['titol'], lletra('ExtraBold', 46), W / 2, 300, BLANC, 'mm')]) if CFG.get('titol') else None
+fi_obertura = next((i for i, p in enumerate(PLANS) if p.get('negre')), 1)
+
+print("Renderitzant...", flush=True)
+enc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
+                        '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium',
+                        '-crf', '20', '-maxrate', '14M', '-bufsize', '28M', '-colorspace', 'bt709', '-color_primaries', 'bt709',
+                        '-color_trc', 'bt709', '-pix_fmt', 'yuv420p', f"{WORK}/video.mp4"], stdin=subprocess.PIPE)
+anterior = None
+for i, p in enumerate(PLANS):
+    nf = p['f1'] - p['f0']
+    print(f" - pla {p['n']}/{len(PLANS)} ({p['t0']:.1f} s)", flush=True)
+    buit = p.get('negre') or 'mida' not in p
+    font_ = None if buit else fotogrames(p, nf)
+    with_titol = TITOL is not None and (i < min(fi_obertura, 2) or i == len(PLANS) - 1)
+    ultim_net = None
+    for f in range(nf):
+        t = f / FPS
+        if buit:
+            im = np.zeros((H, W, 3), np.uint8)
+        else:
+            im = quadre(p, next(font_), f, nf)
+            if p.get('trans') == 'fosa' and anterior is not None and f < 15:
+                im = cv2.addWeighted(anterior, 1 - f / 15, im, f / 15, 0)
+            if i == I_DROP and f < 7:                  # flaix: nomes al drop
+                im = cv2.addWeighted(im, f / 7, np.full_like(im, 255), 1 - f / 7, 0)
+            ultim_net = im
+            im = amb_gra(im, p['f0'] + f, p['epoca'])
+            if p.get('illus'):
+                if 'ill' not in p:
+                    p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Medium', 24), W / 2, 372, (235, 240, 245), 'mm')])
+                im = posar_capa(im, p['ill'])
+        for tipus, t1, L in p['capes']:
+            if tipus == 'fix':
+                im = posar_capa(im, L)
+            elif tipus == 'cop':
+                u = 1.0 if i == 0 else min(1.0, (f + 1) / 5)
+                im = posar_capa(im, L, min(1.0, .4 + u), 1 + .22 * (1 - u) ** 2)
+            elif t >= t1:
+                u = min(1.0, (t - t1) / .12 + .3)
+                im = posar_capa(im, L, u, 1, 18 * (1 - u) ** 2)
+        if with_titol:
+            im = posar_capa(im, TITOL, 1.0 if i < 2 else min(1.0, t / .5))
+        if LOGO is not None and not p.get('negre'):
+            im = posar_capa(im, LOGO, .85)
+        enc.stdin.write(im.tobytes())
+    anterior = ultim_net
+enc.stdin.close()
+if enc.wait() != 0:
+    fatal("error codificant el video")
+
+
+def lufs(f):
+    v = re.findall(r'I:\s+(-?[\d.]+) LUFS', run(['ffmpeg', '-hide_banner', '-nostats', '-i', f, '-af', 'ebur128', '-f', 'null', '-']))
+    return float(v[-1]) if v else -70.0
+
+
+# Guany fix + limitador: el pas del silenci al drop conserva tota la forca
+son, guany = f"{WORK}/mix.wav", 0.0
+for _ in range(3):
+    ll = lufs(son)
+    if ll < -60:
+        avis("l'audio ha quedat practicament en silenci")
+        break
+    if abs(-14.0 - ll) < 0.3:
+        break
+    guany += -14.0 - ll
+    son = f"{WORK}/mix_n.wav"
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f"{WORK}/mix.wav", '-af',
+         f"volume={guany:.2f}dB,alimiter=limit=0.84:attack=3:release=60:level=0:latency=1", '-c:a', 'pcm_s24le', son])
+run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f"{WORK}/video.mp4", '-i', son, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+     '-c:a', 'aac', '-b:a', '320k', '-ar', str(SR), '-t', f"{TOTAL:.3f}", '-movflags', '+faststart', FINAL])
+info = [f"{TOTAL:.1f} s, {len(PLANS)} plans, {os.path.getsize(FINAL) / 1048576:.0f} MB",
+        f"Drop al segon {T_DROP:.2f} del video = {mmss(DROP)} del tema (tu havies marcat {mmss(MARCA)})", f"{BPM:g} BPM"]
+print("\nVIDEO FET:", ' | '.join(info))
+for a in AVISOS:
+    print(" - AVIS:", a)
+resum('Video fet', info)
+resum('Avisos', AVISOS)
+with open(f"{OUTPUT}/studio_estat.json", 'w', encoding='utf-8') as fh:
+    json.dump({'info': info, 'avisos': AVISOS}, fh, ensure_ascii=False)
