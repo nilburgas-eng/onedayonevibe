@@ -1,0 +1,139 @@
+name: ODOV Studio
+
+on:
+  workflow_dispatch:
+    inputs:
+      projecte:
+        description: 'Nom del projecte (fitxer studio_<nom>.json). Deixa "prova" per al video de prova'
+        required: false
+        default: 'prova'
+      projecte_json:
+        description: "Projecte sencer en JSON (l'omple l'app; deixa-ho buit si ho fas a ma)"
+        required: false
+        default: ''
+
+concurrency:
+  group: odov-studio
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout codi
+        uses: actions/checkout@v4
+
+      - name: Instal·lar dependencies
+        run: |
+          pip install -U yt-dlp requests Pillow numpy "opencv-python-headless==4.11.0.86" scenedetect-headless google-auth google-api-python-client
+          sudo apt-get update
+          sudo apt-get install -y --fix-missing ffmpeg
+
+      - name: Descarregar fonts
+        run: |
+          mkdir -p ~/fonts
+          for f in ExtraBold Bold Medium; do
+            wget -q "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-$f.ttf" -O ~/fonts/Montserrat-$f.ttf
+          done
+
+      - name: Descarregar cookies des del Drive
+        env:
+          GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
+        run: |
+          python3 << 'PYEOF'
+          import os
+          import requests
+          from google.oauth2.service_account import Credentials
+          from googleapiclient.discovery import build
+
+          r = requests.get(
+              "https://drive.google.com/uc?export=download&id=" + os.environ["GDRIVE_FILE_ID"],
+              timeout=60
+          )
+          r.raise_for_status()
+
+          with open("credentials.json", "wb") as f:
+              f.write(r.content)
+
+          creds = Credentials.from_service_account_file(
+              "credentials.json",
+              scopes=["https://www.googleapis.com/auth/drive"]
+          )
+          service = build("drive", "v3", credentials=creds)
+          files = service.files().list(
+              q="name='cookies.txt'",
+              fields="files(id, name)"
+          ).execute().get("files", [])
+
+          if not files:
+              raise SystemExit("No s'ha trobat cookies.txt al Drive")
+
+          with open("cookies.txt", "wb") as f:
+              f.write(service.files().get_media(fileId=files[0]["id"]).execute())
+
+          print("Cookies OK")
+          PYEOF
+
+      - name: Muntar el video
+        env:
+          PROJECTE: ${{ github.event.inputs.projecte }}
+          PROJECTE_JSON: ${{ github.event.inputs.projecte_json }}
+        run: python3 -u odov_studio.py
+
+      - name: Pujar a GitHub Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 << 'PYEOF'
+          import os
+          import requests
+
+          tag = "studio_generat"
+          api = "https://api.github.com/repos/" + os.environ["REPO"] + "/releases"
+          headers = {
+              "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
+              "Accept": "application/vnd.github+json"
+          }
+
+          r = requests.get(api + "/tags/" + tag, headers=headers, timeout=60)
+
+          if r.status_code == 404:
+              r = requests.post(
+                  api,
+                  headers=headers,
+                  json={"tag_name": tag, "name": "ODOV Studio"},
+                  timeout=60
+              )
+
+          r.raise_for_status()
+          release = r.json()
+          upload_url = release["upload_url"].split("{")[0]
+
+          for nom, tipus in (("studio_final.mp4", "video/mp4"), ("studio_estat.json", "application/json")):
+              for asset in release.get("assets", []):
+                  if asset["name"] == nom:
+                      requests.delete(asset["url"], headers=headers, timeout=60).raise_for_status()
+
+              with open(os.path.expanduser("~/output/" + nom), "rb") as f:
+                  r = requests.post(
+                      upload_url + "?name=" + nom,
+                      headers={**headers, "Content-Type": tipus},
+                      data=f,
+                      timeout=900
+                  )
+
+              r.raise_for_status()
+              print("Pujat:", nom)
+
+          enllac = "https://github.com/" + os.environ["REPO"] + "/releases/download/" + tag + "/studio_final.mp4"
+          print(enllac)
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("### [Descarregar el video](" + enllac + ")\n")
+          PYEOF
