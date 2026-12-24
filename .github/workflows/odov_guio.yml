@@ -1,0 +1,96 @@
+name: ODOV Guio
+
+on:
+  workflow_dispatch:
+    inputs:
+      artista:
+        description: "Nom de l'artista o grup"
+        required: true
+        default: 'Headhunterz'
+      episodi:
+        description: "Numero d'episodi"
+        required: false
+        default: '1'
+      enllacos:
+        description: 'Enllacos de pagines que vols que llegeixi (opcional)'
+        required: false
+        default: ''
+      notes:
+        description: 'Notes o dades teves (opcional)'
+        required: false
+        default: ''
+
+concurrency:
+  group: odov-guio
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout codi
+        uses: actions/checkout@v4
+
+      - name: Instal·lar dependencies
+        run: pip install requests beautifulsoup4
+
+      - name: Generar el guio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ARTISTA: ${{ github.event.inputs.artista }}
+          EPISODI: ${{ github.event.inputs.episodi }}
+          ENLLACOS: ${{ github.event.inputs.enllacos }}
+          NOTES: ${{ github.event.inputs.notes }}
+        run: python3 -u odov_guio.py
+
+      - name: Pujar a GitHub Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 << 'PYEOF'
+          import os
+          import requests
+
+          tag = "guio_generat"
+          api = "https://api.github.com/repos/" + os.environ["REPO"] + "/releases"
+          headers = {
+              "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
+              "Accept": "application/vnd.github+json"
+          }
+
+          r = requests.get(api + "/tags/" + tag, headers=headers, timeout=60)
+
+          if r.status_code == 404:
+              r = requests.post(
+                  api,
+                  headers=headers,
+                  json={"tag_name": tag, "name": "ODOV Guio"},
+                  timeout=60
+              )
+
+          r.raise_for_status()
+          release = r.json()
+          upload_url = release["upload_url"].split("{")[0]
+
+          for nom, tipus in (("guio.md", "text/markdown"), ("guio.json", "application/json")):
+              for asset in release.get("assets", []):
+                  if asset["name"] == nom:
+                      requests.delete(asset["url"], headers=headers, timeout=60).raise_for_status()
+
+              with open(os.path.expanduser("~/output/" + nom), "rb") as f:
+                  r = requests.post(
+                      upload_url + "?name=" + nom,
+                      headers={**headers, "Content-Type": tipus},
+                      data=f,
+                      timeout=900
+                  )
+
+              r.raise_for_status()
+              print("Pujat:", nom)
+          PYEOF
