@@ -1,5 +1,5 @@
-# odov_studio.py - v1.5 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
-# Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un sol tema de musica.
+# odov_studio.py - v2.0 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un o diversos temes de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
 # Sense cap dels dos, munta el projecte de prova del final d'aquest fitxer.
@@ -23,8 +23,20 @@
 #                     follow  true (hi surt el boto de sticker_follow.png)
 #  Opcions d'un clip: t, url, v (velocitat, 0.5 = camera lenta), cx, cx2, cy (0 a 1), estira, tall (false = no moure'l)
 #
+#  UN SOL TEMA:  "musica": {"url", "drop", "bpm", "obertura"}
 #  "obertura": true  -> els plans d'abans del primer negre sonen amb el drop, i despres comenca la historia.
-#  Tots els talls cauen al pols, comptats cap enrere des del drop.
+#
+#  DIVERSOS TEMES (v2):
+#    "musica": {"temes": {"rock": {"url": "...", "drop": "3:17.4", "bpm": 150, "titol": "Rock Civilization", "any": 2007}, ...}}
+#    El pla on comenca cada tema porta  "tema": "rock".  El tema dura fins al pla que en posi un altre.
+#    Si dins del tram hi ha un pla amb "drop": true, el drop del tema cau exactament alla.
+#    Si no, el pla del tema pot portar  "entra": "drop"  (comenca amb el drop) o  "entra": "1:05"  (comenca per aquell minut, quadrat al compas).
+#    El nom del tema i l'any surten en petit els primers segons del tram.
+#
+#  "lloc": "2007 · Arnhem"     -> any i lloc en petit, a dalt de la imatge
+#  "captura": "djmag.png"      -> una captura de pantalla com a prova, en una targeta; "marca": [x0, y0, x1, y1] (0 a 1) en subratlla un tros
+#  "amb_titol": true / false   -> forca o amaga el titol de l'episodi en aquell pla
+#  Tots els talls cauen al pols de la musica que sona.
 import os, sys, json, re, glob, math, wave, shutil, subprocess
 import numpy as np
 import cv2
@@ -171,31 +183,56 @@ PLANS = CFG.get('plans') or []
 MUS = CFG.get('musica') or {}
 if not PLANS:
     fatal("el projecte no te cap pla")
-if not MUS.get('url') or MUS.get('drop') in (None, ''):
-    fatal("falta la musica: cal l'enllac i el minut del drop")
+TEMES = MUS.get('temes') or {'tema': {k: v for k, v in MUS.items() if k not in ('titol', 'any')}}
+for nom, tm in TEMES.items():
+    if not tm.get('url') or tm.get('drop') in (None, ''):
+        fatal(f"falta la musica ({nom}): cal l'enllac i el minut del drop")
 for n, p in enumerate(PLANS):
     p['n'] = n + 1
     p['dur'] = float(p.get('dur') or 3.2)
     p['text'] = '' if p.get('negre') else (p.get('text') or '').strip()
     p['epoca'] = p.get('epoca') or 'present'
     p['mode'] = p.get('mode') or 'narracio'
+    if p.get('captura'):
+        p['foto'] = p['captura']
     if not p.get('negre') and not p.get('foto'):
         if p.get('clip') in (None, ''):
             fatal(f"el pla {n + 1} no te ni clip ni foto")
         p['clip'] = llegir_clip(p['clip'], CFG.get('font'))
         if not p['clip']['url']:
             fatal(f"el pla {n + 1} demana un minut del video font, pero no hi ha cap video font")
-I_DROP = next((i for i, p in enumerate(PLANS) if p.get('drop')), None)
-if I_DROP is None:
-    tot, acc, cand = sum(p['dur'] for p in PLANS), 0.0, []
-    for i, p in enumerate(PLANS):
-        if i and not p.get('negre'):
-            cand.append((abs(acc - 0.65 * tot), i))
-        acc += p['dur']
-    if not cand:
-        fatal("calen almenys dos plans")
-    I_DROP = min(cand)[1]
-    avis(f"cap pla esta marcat com a drop: el poso al pla {I_DROP + 1}")
+if not MUS.get('temes'):                   # projecte d'un sol tema: es tradueix al sistema de trams
+    if not any(p.get('drop') for p in PLANS):
+        tot, acc, cand = sum(p['dur'] for p in PLANS), 0.0, []
+        for i, p in enumerate(PLANS):
+            if i and not p.get('negre'):
+                cand.append((abs(acc - 0.65 * tot), i))
+            acc += p['dur']
+        if not cand:
+            fatal("calen almenys dos plans")
+        PLANS[min(cand)[1]]['drop'] = True
+        avis(f"cap pla esta marcat com a drop: el poso al pla {min(cand)[1] + 1}")
+    PLANS[0]['tema'] = 'tema'
+    i_d = next(i for i, p in enumerate(PLANS) if p.get('drop'))
+    i_n = next((i for i, p in enumerate(PLANS) if p.get('negre')), None)
+    if MUS.get('obertura') and i_n and i_n < i_d:
+        PLANS[0]['entra'] = 'drop'
+        PLANS[i_n + 1]['tema'] = 'tema'
+        PLANS[i_n + 1].setdefault('fade', float(MUS.get('fade', 1.5)))
+    else:
+        PLANS[0].setdefault('fade', float(MUS.get('fade', 1.5)))
+if not PLANS[0].get('tema'):
+    fatal("el primer pla ha de dir quin tema sona (\"tema\": \"...\")")
+TRAMS = []                                 # [{tema, a, b, drop}] plans a..b-1 amb el mateix tema
+for i, p in enumerate(PLANS):
+    if p.get('tema'):
+        if p['tema'] not in TEMES:
+            fatal(f"el pla {i + 1} demana el tema '{p['tema']}', que no es a la llista: {', '.join(TEMES)}")
+        TRAMS.append({'tema': p['tema'], 'a': i})
+for k, tr in enumerate(TRAMS):
+    tr['b'] = TRAMS[k + 1]['a'] if k + 1 < len(TRAMS) else len(PLANS)
+    tr['drop'] = next((i for i in range(tr['a'], tr['b']) if PLANS[i].get('drop')), None)
+I_DROPS = {i for i, p in enumerate(PLANS) if p.get('drop')}
 
 
 # ----------------------------------------------------------------------------------------
@@ -223,12 +260,12 @@ def provar(cmd, fitxer, intents=2):
     return False
 
 
-def baixar_musica(url):
+def baixar_musica(url, k='tema'):
     """Sempre sencera: si es demana un tram, YouTube el pot tornar desplacat i el drop no cauria al lloc."""
-    out, cru_ = f"{WORK}/tema.wav", f"{WORK}/tema_yt.wav"
+    out, cru_ = f"{WORK}/{k}.wav", f"{WORK}/{k}_yt.wav"
     if os.path.exists(url):
         cru_ = url
-    elif not provar(yt_base() + ['-f', FORMAT_AUDIO, '-x', '--audio-format', 'wav', '-o', f"{WORK}/tema_yt.%(ext)s", url], cru_):
+    elif not provar(yt_base() + ['-f', FORMAT_AUDIO, '-x', '--audio-format', 'wav', '-o', f"{WORK}/{k}_yt.%(ext)s", url], cru_):
         return None
     run(['ffmpeg', '-y', '-loglevel', 'error', '-i', cru_, '-vn', '-ar', str(SR), '-ac', '2', '-c:a', 'pcm_s16le', out])
     return out
@@ -263,13 +300,7 @@ QUALITAT = {}
 # ----------------------------------------------------------------------------------------
 #  MUSICA: drop exacte i BPM real
 # ----------------------------------------------------------------------------------------
-print("Baixant la musica...", flush=True)
-WAV = baixar_musica(MUS['url'])
-if not WAV:
-    fatal("no s'ha pogut baixar la musica. Prova de renovar cookies.txt al Drive o canvia l'enllac.")
-with wave.open(WAV, 'rb') as w_:
-    TEMA = np.frombuffer(w_.readframes(w_.getnframes()), dtype='<i2').reshape(-1, 2).astype(np.float32) / 32768.0
-DUR_TEMA = len(TEMA) / SR
+TEMA = None                                # el tema que s'esta analitzant
 HOP = 96                                   # 2 ms
 
 
@@ -341,31 +372,58 @@ def mesurar_bpm(drop, bpm):
     return (float(round(q)) if abs(q - round(q)) < 0.06 else round(q, 2)), True
 
 
-MARCA, BPM_DIT = segons(MUS['drop']), float(MUS.get('bpm') or 150)
-if MARCA > DUR_TEMA - 2:
-    fatal(f"el drop marcat ({mmss(MARCA)}) queda fora del tema, que dura {mmss(DUR_TEMA)}")
-DROP, clar = ajustar_drop(MARCA) if MUS.get('ajust', True) else (MARCA, True)
-if not clar:
-    avis(f"el drop de {mmss(MARCA)} no es gaire clar: escolta'l i, si cal, corregeix el minut")
-BPM, mesurat = mesurar_bpm(DROP, BPM_DIT)
-if not mesurat:
-    avis(f"no s'ha pogut mesurar el BPM: faig servir {BPM_DIT:g}")
-POLS = 60.0 / BPM
+print("Baixant la musica...", flush=True)
+for k, (nom, tm) in enumerate(TEMES.items()):
+    if nom not in {tr['tema'] for tr in TRAMS}:
+        continue
+    de = f" ({tm.get('titol') or nom})" if MUS.get('temes') else ''
+    fw = baixar_musica(tm['url'], f"tema{k}")
+    if not fw:
+        fatal(f"no s'ha pogut baixar la musica{de}. Prova de renovar cookies.txt al Drive o canvia l'enllac.")
+    with wave.open(fw, 'rb') as w_:
+        TEMA = np.frombuffer(w_.readframes(w_.getnframes()), dtype='<i2').reshape(-1, 2).astype(np.float32) / 32768.0
+    marca, bpm_dit, dur = segons(tm['drop']), float(tm.get('bpm') or 150), len(TEMA) / SR
+    if marca > dur - 2:
+        fatal(f"el drop marcat{de} ({mmss(marca)}) queda fora del tema, que dura {mmss(dur)}")
+    drop, clar = ajustar_drop(marca) if tm.get('ajust', True) else (marca, True)
+    if not clar:
+        avis(f"el drop de {mmss(marca)}{de} no es gaire clar: escolta'l i, si cal, corregeix el minut")
+    bpm, mesurat = mesurar_bpm(drop, bpm_dit)
+    if not mesurat:
+        avis(f"no s'ha pogut mesurar el BPM{de}: faig servir {bpm_dit:g}")
+    fort = float(np.sqrt((TEMA[int(drop * SR):int((drop + 8) * SR)] ** 2).mean()))
+    tm.update(so=TEMA, marca=marca, dur=dur, drop_s=drop, bpm_dit=bpm_dit, bpm_s=bpm, pols=60.0 / bpm,
+              guany=min(4.0, 0.2 / max(fort, 1e-3)))        # tots els temes sonen igual de forts, siguin del 2006 o del 2017
+    print(f" - {tm.get('titol') or nom}: drop {mmss(marca)} -> {drop:.2f} s | {bpm:g} BPM", flush=True)
 
-pos = 0
-for i, p in enumerate(PLANS):              # cada pla dura un nombre enter de polsos
-    p['p0'] = pos
-    pos += max(1, int(round(p['dur'] / (60.0 / BPM_DIT))))
-    p['p1'] = pos
-    p['f0'], p['f1'] = int(round(p['p0'] * POLS * FPS)), int(round(pos * POLS * FPS))
-    p['t0'], p['t1'] = p['p0'] * POLS, pos * POLS
+t_ = 0.0
+for tr in TRAMS:                           # cada pla dura un nombre enter de polsos del tema que sona
+    tm = TEMES[tr['tema']]
+    tr['t0'], n_ = t_, 0
+    for p in PLANS[tr['a']:tr['b']]:
+        p['t0'] = t_ + n_ * tm['pols']
+        n_ += max(1, int(round(p['dur'] / (60.0 / tm['bpm_dit']))))
+        p['t1'] = t_ + n_ * tm['pols']
+    t_ += n_ * tm['pols']
+    tr['t1'] = t_
+    ent = PLANS[tr['a']].get('entra')
+    if tr['drop'] is not None:             # segon del tema on comenca el tram
+        tr['m0'] = tm['drop_s'] - (PLANS[tr['drop']]['t0'] - tr['t0'])
+    elif ent in (None, '', 'drop'):
+        tr['m0'] = tm['drop_s']
+    else:                                  # al compas (4 polsos) mes proper al minut demanat
+        tr['m0'] = tm['drop_s'] + 4 * tm['pols'] * round((segons(ent) - tm['drop_s']) / (4 * tm['pols']))
+        while tr['m0'] < 0:
+            tr['m0'] += 4 * tm['pols']
+for p in PLANS:
+    p['f0'], p['f1'] = int(round(p['t0'] * FPS)), int(round(p['t1'] * FPS))
     p['dur'] = (p['f1'] - p['f0']) / FPS
-TOTAL, T_DROP = PLANS[-1]['f1'] / FPS, PLANS[I_DROP]['t0']
-print(f"Drop {mmss(MARCA)} -> {DROP:.2f} s | {BPM:g} BPM | {len(PLANS)} plans, {TOTAL:.1f} s, drop al segon {T_DROP:.1f}", flush=True)
+TOTAL = PLANS[-1]['f1'] / FPS
+print(f"{len(PLANS)} plans, {TOTAL:.1f} s, {len(TRAMS)} trams de musica, drops al segon " + (', '.join('%.1f' % PLANS[i]['t0'] for i in sorted(I_DROPS)) or '-'), flush=True)
 
 
 # ----------------------------------------------------------------------------------------
-#  AUDIO: un sol tema, amb obertura opcional i cues als negres
+#  AUDIO: un tram per tema, tall net al pols i cues als negres i als canvis de tema
 # ----------------------------------------------------------------------------------------
 def rampa(x, entra, surt):
     x = x.copy()
@@ -377,10 +435,10 @@ def rampa(x, entra, surt):
     return x
 
 
-def cua(fi, durada, vol):
+def cua(so, fi, durada, vol):
     """Ressonancia curta del tema quan es talla, perque el negre no soni a error."""
     n = int(durada * SR)
-    src = TEMA[max(0, int((fi - 0.25) * SR)):int(fi * SR)]
+    src = so[max(0, int((fi - 0.25) * SR)):max(0, int(fi * SR))]
     if len(src) < 1000:
         return np.zeros((n, 2), np.float32)
     ir = rng.normal(size=(n, 2)) * np.exp(-np.arange(n) / SR * 5.5)[:, None]
@@ -399,34 +457,46 @@ def posar(x, at):
         MIX[i:i + n] += x[:n]
 
 
-blocs, ini = [], None                      # trams seguits sense negre
-for i, p in enumerate(PLANS):
-    if p.get('negre'):
-        if ini is not None:
-            blocs.append((ini, i))
+for k, tr in enumerate(TRAMS):
+    tm, blocs, ini = TEMES[tr['tema']], [], None
+    nom_t = f" ({tm.get('titol') or tr['tema']})" if MUS.get('temes') else ''
+    so = tm['so'] * tm['guany']
+    for i in range(tr['a'], tr['b'] + 1):      # trossos seguits sense negre
+        if i == tr['b'] or PLANS[i].get('negre'):
+            if ini is not None:
+                blocs.append((ini, i))
+            ini = None
+        elif ini is None:
+            ini = i
+    for a, b in blocs:
+        t0, t1 = PLANS[a]['t0'], PLANS[b - 1]['t1']
+        m0, entra = tr['m0'] + t0 - tr['t0'], 0.02
+        if a in I_DROPS or (a == tr['a'] and abs(m0 - tm['drop_s']) < 0.01):
+            entra = 0.003
+        if a == tr['a'] and PLANS[a].get('fade') is not None:
+            entra = float(PLANS[a]['fade'])
+        if m0 < 0:
+            avis(f"el tema{nom_t} no te prou musica abans del drop: {-m0:.1f} s queden en silenci")
+            t0, m0 = t0 - m0, 0.0
+        if m0 + t1 - t0 > tm['dur'] + 0.05:
+            avis(f"el tema{nom_t} s'acaba abans que el seu tram")
+        posar(rampa(so[int(m0 * SR):int((m0 + t1 - t0) * SR)], entra, 0.6 if b == len(PLANS) else 0.01), t0)
+        if b < len(PLANS):
+            if PLANS[b].get('negre'):
+                d, abans = PLANS[b]['t1'] - PLANS[b]['t0'], b + 1 in I_DROPS
+                posar(cua(so, m0 + t1 - t0, d if abans else max(d, 1.0), 0.35 if abans else 0.5), t1)
+            else:                              # canvi de tema: la ressonancia del vell lliga amb l'entrada del nou
+                posar(cua(so, m0 + t1 - t0, 1.2, 0.4), t1)
+nivell = np.sqrt((MIX[:len(MIX) // 4800 * 4800].reshape(-1, 9600) ** 2).mean(axis=1))      # un valor cada 0,1 s
+buits, ini = [], None
+for i, x in enumerate(np.append(nivell < 0.02 * np.percentile(nivell, 90), False)):
+    ini = i if x and ini is None else ini
+    if not x and ini is not None:
+        if i - ini >= 7:
+            buits.append((ini / 10, i / 10))
         ini = None
-    elif ini is None:
-        ini = i
-if ini is not None:
-    blocs.append((ini, len(PLANS)))
-obertura = bool(MUS.get('obertura')) and len(blocs) > 1 and blocs[0][1] <= I_DROP
-falta = 0.0
-for k, (a, b) in enumerate(blocs):
-    t0, t1 = PLANS[a]['t0'], PLANS[b - 1]['t1']
-    m0 = DROP + t0 if (obertura and k == 0) else DROP - T_DROP + t0
-    if m0 < 0:
-        falta = max(falta, -m0)
-        t0, m0 = t0 - m0, 0.0
-    primer = k == (1 if obertura else 0)
-    entra = 0.003 if a == I_DROP or (obertura and k == 0) else (float(MUS.get('fade', 1.5)) if primer else 0.02)
-    posar(rampa(TEMA[int(m0 * SR):int((m0 + t1 - t0) * SR)], entra, 0.6 if b == len(PLANS) else 0.01), t0)
-    if b < len(PLANS):
-        d = PLANS[b]['t1'] - PLANS[b]['t0']
-        posar(cua(m0 + t1 - t0, d if b + 1 == I_DROP else max(d, 1.0), 0.35 if b + 1 == I_DROP else 0.5), t1)
-if falta:
-    avis(f"el tema no te prou musica abans del drop: {falta:.1f} s de l'inici queden en silenci")
-if DROP + TOTAL - T_DROP > DUR_TEMA:
-    avis("el tema s'acaba abans que el video")
+for a, b in buits:
+    avis(f"gairebe no se sent res entre el segon {a:.1f} i el {b:.1f}")
 with wave.open(f"{WORK}/mix.wav", 'wb') as w_:
     w_.setnchannels(2)
     w_.setsampwidth(2)
@@ -552,6 +622,28 @@ def preparar_clip(p, k):
     p['cy'] = c.get('cy') if c.get('cy') is not None else (p['cara'][1] if p['cara'] else 0.5)
 
 
+def fer_targeta(p, a):
+    """Captura de pantalla dins d'una targeta amb les puntes rodones, ombra i, si cal, un subratllat blau."""
+    k = min(900 / a.shape[1], 760 / a.shape[0])
+    w, h = int(a.shape[1] * k), int(a.shape[0] * k)
+    if k > 1.6:
+        avis(f"pla {p['n']}: la captura es petita ({a.shape[1]}x{a.shape[0]}) i es veura borrosa")
+    im = Image.fromarray(cv2.cvtColor(cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_CUBIC), cv2.COLOR_BGR2RGB)).convert('RGBA')
+    ms = Image.new('L', (w * 2, h * 2), 0)
+    ImageDraw.Draw(ms).rounded_rectangle((0, 0, w * 2 - 1, h * 2 - 1), 44, fill=255)
+    im.putalpha(ms.resize((w, h), Image.LANCZOS))
+    x, y = (W - w) // 2, 760 - h // 2
+    L = Image.new('RGBA', (W, H))
+    om = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(om).rounded_rectangle((x, y + 14, x + w, y + h + 14), 22, fill=210)
+    L.putalpha(om.filter(ImageFilter.GaussianBlur(28)))
+    L.alpha_composite(im, (x, y))
+    p['targeta'] = np.array(L)
+    if p.get('marca'):
+        a0, b0, a1, b1 = (float(v) for v in p['marca'])
+        p['ratlla'] = [int(x + a0 * w), int(y + b1 * h) + 6, int(x + a1 * w)]
+
+
 def preparar_foto(p, k):
     f = p['foto']
     if str(f).startswith('http'):
@@ -577,6 +669,9 @@ def preparar_foto(p, k):
     p['imatge'], p['mida'] = a, (a.shape[1], a.shape[0])
     p['cx'] = p['cx2'] = p['cara'][0] if p['cara'] else 0.5
     p['cy'] = p['cara'][1] if p['cara'] else 0.5
+    if p.get('captura'):
+        p['cara'] = None
+        fer_targeta(p, a)
 
 
 print("Preparant clips...", flush=True)
@@ -588,7 +683,9 @@ for k, p in enumerate(PLANS):
     if 'mida' not in p:
         continue
     vertical = p['mida'][0] / p['mida'][1] < 0.7
-    p['ple'] = (p.get('enquadrament') == 'ple') if p.get('enquadrament') else (vertical or k == I_DROP)
+    p['ple'] = (p.get('enquadrament') == 'ple') if p.get('enquadrament') else (vertical or k in I_DROPS)
+    if 'targeta' in p:
+        continue
     amp = max(W / p['mida'][0], (H if p['ple'] else AMPLE_H) / p['mida'][1])
     if amp > 2.2 and p['epoca'] != 'arxiu':
         avis(f"pla {p['n']}: l'original es petit ({p['mida'][0]:.0f}x{p['mida'][1]:.0f}) i es veura tou; busca'l en mes qualitat o posa-hi epoca arxiu")
@@ -598,7 +695,7 @@ if not bons:
 for k, p in enumerate(PLANS):              # un clip que falla no deixa mai la pantalla en negre
     if not p.get('negre') and 'mida' not in p:
         q = min(bons, key=lambda q: (abs(q['n'] - p['n']), q['n']))
-        for c in ('video', 'imatge', 'mida', 'cara', 'cx', 'cx2', 'cy', 'ple'):
+        for c in ('video', 'imatge', 'mida', 'cara', 'cx', 'cx2', 'cy', 'ple', 'targeta', 'ratlla'):
             if c in q:
                 p[c] = q[c]
         avis(f"pla {p['n']}: hi poso la imatge del pla {q['n']}")
@@ -732,7 +829,7 @@ for p in PLANS:                                        # lloc del text: lluny de
     if not p['text']:
         p['capes'] = []
         continue
-    nom = p.get('pos')
+    nom = p.get('pos') or ('baix' if 'targeta' in p else None)
     if nom not in POS:
         ordre = ['centre', 'baix', 'dalt'] if p['mode'] in ('impacte', 'dada') else ['baix', 'dalt', 'centre']
         if len(ultimes) >= 2 and ultimes[-1] == ultimes[-2] == ordre[0]:
@@ -783,9 +880,25 @@ def cobrir(a, w, h, cx, cy, z):
                           borderMode=cv2.BORDER_REPLICATE)
 
 
+def quadre_captura(p, a, f, nf):
+    b = cv2.resize(cobrir(a, 108, 192, .5, .5, 1.2), (54, 96), interpolation=cv2.INTER_AREA)
+    im = cv2.convertScaleAbs(cv2.resize(cv2.GaussianBlur(b, (0, 0), 6), (W, H), interpolation=cv2.INTER_CUBIC), alpha=.22)
+    im = cv2.multiply(im, VINYETA, scale=1 / 255)
+    L = p['targeta']
+    if p.get('ratlla'):                    # el subratllat es dibuixa d'esquerra a dreta
+        u = min(1.0, max(0.0, (f / FPS - .5) / .35))
+        if u > 0:
+            x0, y, x1 = p['ratlla']
+            L = L.copy()
+            L[y:y + 9, x0:int(x0 + (x1 - x0) * (1 - (1 - u) ** 2)) + 1] = BLAU + (255,)
+    return posar_capa(im, L, min(1.0, .35 + f / 6), .97 + .05 * f / nf)
+
+
 def quadre(p, a, f, nf):
+    if 'targeta' in p:
+        return quadre_captura(p, a, f, nf)
     u = f / nf
-    z = 1.02 + (0.12 if p is PLANS[I_DROP] else 0.06) * u
+    z = 1.02 + (0.12 if p.get('drop') else 0.06) * u
     if p['epoca'] == 'present':
         z += 0.09 * max(0, 1 - f / 6) ** 2             # petit cop de zoom a cada tall
     cx, cy, ep = p['cx'] + (p['cx2'] - p['cx']) * u, p['cy'], p['epoca']
@@ -882,6 +995,37 @@ if any(p.get('follow') for p in PLANS):
         avis("no trobo sticker_follow.png a l'arrel: el final surt sense el boto")
 fi_obertura = next((i for i, p in enumerate(PLANS) if p.get('negre')), 1)
 
+
+def etiqueta_lloc(p, y):
+    """'2007 · Arnhem': l'any en blau i el lloc en blanc, centrat"""
+    any_, _, lloc = (x.strip() for x in str(p['lloc']).upper().partition('·'))
+    f = lletra('Bold', 40)
+    trossos = [(any_, BLAU)] + ([('  ' + lloc, BLANC)] if lloc else [])
+    x = W / 2 - sum(f.getlength(t) for t, _ in trossos) / 2
+    items = []
+    for t, c in trossos:
+        items.append((t, f, x, y, c, 'lm'))
+        x += f.getlength(t)
+    return capa(items)
+
+
+def etiqueta_tema(tm):
+    """Nota musical + titol + any, en petit, a baix a l'esquerra"""
+    y, t = LOGO_CY - 46, str(tm['titol']) + (f"  {tm['any']}" if tm.get('any') else '')
+    L = Image.fromarray(capa([(t, lletra('Bold', 32), 98, y, (240, 244, 248), 'lm')]))
+    nota = Image.new('RGBA', (96, 120))
+    d = ImageDraw.Draw(nota)
+    d.ellipse((6, 76, 46, 108), fill=BLAU + (255,))
+    d.rectangle((38, 14, 46, 92), fill=BLAU + (255,))
+    d.polygon([(46, 14), (84, 40), (84, 62), (46, 38)], fill=BLAU + (255,))
+    nota = nota.resize((26, 33), Image.LANCZOS)
+    L.alpha_composite(nota, (64, y - 18))
+    return np.array(L)
+
+
+for tr in TRAMS:
+    tr['capa'] = etiqueta_tema(TEMES[tr['tema']]) if TEMES[tr['tema']].get('titol') else None
+
 print("Renderitzant...", flush=True)
 enc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
                         '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium',
@@ -893,7 +1037,9 @@ for i, p in enumerate(PLANS):
     print(f" - pla {p['n']}/{len(PLANS)} ({p['t0']:.1f} s)", flush=True)
     buit = p.get('negre') or 'mida' not in p
     font_ = None if buit else fotogrames(p, nf)
-    with_titol = TITOL is not None and (i < min(fi_obertura, 2) or i == len(PLANS) - 1)
+    with_titol = TITOL is not None and p.get('amb_titol', i < min(fi_obertura, 2) or i == len(PLANS) - 1)
+    tram = next(tr for tr in TRAMS if tr['a'] <= i < tr['b'])
+    y_lloc = 402 if with_titol else 330
     ultim_net = None
     for f in range(nf):
         t = f / FPS
@@ -903,14 +1049,22 @@ for i, p in enumerate(PLANS):
             im = quadre(p, next(font_), f, nf)
             if p.get('trans') == 'fosa' and anterior is not None and f < 15:
                 im = cv2.addWeighted(anterior, 1 - f / 15, im, f / 15, 0)
-            if i == I_DROP and f < 7:                  # flaix: nomes al drop
+            if i in I_DROPS and f < 7:                 # flaix: nomes als drops
                 im = cv2.addWeighted(im, f / 7, np.full_like(im, 255), 1 - f / 7, 0)
             ultim_net = im
             im = amb_gra(im, p['f0'] + f, p['epoca'])
             if p.get('illus'):
                 if 'ill' not in p:
-                    p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Medium', 24), W / 2, 400, (235, 240, 245), 'mm')])
+                    p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Medium', 24), W / 2, y_lloc + 50 if p.get('lloc') else 400, (235, 240, 245), 'mm')])
                 im = posar_capa(im, p['ill'])
+            if p.get('lloc'):
+                if 'llc' not in p:
+                    p['llc'] = etiqueta_lloc(p, y_lloc)
+                im = posar_capa(im, p['llc'], min(1.0, .3 + t / .3))
+            if tram['capa'] is not None:
+                q = p['t0'] - tram['t0'] + t               # surt els primers 4 s de cada tema
+                if q < 4.0:
+                    im = posar_capa(im, tram['capa'], .95 * min(1.0, q / .3, (4.0 - q) / .4))
             if p.get('follow') and FOLLOW is not None and t >= .5:
                 u = min(1.0, (t - .5) / .18)               # entra de cop i despres fa un batec cada 0,8 s
                 im = posar_capa(im, FOLLOW, u, (.8 + .2 * u) if u < 1 else 1 + .045 * max(0.0, 1 - ((t - .5) % .8) / .25))
@@ -959,7 +1113,9 @@ for _ in range(3):
 run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f"{WORK}/video.mp4", '-i', son, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
      '-c:a', 'aac', '-b:a', '320k', '-ar', str(SR), '-t', f"{TOTAL:.3f}", '-movflags', '+faststart', FINAL])
 info = [f"{TOTAL:.1f} s, {len(PLANS)} plans, {os.path.getsize(FINAL) / 1048576:.0f} MB",
-        f"Drop al segon {T_DROP:.2f} del video = {mmss(DROP)} del tema (tu havies marcat {mmss(MARCA)})", f"{BPM:g} BPM"]
+        *(f"{TEMES[tr['tema']].get('titol') or 'Tema'}: del segon {tr['t0']:.1f} al {tr['t1']:.1f}, {TEMES[tr['tema']]['bpm_s']:g} BPM" +
+          (f", drop al {PLANS[tr['drop']]['t0']:.2f} = {mmss(TEMES[tr['tema']]['drop_s'])} del tema (marcat {mmss(TEMES[tr['tema']]['marca'])})"
+           if tr['drop'] is not None else f", comenca pel {mmss(tr['m0'])} del tema") for tr in TRAMS)]
 print("\nVIDEO FET:", ' | '.join(info))
 for a in AVISOS:
     print(" - AVIS:", a)
