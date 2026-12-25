@@ -1,6 +1,6 @@
 {
  "data": "2026-12-25",
- "generat": "2026-12-25T13:58:39+00:00",
+ "generat": "2026-12-25T18:41:15+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
@@ -43,7 +43,7 @@
    "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-a-minor-skies-cover-art-c86554bd.webp"
   },
   {
-   "titol": "A Minor Skies",
+   "titol": "Can't Stop me Now",
    "artistes": [
     "The Elusive"
    ],
@@ -53,17 +53,17 @@
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/a-minor-skies",
-   "spotify_id": "2aZbcYBN6OrSWsIKSSeyfd",
-   "spotify_url": "https://open.spotify.com/track/2aZbcYBN6OrSWsIKSSeyfd",
+   "hdrr_url": "https://www.hdrr.info/tracks/can-t-stop-me-now-2",
+   "spotify_id": "5TAu8li0KuNFXCbGcWKawQ",
+   "spotify_url": "https://open.spotify.com/track/5TAu8li0KuNFXCbGcWKawQ",
    "popularitat_hdrr": 0,
-   "isrc": "QTAJK2614298",
-   "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-a-minor-skies-cover-art-c86554bd.webp"
+   "isrc": "QTAJK2614299",
+   "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-can-t-stop-me-now-cover-art-c86554bd.webp"
   },
   {
-   "titol": "Starships - Hardstyle",
+   "titol": "Wide Awake",
    "artistes": [
-    "DJKyzen"
+    "The Elusive"
    ],
    "genere": "Hardstyle",
    "data": "2026-12-25",
@@ -71,12 +71,12 @@
    "motius": [],
    "versio": false,
    "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/starships-hardstyle",
-   "spotify_id": "6vezwDXtW1DShEAtFytKPX",
-   "spotify_url": "https://open.spotify.com/track/6vezwDXtW1DShEAtFytKPX",
+   "hdrr_url": "https://www.hdrr.info/tracks/wide-awake-15",
+   "spotify_id": "6Pr4Pyr5ypY29vwD1CLi2D",
+   "spotify_url": "https://open.spotify.com/track/6Pr4Pyr5ypY29vwD1CLi2D",
    "popularitat_hdrr": 0,
-   "isrc": "FRIDO2618630",
-   "portada": "https://www.hdrr.info/media/img/covers/480/djkyzen-starships-hardstyle-cover-art-e1d6692a.webp"
+   "isrc": "QTAJK2614310",
+   "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-wide-awake-cover-art-c86554bd.webp"
   }
  ],
  "tots": [
@@ -415,22 +415,6 @@
  ],
  "resta": [
   {
-   "titol": "Can't Stop me Now",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Can't Stop me Now",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
    "titol": "Fire of the Dragon",
    "artistes": [
     "The Elusive"
@@ -605,8 +589,8 @@
  ],
  "estadistiques": {
   "llegits": 60,
-  "del_dia": 26,
-  "despres_filtre": 26,
+  "del_dia": 24,
+  "despres_filtre": 24,
   "artistes_top100": 143,
   "temes_chart_propi": 16
  },
