@@ -1,5 +1,6 @@
-# odov_clips.py - v1 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
+# Amb un tram, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops. No fa servir Gemini: no costa res.
 #
 #  VIDEOS   un per linia o separats per ;    nom | enllac | tram(opcional, 10:00-12:30)
@@ -12,20 +13,26 @@ from PIL import Image, ImageDraw, ImageFont
 
 PROJECTES = {'headhunterz': {
     'videos': [
-        ('qlimax2019_recap', 'https://www.youtube.com/watch?v=4pSDhXUrIlQ', ''),
-        ('qlimax2019_set', 'https://www.youtube.com/watch?v=TY9MVXs-3XI', ''),
-        ('qlimax2003', 'https://youtu.be/-LMT0B2hJNQ', ''),
-        ('defqon2016_legends', 'https://www.youtube.com/watch?v=Ic8NFI96f58', ''),
-        ('defqon2016_cabina', 'https://www.youtube.com/watch?v=y4osVSIls8o', ''),
-        ('defqon2017_anunci', 'https://www.youtube.com/watch?v=KxQJd8YTbMo', ''),
-        ('ziggo2017', 'https://youtu.be/bZkK1DgipzQ', ''),
-        ('tilburg2023', 'https://www.youtube.com/watch?v=bhFULuCQr_A', ''),
-        ('sydney2025_a', 'https://youtube.com/shorts/QaN55A4yWYI', ''),
-        ('sydney2025_b', 'https://www.youtube.com/shorts/PmoJg_qJCbc', ''),
-        ('projectone2026', 'https://youtu.be/0IIjOpc7S2Y', '')],
-    'cerques': ['Headhunterz Qlimax 2007 live', 'Headhunterz Vlogs From Within', 'Headhunterz old studio interview',
-                'Headhunterz leaving hardstyle 2014', 'Headhunterz EPIK 2025 Sydney mystery guest'],
-    'musica': ['Headhunterz Rock Civilization original mix']}}
+        ('q2019_', 'https://www.youtube.com/watch?v=4pSDhXUrIlQ', '0:40-3:24'),
+        ('q2003_a', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '2:30-4:30'),
+        ('q2003_b', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '42:00-43:10'),
+        ('q2003_c', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '49:00-49:50'),
+        ('q2003_d', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '1:12:20-1:13:30'),
+        ('q2003_e', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '1:19:00-1:19:50'),
+        ('q2003_f', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '1:29:00-1:29:35'),
+        ('q2007_', 'https://www.youtube.com/watch?v=MWciz2FI72E', '0:00-4:00'),
+        ('vlog2016_', 'https://www.youtube.com/watch?v=RlrVxYvgnzc', '0:50-5:58'),
+        ('d2016_a', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '6:45-8:45'),
+        ('d2016_b', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '10:00-11:00'),
+        ('d2016_c', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '13:30-14:45'),
+        ('d2016_d', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '39:45-41:30'),
+        ('d2016_e', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '47:45-49:00'),
+        ('d2016_f', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '1:06:45-1:08:14'),
+        ('ziggo_', 'https://www.youtube.com/watch?v=bZkK1DgipzQ', '0:00-6:14'),
+        ('p1_', 'https://www.youtube.com/watch?v=0IIjOpc7S2Y', '0:00-2:36'),
+        ('epik_', 'https://www.youtube.com/watch?v=ygO7p4fM7Gg', '9:40-10:40')],
+    'cerques': [],
+    'musica': []}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
@@ -35,7 +42,7 @@ os.makedirs(WORK, exist_ok=True)
 CLIENTS = ['', 'youtube:player_client=default,web_safari', 'youtube:player_client=tv,web_safari,mweb']
 MAX_DUR = 2 * 3600 + 900
 COLS, FILES, CW, CH = 5, 8, 320, 180
-AVISOS, INDEX, MUSICA = [], [], []
+AVISOS, INDEX, MUSICA, ESCENES = [], [], [], {}
 
 
 def segons(v):
@@ -130,6 +137,50 @@ def lamines(nom, fitxer, a, b, titol):
     return noms, pas
 
 
+def escenes(nom, fitxer, a, b, titol):
+    """Una imatge per escena (sense canvis de camera a dins), amb el segon exacte d'inici i la durada."""
+    try:
+        from scenedetect import detect, ContentDetector
+    except ImportError:
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'opencv-python-headless==4.11.0.86', 'scenedetect-headless'], check=True)
+        from scenedetect import detect, ContentDetector
+    tros = f"{WORK}/{nom}_tros.mp4"
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{a:.2f}', '-t', f'{b - a:.2f}', '-i', fitxer, '-an', '-c:v', 'libx264',
+                    '-preset', 'ultrafast', '-crf', '20', tros], check=True)
+    ll = detect(tros, ContentDetector(threshold=24.0, min_scene_len=6))
+    seg = lambda x: x.seconds if hasattr(x, 'seconds') else x.get_seconds()
+    esc = [(seg(x), seg(y)) for x, y in ll] or [(0.0, b - a)]
+    out = []
+    for x, y in esc:                                   # les escenes llargues es parteixen perque es vegi com evolucionen
+        n = max(1, math.ceil((y - x) / 6))
+        out += [(x + (y - x) * i / n, x + (y - x) * (i + 1) / n, i, y - x) for i in range(n)]
+    out = [e for e in out if e[1] - e[0] >= 0.7]
+    font, gran, noms, per = ImageFont.load_default(18), ImageFont.load_default(24), [], COLS * FILES
+    for k in range(0, len(out), per):
+        grup = out[k:k + per]
+        im = Image.new('RGB', (COLS * CW, 40 + math.ceil(len(grup) / COLS) * CH), 'black')
+        dr = ImageDraw.Draw(im)
+        dr.text((8, 5), f"{nom} | {titol[:70]} | ESCENES: inici +durada", font=gran, fill='white')
+        for i, (x, y, part, tot) in enumerate(grup):
+            f = f"{WORK}/e.jpg"
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{(x + y) / 2:.2f}', '-i', tros, '-frames:v', '1', '-vf',
+                            f"scale={CW}:{CH}:force_original_aspect_ratio=decrease,pad={CW}:{CH}:(ow-iw)/2:(oh-ih)/2", '-q:v', '3', f])
+            px, py = i % COLS * CW, 40 + i // COLS * CH
+            if os.path.exists(f):
+                im.paste(Image.open(f), (px, py))
+                os.remove(f)
+            s_ = a + x
+            t = f"{int(s_ // 60)}:{s_ % 60:04.1f} +{y - x:.1f}" + (f" ({part + 1})" if tot > 6 else '')
+            dr.rectangle((px, py, px + 12 + 10 * len(t), py + 23), fill='black')
+            dr.text((px + 5, py + 1), t, font=font, fill='yellow')
+        n = f"{nom}_{k // per + 1:02d}.jpg"
+        im.save(f"{OUT}/{n}", quality=82)
+        noms.append(n)
+    ESCENES[nom] = [[round(a + x, 2), round(y - x, 2)] for x, y in esc]
+    os.remove(tros)
+    return noms, 0
+
+
 def drops(fitxer):
     """Moments on els greus tornen de cop despres d'una part tranquil·la, de mes a menys forts."""
     wav = f"{WORK}/tema.wav"
@@ -168,7 +219,7 @@ for q in cerques:
         print(f"cerca '{q}': {t} {u}", flush=True)
         videos.append((f"c_{base}_{i + 1}", u, ''))
 
-vistos = set()
+vistos, BAIXATS = set(), {}
 for nom, url, tram in videos:
     nom = re.sub(r'[^A-Za-z0-9_-]', '_', nom)
     print(f"{nom}: {url}", flush=True)
@@ -186,12 +237,12 @@ for nom, url, tram in videos:
     if b - a > MAX_DUR or b <= a:
         avis(f"{nom}: tram massa llarg o incorrecte")
         continue
-    f, err = baixar(url, f"{WORK}/{nom}.%(ext)s", 'bv*[height<=360]/bv*[width<=360]/b[height<=360]/wv*/w')
+    f, err = (BAIXATS[url], '') if url in BAIXATS else baixar(url, f"{WORK}/{nom}.%(ext)s", 'bv*[height<=360]/bv*[width<=360]/b[height<=360]/wv*/w')
     if not f:
         avis(f"{nom}: no s'ha pogut baixar ({err})")
         continue
-    noms, pas = lamines(nom, f, a, b, d['titol'])
-    os.remove(f)
+    noms, pas = (escenes if tram else lamines)(nom, f, a, b, d['titol'])
+    BAIXATS[url] = f                                   # un altre tram del mateix video no el torna a baixar
     if not noms:
         avis(f"{nom}: s'ha baixat pero no se n'ha pogut treure cap fotograma")
         continue
@@ -210,7 +261,7 @@ for t in temes:
     MUSICA.append({'tema': t, 'url': url, 'titol': d['titol'], 'canal': d['canal'], 'dur': dur, 'drops': dd})
 
 with open(f"{OUT}/clips.json", 'w', encoding='utf-8') as fh:
-    json.dump({'versio': 1, 'artista': ARTISTA, 'videos': INDEX, 'musica': MUSICA, 'avisos': AVISOS}, fh, ensure_ascii=False, indent=1)
+    json.dump({'versio': 1, 'artista': ARTISTA, 'videos': INDEX, 'escenes': ESCENES, 'musica': MUSICA, 'avisos': AVISOS}, fh, ensure_ascii=False, indent=1)
 md = [f"# Clips candidats · {ARTISTA}", '', '| Nom | Video | Durada | Qualitat |', '| --- | --- | --- | --- |']
 md += [f"| {v['nom']} | [{v['titol'].replace('|', '/')}]({v['url']}) | {mmss(v['dur'])} | {v['qualitat']}p |" for v in INDEX]
 for m in MUSICA:
