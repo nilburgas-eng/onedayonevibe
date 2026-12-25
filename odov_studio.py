@@ -1,11 +1,11 @@
-# odov_studio.py - v1.3 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v1.4 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un sol tema de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
 # Sense cap dels dos, munta el projecte de prova del final d'aquest fitxer.
 #
 #  {
-#    "titol":  "HARD STORIES",
+#    "titol":  "HARD STORIES #1", "artista": "HEADHUNTERZ",       <- petit, a l'obertura i al final
 #    "font":   "https://youtu.be/XXXX",                       <- video font d'on surten els clips (opcional)
 #    "musica": {"url": "...", "drop": "2:22", "bpm": 150, "obertura": true},
 #    "plans": [
@@ -19,6 +19,7 @@
 #  Opcions d'un pla:  mode  narracio | impacte | dada | cita (amb "autor")      pos  dalt | centre | baix
 #                     epoca present | passat | arxiu                            trans  tall | fosa
 #                     enquadrament  ample | ple                                 illus  true (Illustrative footage)
+#                     source  "DJ Mag" (surt petit a baix a l'esquerra)           lletra  mida maxima del text (p. ex. 130)
 #  Opcions d'un clip: t, url, v (velocitat, 0.5 = camera lenta), cx, cx2, cy (0 a 1), estira, tall (false = no moure'l)
 #
 #  "obertura": true  -> els plans d'abans del primer negre sonen amb el drop, i despres comenca la historia.
@@ -697,7 +698,7 @@ def fer_text(p, cy):
         blocs_ = [maquetar(gran, 330, w_max, 1), maquetar(petit, 76, w_max, 2)]
     elif mode in ('impacte', 'dada'):
         curt = len(p['text'].replace('*', '')) <= 8
-        blocs_ = [maquetar(p['text'], 300 if curt else 190, w_max, 3)]
+        blocs_ = [maquetar(p['text'], p.get('lletra') or (300 if curt else 190), w_max, 3)]
     else:
         blocs_ = [maquetar(p['text'], 78 if mode == 'cita' else 96, w_max, 3)]
     alt = sum(m * 1.12 * len(ls) for m, ls in blocs_) + (56 if p.get('autor') else 0)
@@ -858,7 +859,8 @@ if os.path.exists('logo.png'):
     LOGO = np.array(LOGO)
 else:
     avis("no hi ha logo.png a l'arrel: el video surt sense marca d'aigua")
-TITOL = capa([(CFG['titol'], lletra('ExtraBold', 46), W / 2, 300, BLANC, 'mm')]) if CFG.get('titol') else None
+TITOL = capa([(CFG['titol'], lletra('ExtraBold', 46), W / 2, 285, BLANC, 'mm')] +
+             ([(CFG['artista'].upper(), lletra('ExtraBold', 38), W / 2, 338, BLAU, 'mm')] if CFG.get('artista') else [])) if CFG.get('titol') else None
 fi_obertura = next((i for i, p in enumerate(PLANS) if p.get('negre')), 1)
 
 print("Renderitzant...", flush=True)
@@ -890,6 +892,10 @@ for i, p in enumerate(PLANS):
                 if 'ill' not in p:
                     p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Medium', 24), W / 2, 372, (235, 240, 245), 'mm')])
                 im = posar_capa(im, p['ill'])
+            if p.get('source'):
+                if 'src' not in p:
+                    p['src'] = capa([('Source: ' + p['source'], lletra('Medium', 27), 64, LOGO_CY, (235, 240, 245), 'lm')])
+                im = posar_capa(im, p['src'], .9)
         for tipus, t1, L in p['capes']:
             if tipus == 'fix':
                 im = posar_capa(im, L)
