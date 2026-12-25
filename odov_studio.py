@@ -1,4 +1,4 @@
-# odov_studio.py - v1.4 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v1.5 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un sol tema de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
@@ -20,6 +20,7 @@
 #                     epoca present | passat | arxiu                            trans  tall | fosa
 #                     enquadrament  ample | ple                                 illus  true (Illustrative footage)
 #                     source  "DJ Mag" (surt petit a baix a l'esquerra)           lletra  mida maxima del text (p. ex. 130)
+#                     follow  true (hi surt el boto de sticker_follow.png)
 #  Opcions d'un clip: t, url, v (velocitat, 0.5 = camera lenta), cx, cx2, cy (0 a 1), estira, tall (false = no moure'l)
 #
 #  "obertura": true  -> els plans d'abans del primer negre sonen amb el drop, i despres comenca la historia.
@@ -861,6 +862,24 @@ else:
     avis("no hi ha logo.png a l'arrel: el video surt sense marca d'aigua")
 TITOL = capa([(CFG['titol'], lletra('ExtraBold', 46), W / 2, 285, BLANC, 'mm')] +
              ([(CFG['artista'].upper(), lletra('ExtraBold', 38), W / 2, 338, BLAU, 'mm')] if CFG.get('artista') else [])) if CFG.get('titol') else None
+FOLLOW = None
+if any(p.get('follow') for p in PLANS):
+    fs = [x for x in os.listdir('.') if x.lower() == 'sticker_follow.png']
+    if fs:
+        st = Image.open(fs[0]).convert('RGBA')
+        al = np.asarray(st.getchannel('A')) > 60
+        mig = al[:, int(st.width * .45):int(st.width * .55)].any(1)       # columna central: emblema, buit i boto
+        y0 = np.where(al.any(1))[0][0]
+        while y0 < st.height - 1 and mig[y0:y0 + 6].any():                # salta l'emblema: el logo ja surt a sota
+            y0 += 1
+        st = st.crop((0, int(y0), st.width, int(np.where(al.any(1))[0][-1]) + 1))
+        st = st.resize((980, round(st.height * 980 / st.width)), Image.LANCZOS)
+        FOLLOW = Image.new('RGBA', (W, H))
+        FOLLOW.alpha_composite(st, ((W - 980) // 2, 1275 - st.height // 2))
+        FOLLOW = np.array(FOLLOW)
+        FOLLOW[..., 3][FOLLOW[..., 3] < 24] = 0
+    else:
+        avis("no trobo sticker_follow.png a l'arrel: el final surt sense el boto")
 fi_obertura = next((i for i, p in enumerate(PLANS) if p.get('negre')), 1)
 
 print("Renderitzant...", flush=True)
@@ -890,8 +909,11 @@ for i, p in enumerate(PLANS):
             im = amb_gra(im, p['f0'] + f, p['epoca'])
             if p.get('illus'):
                 if 'ill' not in p:
-                    p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Medium', 24), W / 2, 372, (235, 240, 245), 'mm')])
+                    p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Medium', 24), W / 2, 400, (235, 240, 245), 'mm')])
                 im = posar_capa(im, p['ill'])
+            if p.get('follow') and FOLLOW is not None and t >= .5:
+                u = min(1.0, (t - .5) / .18)               # entra de cop i despres fa un batec cada 0,8 s
+                im = posar_capa(im, FOLLOW, u, (.8 + .2 * u) if u < 1 else 1 + .045 * max(0.0, 1 - ((t - .5) % .8) / .25))
             if p.get('source'):
                 if 'src' not in p:
                     p['src'] = capa([('Source: ' + p['source'], lletra('Medium', 27), 64, LOGO_CY, (235, 240, 245), 'lm')])
