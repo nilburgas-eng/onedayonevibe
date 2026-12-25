@@ -1,4 +1,4 @@
-# odov_studio.py - v1.2 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v1.3 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un sol tema de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
@@ -514,17 +514,18 @@ def preparar_clip(p, k):
         tt = talls(fitxer)
         if any(ss + 0.05 < x < ss + llarg - 0.05 for x in tt):
             vores = [0.0] + tt + [dur]
-            opc = []
-            for x0, x1 in zip(vores, vores[1:]):
-                if x1 - x0 >= llarg + 0.08:
-                    s = min(max(ss, x0 + 0.04), x1 - llarg - 0.04)
-                    opc.append((abs(s - ss), s))
-            if opc and min(opc)[0] <= 1.5:
-                nou = min(opc)[1]
+            # l'escena triada es la que hi ha una mica despres del minut marcat; no se'n surt mai cap a la del costat
+            x0, x1 = next(((q, z) for q, z in zip(vores, vores[1:]) if q <= ss + 0.25 < z), (0.0, dur))
+            if x1 - x0 >= llarg + 0.08:
+                nou = min(max(ss, x0 + 0.04), x1 - llarg - 0.04)
                 print(f"   pla {p['n']}: moc l'inici {nou - ss:+.2f} s per no agafar un canvi de camera")
                 ss = nou
+            elif (x1 - x0 - 0.08) / p['dur'] >= 0.45:
+                v = (x1 - x0 - 0.08) / p['dur']
+                ss, llarg = x0 + 0.04, p['dur'] * v
+                print(f"   pla {p['n']}: l'escena es curta ({x1 - x0:.1f} s); l'alenteixo a x{v:.2f} perque ompli el pla")
             else:
-                avis(f"pla {p['n']}: el video original canvia de camera durant el pla (l'escena es mes curta que {llarg:.1f} s)")
+                avis(f"pla {p['n']}: l'escena triada nomes dura {x1 - x0:.1f} s i es veura un canvi de camera")
     if ss + llarg > dur + 0.1:
         avis(f"pla {p['n']}: el clip s'acaba abans que el pla; l'ultima imatge queda congelada")
     fr = mostres(fitxer, ss, llarg, 6, w, h)
