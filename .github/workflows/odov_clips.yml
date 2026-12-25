@@ -1,0 +1,137 @@
+name: ODOV Clips
+
+on:
+  workflow_dispatch:
+    inputs:
+      artista:
+        description: "Artista. Amb Headhunterz ja hi ha la llista feta: no cal omplir res mes"
+        required: true
+        default: 'Headhunterz'
+      videos:
+        description: 'Videos: nom | enllac | tram (separats per ;)'
+        required: false
+        default: ''
+      cerques:
+        description: 'Cerques a YouTube (separades per ;)'
+        required: false
+        default: ''
+      musica:
+        description: 'Temes: enllac o nom (separats per ;)'
+        required: false
+        default: ''
+
+concurrency:
+  group: odov-clips
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout codi
+        uses: actions/checkout@v4
+
+      - name: Instal·lar dependencies
+        run: |
+          pip install -U yt-dlp requests Pillow numpy google-auth google-api-python-client
+          sudo apt-get update
+          sudo apt-get install -y --fix-missing ffmpeg
+
+      - name: Descarregar cookies des del Drive
+        env:
+          GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
+        run: |
+          python3 << 'PYEOF'
+          import os
+          import requests
+          from google.oauth2.service_account import Credentials
+          from googleapiclient.discovery import build
+
+          r = requests.get(
+              "https://drive.google.com/uc?export=download&id=" + os.environ["GDRIVE_FILE_ID"],
+              timeout=60
+          )
+          r.raise_for_status()
+
+          with open("credentials.json", "wb") as f:
+              f.write(r.content)
+
+          creds = Credentials.from_service_account_file(
+              "credentials.json",
+              scopes=["https://www.googleapis.com/auth/drive"]
+          )
+          service = build("drive", "v3", credentials=creds)
+          files = service.files().list(
+              q="name='cookies.txt'",
+              fields="files(id, name)"
+          ).execute().get("files", [])
+
+          if not files:
+              raise SystemExit("No s'ha trobat cookies.txt al Drive")
+
+          with open("cookies.txt", "wb") as f:
+              f.write(service.files().get_media(fileId=files[0]["id"]).execute())
+
+          print("Cookies OK")
+          PYEOF
+
+      - name: Explorar els clips
+        env:
+          ARTISTA: ${{ github.event.inputs.artista }}
+          VIDEOS: ${{ github.event.inputs.videos }}
+          CERQUES: ${{ github.event.inputs.cerques }}
+          MUSICA: ${{ github.event.inputs.musica }}
+        run: python3 -u odov_clips.py
+
+      - name: Pujar a GitHub Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 << 'PYEOF'
+          import os
+          import requests
+
+          tag = "clips_generat"
+          api = "https://api.github.com/repos/" + os.environ["REPO"] + "/releases"
+          headers = {
+              "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
+              "Accept": "application/vnd.github+json"
+          }
+
+          r = requests.get(api + "/tags/" + tag, headers=headers, timeout=60)
+
+          if r.status_code == 404:
+              r = requests.post(
+                  api,
+                  headers=headers,
+                  json={"tag_name": tag, "name": "ODOV Clips"},
+                  timeout=60
+              )
+
+          r.raise_for_status()
+          release = r.json()
+          upload_url = release["upload_url"].split("{")[0]
+
+          for asset in release.get("assets", []):
+              requests.delete(asset["url"], headers=headers, timeout=60).raise_for_status()
+
+          carpeta = os.path.expanduser("~/output/")
+          for nom in sorted(os.listdir(carpeta)):
+              tipus = "application/json" if nom.endswith(".json") else "image/jpeg"
+              with open(carpeta + nom, "rb") as f:
+                  r = requests.post(
+                      upload_url + "?name=" + nom,
+                      headers={**headers, "Content-Type": tipus},
+                      data=f,
+                      timeout=300
+                  )
+
+              r.raise_for_status()
+              print("Pujat:", nom)
+          PYEOF
