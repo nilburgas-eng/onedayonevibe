@@ -1,6 +1,6 @@
-# odov_clips.py - v2 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.1 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
-# Amb un tram, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
+# Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops. No fa servir Gemini: no costa res.
 #
 #  VIDEOS   un per linia o separats per ;    nom | enllac | tram(opcional, 10:00-12:30)
@@ -13,25 +13,13 @@ from PIL import Image, ImageDraw, ImageFont
 
 PROJECTES = {'headhunterz': {
     'videos': [
-        ('q2019_', 'https://www.youtube.com/watch?v=4pSDhXUrIlQ', '0:40-3:24'),
-        ('q2003_a', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '2:30-4:30'),
-        ('q2003_b', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '42:00-43:10'),
-        ('q2003_c', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '49:00-49:50'),
-        ('q2003_d', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '1:12:20-1:13:30'),
-        ('q2003_e', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '1:19:00-1:19:50'),
-        ('q2003_f', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '1:29:00-1:29:35'),
-        ('q2007_', 'https://www.youtube.com/watch?v=MWciz2FI72E', '0:00-4:00'),
-        ('vlog2016_', 'https://www.youtube.com/watch?v=RlrVxYvgnzc', '0:50-5:58'),
-        ('d2016_a', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '6:45-8:45'),
-        ('d2016_b', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '10:00-11:00'),
-        ('d2016_c', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '13:30-14:45'),
-        ('d2016_d', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '39:45-41:30'),
-        ('d2016_e', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '47:45-49:00'),
-        ('d2016_f', 'https://www.youtube.com/watch?v=Ic8NFI96f58', '1:06:45-1:08:14'),
-        ('ziggo_', 'https://www.youtube.com/watch?v=bZkK1DgipzQ', '0:00-6:14'),
-        ('p1_', 'https://www.youtube.com/watch?v=0IIjOpc7S2Y', '0:00-2:36'),
-        ('epik_', 'https://www.youtube.com/watch?v=ygO7p4fM7Gg', '9:40-10:40')],
-    'cerques': [],
+        ('q2007_', 'https://www.youtube.com/watch?v=MWciz2FI72E', '4:00-9:00'),
+        ('doc2013_', 'https://www.youtube.com/watch?v=k3EhUjHXknM', '0:00-6:00')],
+    'cerques': ['Headhunterz stemacteur nasynchronisatie', 'Headhunterz Willem Rebergen voice actor Harry Potter',
+                'Headhunterz Wildstylez Project One 2008', 'Headhunterz Scrap Attack Defqon.1 2009',
+                'Defqon.1 2009 official aftermovie', 'Headhunterz HARD with STYLE Ziggo Dome 2012 aftermovie',
+                'Headhunterz HARD with STYLE podcast studio', 'Headhunterz DJ Mag 2012 interview',
+                'Headhunterz Destiny official video', 'Headhunterz Colors official video'],
     'musica': []}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
@@ -96,6 +84,7 @@ def buscar(q, n=2):
         avis(f"la cerca '{q}' ha fallat: {r.stderr.strip()[-150:]}")
         return []
     ee = [e for e in ee if e and 8 <= (e.get('duration') or 0) <= MAX_DUR]
+    ee.sort(key=lambda e: e['duration'] > 900)         # primer els curts: aftermovies i videoclips, no sets sencers
     return [(f"https://www.youtube.com/watch?v={e['id']}", e.get('title') or '') for e in ee[:n]]
 
 
@@ -241,7 +230,7 @@ for nom, url, tram in videos:
     if not f:
         avis(f"{nom}: no s'ha pogut baixar ({err})")
         continue
-    noms, pas = (escenes if tram else lamines)(nom, f, a, b, d['titol'])
+    noms, pas = (escenes if tram or b - a <= 480 else lamines)(nom, f, a, b, d['titol'])
     BAIXATS[url] = f                                   # un altre tram del mateix video no el torna a baixar
     if not noms:
         avis(f"{nom}: s'ha baixat pero no se n'ha pogut treure cap fotograma")
