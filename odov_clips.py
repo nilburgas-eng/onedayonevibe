@@ -1,7 +1,7 @@
-# odov_clips.py - v2.1 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.2 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
 # Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
-# Tambe escolta els temes candidats i diu on cauen els drops. No fa servir Gemini: no costa res.
+# Tambe escolta els temes candidats i diu on cauen els drops i quines parts sonen fluixes. No fa servir Gemini: no costa res.
 #
 #  VIDEOS   un per linia o separats per ;    nom | enllac | tram(opcional, 10:00-12:30)
 #  CERQUES  separades per ;                  es queda els 2 primers resultats de YouTube de cada una
@@ -13,14 +13,19 @@ from PIL import Image, ImageDraw, ImageFont
 
 PROJECTES = {'headhunterz': {
     'videos': [
-        ('q2007_', 'https://www.youtube.com/watch?v=MWciz2FI72E', '4:00-9:00'),
-        ('doc2013_', 'https://www.youtube.com/watch?v=k3EhUjHXknM', '0:00-6:00')],
-    'cerques': ['Headhunterz stemacteur nasynchronisatie', 'Headhunterz Willem Rebergen voice actor Harry Potter',
-                'Headhunterz Wildstylez Project One 2008', 'Headhunterz Scrap Attack Defqon.1 2009',
-                'Defqon.1 2009 official aftermovie', 'Headhunterz HARD with STYLE Ziggo Dome 2012 aftermovie',
-                'Headhunterz HARD with STYLE podcast studio', 'Headhunterz DJ Mag 2012 interview',
-                'Headhunterz Destiny official video', 'Headhunterz Colors official video'],
-    'musica': []}}
+        ('q2003_tanca_', 'https://www.youtube.com/watch?v=-LMT0B2hJNQ', '3:00-9:00'),
+        ('dragonborn_', 'https://www.youtube.com/watch?v=VaiHTvifGt0', ''),
+        ('p1_2026_', 'https://www.youtube.com/watch?v=0IIjOpc7S2Y', '')],
+    'cerques': ['The Prophet Scantraxx interview 2006', 'Headhunterz The Prophet Qlimax 2006',
+                'Headhunterz studio 2007 producing', 'Headhunterz Rock Civilization live 2007',
+                'Headhunterz Wildstylez Noisecontrollers Tonight live', 'Headhunterz Dragonborn live 2012',
+                'Headhunterz Hardwell Nothing Can Hold Us Down live', 'Headhunterz Steve Aoki The Power Of Now',
+                'KSHMR Headhunterz Dharma', 'Art of Creation Headhunterz Wildstylez label launch 2018',
+                'Q-dance Hardstyle Top 100 number 1 Headhunterz award', 'Headhunterz Up Close & Personal 013 Tilburg 2023',
+                'VWAB Project One 2026 aftermovie'],
+    'musica': ['https://www.youtube.com/watch?v=rZk5Uz96hwg', 'https://www.youtube.com/watch?v=F_JbkV4_URc',
+               'https://www.youtube.com/watch?v=kjUTXkeTANc', 'https://www.youtube.com/watch?v=VaiHTvifGt0',
+               'https://www.youtube.com/watch?v=EPf8u7ZpxRI', 'https://www.youtube.com/watch?v=dv2NtTtwVVY']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
@@ -189,6 +194,17 @@ def drops(fitxer):
     return [{'segon': round(t, 1), 'minut': mmss(t), 'forca': round(100 * float(v) / m)} for v, t in tria], len(e) / 10
 
 
+def volum(fitxer):
+    """dB de cada segon, sencer i nomes els greus: serveix per no entrar mai per una part gairebe muda."""
+    out = []
+    for filtre in ('anull', 'lowpass=f=150'):
+        r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', fitxer, '-vn', '-af', filtre, '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], capture_output=True).stdout
+        x = np.frombuffer(r[:len(r) // 2 * 2], '<i2').astype(np.float32) / 32768
+        x = x[:len(x) // 8000 * 8000].reshape(-1, 8000)
+        out.append([round(float(v)) for v in 20 * np.log10(np.sqrt((x ** 2).mean(1)) + 1e-5)])
+    return out
+
+
 # ------------------------------------------------------------------ llista de feina
 videos = []
 for l in trossos(os.environ.get('VIDEOS')):
@@ -245,9 +261,9 @@ for t in temes:
     if not f:
         avis(f"musica '{t}': no s'ha pogut baixar ({err})")
         continue
-    dd, dur = drops(f)
+    (dd, dur), vol = drops(f), volum(f)
     os.remove(f)
-    MUSICA.append({'tema': t, 'url': url, 'titol': d['titol'], 'canal': d['canal'], 'dur': dur, 'drops': dd})
+    MUSICA.append({'tema': t, 'url': url, 'titol': d['titol'], 'canal': d['canal'], 'dur': dur, 'drops': dd, 'volum': vol[0], 'greus': vol[1]})
 
 with open(f"{OUT}/clips.json", 'w', encoding='utf-8') as fh:
     json.dump({'versio': 1, 'artista': ARTISTA, 'videos': INDEX, 'escenes': ESCENES, 'musica': MUSICA, 'avisos': AVISOS}, fh, ensure_ascii=False, indent=1)
