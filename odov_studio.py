@@ -1,4 +1,4 @@
-# odov_studio.py - v1.1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v1.2 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un sol tema de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
@@ -134,18 +134,33 @@ PROVA = {
         {"dur": 3.2, "text": "The drop lands **here.**", "clip": "https://youtube.com/shorts/QaN55A4yWYI?t=11"},
     ]}
 
+
+
+def net(t):
+    """'Headhunterz', 'studio_headhunterz.json' o ' "headhunterz" ' -> 'headhunterz'"""
+    t = re.sub(r'\.json$', '', t.strip().strip('"\'`').strip().lower().split('/')[-1])
+    return re.sub(r'[^a-z0-9]', '', re.sub(r'^studio[_ -]', '', t))
+
+
 cru = (os.environ.get('PROJECTE_JSON') or '').strip()
+if cru and not cru.startswith('{'):        # han escrit el nom a la casella del JSON
+    PROJECTE, cru = cru, ''
 if cru:
     try:
         CFG = json.loads(cru)
     except Exception as e:
         fatal(f"el projecte que ha arribat no es un JSON valid: {e}")
-elif PROJECTE and PROJECTE != 'prova':
-    cami = f"studio_{PROJECTE}.json"
-    if not os.path.exists(cami):
-        fatal(f"no trobo {cami} a l'arrel del repo")
-    with open(cami, encoding='utf-8') as fh:
-        CFG = json.load(fh)
+elif PROJECTE and net(PROJECTE) != 'prova':
+    projectes = {net(f): f for f in sorted(glob.glob('studio_*.json'))}
+    cami = projectes.get(net(PROJECTE))
+    if not cami:
+        fatal(f"no trobo el projecte '{PROJECTE}'. A l'arrel del repo hi ha: {', '.join(projectes) or 'cap'}")
+    print("Projecte:", cami)
+    try:
+        with open(cami, encoding='utf-8-sig') as fh:
+            CFG = json.load(fh)
+    except ValueError as e:
+        fatal(f"{cami} no es un JSON valid: {e}")
 else:
     print("Cap projecte indicat: munto el projecte de prova")
     CFG = PROVA
