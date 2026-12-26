@@ -43,6 +43,8 @@
 #    Els plans seguits amb "diu" es diuen d'una tirada, com un paragraf, i la imatge canvia quan arriba la seva primera paraula.
 #    Un pla sense "diu" es nomes musica.  "pausa": segons d'aire despres de l'ultima frase del paragraf.
 #    La musica baixa sola quan parla. El video surt com a studio_final_narrador.mp4.
+#    SUBTITOLS: el text de "diu" surt escrit paraula a paraula, quan es pronuncia.  **aixi** surt en blau.  [15,000|fifteen thousand] escriu
+#    una cosa i en diu una altra.  DJ~Mag no es parteix mai.  Un pla "impacte" amb "text" mante el text gran.  "narrador": {"subtitols": false} els treu.
 #
 #  FONTS: "source" no surt a la pantalla; va a studio_descripcio.txt, darrere del text "descripcio". ("fonts_pantalla": true les mostra)
 import time
@@ -215,11 +217,16 @@ for nom, tm in TEMES.items():
         fatal(f"falta la musica ({nom}): cal l'enllac i el minut del drop")
 for n, p in enumerate(PLANS):
     p['n'] = n + 1
-    p['diu'] = (p.get('diu') or '').strip()
+    p['sub'] = (p.get('diu') or '').strip()
+    p['diu'] = re.sub(r'\[([^|\]]*)\|([^\]]*)\]', r'\2', p['sub']).replace('**', '').replace('~', ' ')
     p['dur'] = float(p.get('dur') or 3.2)
     p['text'] = '' if p.get('negre') else (p.get('text') or '').strip()
     p['epoca'] = p.get('epoca') or 'present'
     p['mode'] = p.get('mode') or 'narracio'
+    if not p['sub'] or (CFG.get('narrador') or {}).get('subtitols') is False or (p['text'] and p['mode'] == 'impacte'):
+        p['sub'] = ''
+    else:
+        p['text'] = ''                     # els subtitols ocupen el lloc del text
     if p.get('captura'):
         p['foto'] = p['captura']
     if not p.get('negre') and not p.get('foto'):
@@ -542,7 +549,7 @@ def normal(w):
 
 
 def alinear(so, trossos, k):
-    """Segon en que comenca cada tros dins de l'audio. Escolta la veu amb Whisper i ho casa amb el guio; el que no
+    """(segon en que comenca cada tros, segon de cada paraula per trossos) dins de l'audio. Escolta la veu amb Whisper i ho casa amb el guio; el que no
     reconeix ho reparteix segons la llargada del text."""
     dites = [net_veu(t) for t in trossos]
     ws, inici = [], []                     # paraules del guio i index de la primera de cada tros
@@ -557,8 +564,10 @@ def alinear(so, trossos, k):
         import difflib
         if 'w' not in OIDA:
             OIDA['w'] = WhisperModel('base.en', device='cpu', compute_type='int8')
-        desar_wav(so, f"{WORK}/oida{k}.wav")
-        segs, _ = OIDA['w'].transcribe(f"{WORK}/oida{k}.wav", word_timestamps=True, language='en', initial_prompt=' '.join(dites)[:600])
+        desar_wav(so, f"{WORK}/oida{k}.wav")   # li passo les mostres ja obertes: el lector de fitxers de Whisper falla amb PyAV nou
+        cru = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f"{WORK}/oida{k}.wav", '-ar', '16000', '-ac', '1', '-f', 'f32le', '-'],
+                             capture_output=True, check=True).stdout
+        segs, _ = OIDA['w'].transcribe(np.frombuffer(cru, '<f4').copy(), word_timestamps=True, language='en', initial_prompt=' '.join(dites)[:600])
         sent = [(normal(w.word), float(w.start)) for sg in segs for w in (sg.words or [])]
         m = difflib.SequenceMatcher(None, [normal(w) for w in ws], [w for w, _ in sent], autojunk=False)
         n_ok = 0
@@ -571,9 +580,10 @@ def alinear(so, trossos, k):
         if n_ok < 0.6 * len(ws):
             avis(f"el narrador podria haver dit malament el paragraf {k + 1}: escolta'l (\"{trossos[0][:40]}...\")")
     except Exception as e:
-        avis(f"no s'ha pogut escoltar la veu per quadrar els talls ({type(e).__name__}): els reparteixo segons el text")
+        avis(f"no s'ha pogut escoltar la veu per quadrar els talls ({type(e).__name__}: {str(e)[:120]}): els reparteixo segons el text")
     ks = sorted(ancores)
-    return [float(np.interp(pes[i], [pes[q] for q in ks], np.maximum.accumulate([ancores[q] for q in ks]))) for i in inici]
+    quan = np.interp(pes[:-1], [pes[q] for q in ks], np.maximum.accumulate([ancores[q] for q in ks]))
+    return [float(quan[i]) for i in inici], [[float(x) for x in quan[i:j]] for i, j in zip(inici, inici[1:] + [len(ws)])]
 
 
 OIDA = {}
@@ -601,9 +611,18 @@ if NARRAT:
         bl['so'] = dir_frase(' '.join(trossos), NAR.get('veu') or 'Charon', f"{WORK}/veu{k}.wav")
         if bl['so'] is None:
             fatal(f"no s'ha pogut generar la veu del narrador. Motiu: {ERROR_VEU[0]}")
-        bl['inicis'] = alinear(bl['so'], trossos, k)
-        for i in bl['plans']:
-            PLANS[i]['bloc'] = bl
+        ppm = 60 * len(net_veu(' '.join(trossos)).split()) / max(1, len(bl['so']) / SR)
+        obj = float(NAR.get('ritme') or 0)     # paraules per minut: si va mes lenta, l'accelera una mica sense canviar el to
+        if 0 < ppm < obj:
+            q = min(1.12, obj / ppm)
+            desar_wav(bl['so'], f"{WORK}/lent{k}.wav")
+            cru = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f"{WORK}/lent{k}.wav", '-af', f"atempo={q:.4f}", '-ar', str(SR), '-ac', '2',
+                                  '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+            bl['so'] = np.frombuffer(cru, '<f4').reshape(-1, 2).copy() / 0.9
+            print(f"   paragraf {k + 1}: {ppm:.0f} paraules/min, accelerat x{q:.2f}", flush=True)
+        bl['inicis'], quan_ = alinear(bl['so'], trossos, k)
+        for i, q in zip(bl['plans'], quan_):
+            PLANS[i]['bloc'], PLANS[i]['quan'] = bl, q
     fer_audicio()
 
 
@@ -906,6 +925,8 @@ def preparar_clip(p, k):
                 y0, y1 = int((fy[0] + 1) * e), int(fy[-1] * e)
             if fx[0] > 3 or fx[-1] < m.shape[1] - 4:
                 x0, x1 = int((fx[0] + 1) * e), int(fx[-1] * e)
+    if c.get('retalla_baix'):              # treu subtitols cremats a la part de sota
+        y1 = int(y0 + (y1 - y0) * (1 - min(.4, float(c['retalla_baix']))))
     cw, ch = (x1 - x0) // 2 * 2, (y1 - y0) // 2 * 2
     e = 640 / w
     retall = fr[:, int(y0 * e):max(int(y0 * e) + 2, int(y1 * e)), int(x0 * e):max(int(x0 * e) + 2, int(x1 * e))]
@@ -1022,7 +1043,7 @@ def paraules(linia):
 
 
 def ample(f, l):
-    return sum(f.getlength(t) for w in l for t, _ in w) + f.getlength(' ') * (len(l) - 1)
+    return sum(f.getlength(t.replace('~', ' ')) for w in l for t, _ in w) + f.getlength(' ') * (len(l) - 1)
 
 
 def partir(ws, n):
@@ -1066,12 +1087,12 @@ def maquetar(text, maxim, w_max, linies_max):
     return millor or (40, fixes if len(fixes) > 1 else [ws])
 
 
-def capa(items):
+def capa(items, vora=0):
     """[(text, font, x, y, color, ancora)] -> RGBA amb ombra suau (sense caixa)"""
     im = Image.new('RGBA', (W, H))
     d = ImageDraw.Draw(im)
     for t, f, x, y, c, a in items:
-        d.text((x, y), t, font=f, fill=c + (255,), anchor=a)
+        d.text((x, y), t, font=f, fill=c + (255,), anchor=a, stroke_width=vora, stroke_fill=(6, 9, 14, 255))
     al = im.getchannel('A')
     k1 = al.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(190, v))
     k2 = al.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * .55))
@@ -1117,6 +1138,56 @@ def fer_text(p, cy):
     if p['n'] == 1:                                    # el primer fotograma ja s'ha de poder llegir
         return [('fix', 0.0, capa([a for _, it in items for a in it]))]
     return [('mot', t, capa(it)) for t, it in items]
+
+
+FLUIXES = set('a an the to in on of and or his her its he she for with from by at is as that this just into dj'.split())
+
+
+def fer_subtitols(p):
+    """El que diu el narrador en trossos curts de 1 o 2 linies; cada paraula surt quan es pronuncia. -> [('sub', entra, capa, surt)]"""
+    ws, blau, k = [], False, 0             # [paraula escrita amb els **, segon en que es diu]
+    for t in re.findall(r'(?:[^\s\[]|\[[^\]]*\])+', p['sub']):
+        es_blau = blau or t.startswith('**')
+        blau ^= t.count('**') % 2 == 1
+        vist = re.sub(r'\[([^|\]]*)\|[^\]]*\]', r'\1', t).replace('**', '')
+        dit = re.sub(r'\[[^|\]]*\|([^\]]*)\]', r'\1', t).replace('**', '').replace('~', ' ')
+        quan = p['bloc']['t0'] + p['quan'][min(k, len(p['quan']) - 1)] - p['t0'] - .05
+        k += len(net_veu(dit).split())
+        ws.append((f"**{vist}**" if es_blau else vist, max(0.0, quan)))
+    llarg = [len(w.replace('*', '')) + 1 for w, _ in ws]
+    millor = None
+    for n in range(1, min(len(ws), 5) + 1):
+        for tr in partir(list(range(len(ws))), n):
+            mides = [sum(llarg[q] for q in t) for t in tr]
+            if max(mides) > 34 and n < min(len(ws), 5):
+                continue
+            cost = 1.2 * n + (max(mides) - min(mides)) / 34
+            for t in tr[:-1]:
+                fi = ws[t[-1]][0].replace('*', '')
+                cost += -.8 if fi[-1] in '.,;:!?' else .9 if fi.lower() in FLUIXES else 0
+                cost += .7 if '**' in ws[t[-1]][0] and '**' in ws[t[-1] + 1][0] else 0      # no parteix un nom
+            if millor is None or cost < millor[0]:
+                millor = (cost, tr)
+        if millor and n > 1:
+            break
+    out = []
+    for q, t in enumerate(millor[1]):
+        surt = ws[millor[1][q + 1][0]][1] if q + 1 < len(millor[1]) else 99.0
+        m, ls = maquetar(' '.join(ws[i][0] for i in t), 78, 880, 2)
+        f, y, i = lletra('ExtraBold', m), 1265 - m * .6 * len(ls), t[0]
+        for l in ls:
+            x = W / 2 - ample(f, l) / 2
+            for w in l:
+                it = []
+                for tx, bl_ in w:
+                    tx = tx.replace('~', ' ')
+                    it.append((tx, f, x, y + m * .6, BLAU if bl_ else BLANC, 'lm'))
+                    x += f.getlength(tx)
+                x += f.getlength(' ')
+                out.append(('sub', ws[i][1], capa(it, 4), surt))
+                i += 1
+            y += m * 1.2
+    return out
 
 
 ultimes = []
@@ -1343,6 +1414,8 @@ for i, p in enumerate(PLANS):
     tram = next(tr for tr in TRAMS if tr['a'] <= i < tr['b'])
     y_lloc = 402 if with_titol else 330
     ultim_net = None
+    if p['sub'] and not buit:
+        p['capes'] = fer_subtitols(p)          # es dibuixen ara i s'obliden despres: ocupen molta memoria
     for f in range(nf):
         t = f / FPS
         if buit:
@@ -1374,9 +1447,12 @@ for i, p in enumerate(PLANS):
                 if 'src' not in p:
                     p['src'] = capa([('Source: ' + p['source'], lletra('Medium', 27), 64, LOGO_CY, (235, 240, 245), 'lm')])
                 im = posar_capa(im, p['src'], .9)
-        for tipus, t1, L in p['capes']:
+        for tipus, t1, L, *surt in p['capes']:
             if tipus == 'fix':
                 im = posar_capa(im, L)
+            elif tipus == 'sub':
+                if t1 <= t < surt[0]:
+                    im = posar_capa(im, L, min(1.0, (t - t1) / .1 + .45))
             elif tipus == 'cop':
                 u = 1.0 if i == 0 else min(1.0, (f + 1) / 5)
                 im = posar_capa(im, L, min(1.0, .4 + u), 1 + .22 * (1 - u) ** 2)
@@ -1388,7 +1464,7 @@ for i, p in enumerate(PLANS):
         if LOGO is not None and not p.get('negre'):
             im = posar_capa(im, LOGO, .85)
         enc.stdin.write(im.tobytes())
-    anterior = ultim_net
+    anterior, p['capes'] = ultim_net, []
 enc.stdin.close()
 if enc.wait() != 0:
     fatal("error codificant el video")
