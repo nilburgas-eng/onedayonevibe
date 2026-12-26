@@ -1,0 +1,18 @@
+{
+ "nomes_veus": true,
+ "narrador": {
+  "estil": "warm and enthusiastic, lively pace, like a passionate fan telling a great true story, confident and natural, with a smile",
+  "pronuncia": {
+   "Headhunterz": "Headhunters"
+  },
+  "frase_audicio": "One free ticket. That's all it took to start one of the biggest careers in hardstyle. He sends demo after demo, and the answer keeps coming back: not good enough. Until one message says something different: call me.",
+  "audicio": [
+   "Charon",
+   "Puck",
+   "Achird",
+   "Sadachbia",
+   "Zubenelgenubi",
+   "Leda"
+  ]
+ }
+}
