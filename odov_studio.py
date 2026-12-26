@@ -548,6 +548,59 @@ def normal(w):
     return re.sub(r'[^a-z0-9]', '', w.lower())
 
 
+UNITATS = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+DESENES = '- - twenty thirty forty fifty sixty seventy eighty ninety'.split()
+SONS = [('tch', 'CH'), ('sch', 'SH'), ('ch', 'CH'), ('sh', 'SH'), ('th', 'TH'), ('ph', 'F'), ('ck', 'K'), ('qu', 'K W'), ('ng', 'NG'), ('ee', 'IY'), ('ea', 'IY'),
+        ('oo', 'UW'), ('ou', 'AW'), ('ow', 'OW'), ('ai', 'EY'), ('ay', 'EY'), ('oa', 'OW'), ('au', 'AO'), ('ie', 'IY'), ('ar', 'AA R'), ('er', 'ER'),
+        ('or', 'AO R'), ('a', 'AE'), ('b', 'B'), ('c', 'K'), ('d', 'D'), ('e', 'EH'), ('f', 'F'), ('g', 'G'), ('h', 'HH'), ('i', 'IH'), ('j', 'JH'), ('k', 'K'),
+        ('l', 'L'), ('m', 'M'), ('n', 'N'), ('o', 'AA'), ('p', 'P'), ('q', 'K'), ('r', 'R'), ('s', 'S'), ('t', 'T'), ('u', 'AH'), ('v', 'V'), ('w', 'W'),
+        ('x', 'K S'), ('y', 'IY'), ('z', 'Z')]
+
+
+def en_lletres(n):
+    """2003 -> two thousand three, 2012 -> twenty twelve, 150 -> one hundred fifty"""
+    if n < 20:
+        return UNITATS[n]
+    if n < 100:
+        return DESENES[n // 10] + (' ' + UNITATS[n % 10] if n % 10 else '')
+    if 1100 <= n < 2000 or 2010 <= n < 2100:
+        return en_lletres(n // 100) + ' ' + (en_lletres(n % 100) if n % 100 else 'hundred')
+    q, nom = (1000, 'thousand') if n >= 1000 else (100, 'hundred')
+    return en_lletres(n // q) + ' ' + nom + (' ' + en_lletres(n % q) if n % q else '')
+
+
+def casar(cru, ws):
+    """Casa el guio amb la veu, paraula per paraula i en ordre (alineacio forcada): no se'n pot saltar cap. cru = 16 kHz mono. -> segons"""
+    try:
+        from pocketsphinx import Decoder
+    except ImportError:
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'pocketsphinx'], check=True)
+        from pocketsphinx import Decoder
+    d = Decoder(lm=None, loglevel='FATAL', beam=1e-100, wbeam=1e-80, pbeam=1e-100)
+    text, primera = [], []                 # paraules del diccionari i quina es la primera de cada paraula del guio
+    for w in ws:
+        n = re.sub(r"[^a-z0-9' -]", '', w.lower().replace(',', '')).strip("'")
+        n = re.sub(r'\d+', lambda m: ' ' + en_lletres(int(m[0])) + ' ', {'dj': 'dee jay', "10's": 'tens'}.get(n, n)).replace('-', ' ')
+        primera.append(len(text))
+        for q in n.split():
+            if d.lookup_word(q) is None:   # nom propi: pronuncia aproximada, n'hi ha prou per situar-lo
+                sons, x = [], re.sub(r'(.)\1', r'\1', q.replace("'", ''))
+                while x:
+                    a, b = next((o for o in SONS if x.startswith(o[0])), (x[0], ''))
+                    sons += b.split()
+                    x = x[len(a):]
+                d.add_word(q, ' '.join(sons), True)
+            text.append(q)
+    d.set_align_text(' '.join(text))
+    d.start_utt()
+    d.process_raw((np.clip(cru, -1, 1) * 32000).astype('<i2').tobytes(), full_utt=True)
+    d.end_utt()
+    quan = [g.start_frame / 100 for g in d.seg() if g.word[0] not in '<([']
+    if len(quan) != len(text):
+        raise ValueError(f"{len(quan)} de {len(text)} paraules")
+    return [quan[min(i, len(quan) - 1)] for i in primera]
+
+
 def alinear(so, trossos, k):
     """(segon en que comenca cada tros, segon de cada paraula per trossos) dins de l'audio. Escolta la veu amb Whisper i ho casa amb el guio; el que no
     reconeix ho reparteix segons la llargada del text."""
@@ -559,15 +612,24 @@ def alinear(so, trossos, k):
     pes = np.cumsum([0] + [len(w) + 1 + (7 if w[-1] in '.?!:' else 3 if w[-1] in ',;' else 0) for w in ws]).astype(float)
     dur = len(so) / SR
     ancores = {0: 0.0, len(ws): dur + .05}
+    desar_wav(so, f"{WORK}/oida{k}.wav")
+    cru = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f"{WORK}/oida{k}.wav", '-ar', '16000', '-ac', '1', '-f', 'f32le', '-'],
+                                       capture_output=True, check=True).stdout, '<f4').copy()
+    try:
+        quan = casar(cru, ws)
+        lent = max(range(len(ws)), key=lambda i: (quan + [dur])[i + 1] - quan[i])
+        print(f"   paragraf {k + 1}: {len(ws)} paraules casades amb la veu", flush=True)
+        if (quan + [dur])[lent + 1] - quan[lent] > 2.5:
+            avis(f"al paragraf {k + 1} del narrador la paraula \"{ws[lent]}\" dura massa: escolta'l")
+        return [quan[i] for i in inici], [quan[i:j] for i, j in zip(inici, inici[1:] + [len(ws)])]
+    except Exception as e:
+        avis(f"no s'ha pogut casar la veu amb el guio ({type(e).__name__}: {str(e)[:120]}): ho provo amb Whisper")
     try:
         from faster_whisper import WhisperModel
         import difflib
         if 'w' not in OIDA:
             OIDA['w'] = WhisperModel('base.en', device='cpu', compute_type='int8')
-        desar_wav(so, f"{WORK}/oida{k}.wav")   # li passo les mostres ja obertes: el lector de fitxers de Whisper falla amb PyAV nou
-        cru = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f"{WORK}/oida{k}.wav", '-ar', '16000', '-ac', '1', '-f', 'f32le', '-'],
-                             capture_output=True, check=True).stdout
-        segs, _ = OIDA['w'].transcribe(np.frombuffer(cru, '<f4').copy(), word_timestamps=True, language='en', initial_prompt=' '.join(dites)[:600])
+        segs, _ = OIDA['w'].transcribe(cru, word_timestamps=True, language='en', condition_on_previous_text=False)
         sent = [(normal(w.word), float(w.start)) for sg in segs for w in (sg.words or [])]
         m = difflib.SequenceMatcher(None, [normal(w) for w in ws], [w for w, _ in sent], autojunk=False)
         n_ok = 0
