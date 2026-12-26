@@ -46,8 +46,9 @@ jobs:
       - name: Descarregar fonts
         run: |
           mkdir -p ~/fonts
-          for f in ExtraBold Bold Medium; do
-            wget -q "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-$f.ttf" -O ~/fonts/Montserrat-$f.ttf
+          wget -q "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-SemiBold.ttf" -O ~/fonts/Montserrat-SemiBold.ttf
+          for f in Bold SemiBold ExtraBoldItalic; do
+            wget -q "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-$f.ttf" -O ~/fonts/BarlowCondensed-$f.ttf
           done
 
       - name: Descarregar cookies des del Drive
@@ -118,6 +119,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           python3 << 'PYEOF'
+          import glob
           import os
           import requests
 
@@ -144,7 +146,8 @@ jobs:
 
           for nom, tipus in (("studio_final.mp4", "video/mp4"), ("studio_final_narrador.mp4", "video/mp4"),
                              ("studio_veus.mp3", "audio/mpeg"), ("studio_descripcio.txt", "text/plain"),
-                             ("studio_estat.json", "application/json"), ("studio_estat_narrador.json", "application/json")):
+                             ("studio_estat.json", "application/json"), ("studio_estat_narrador.json", "application/json"),
+                             *((os.path.basename(v), "audio/wav") for v in glob.glob(os.path.expanduser("~/output/veu_*.wav")))):
               # nomes se substitueix el que s'ha fet de nou en aquesta execucio
               if not os.path.exists(os.path.expanduser("~/output/" + nom)):
                   continue
