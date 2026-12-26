@@ -1,4 +1,4 @@
-# odov_studio.py - v2.0 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v2.1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un o diversos temes de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
@@ -37,6 +37,7 @@
 #  "captura": "djmag.png"      -> una captura de pantalla com a prova, en una targeta; "marca": [x0, y0, x1, y1] (0 a 1) en subratlla un tros
 #  "amb_titol": true / false   -> forca o amaga el titol de l'episodi en aquell pla
 #  Tots els talls cauen al pols de la musica que sona.
+import time
 import os, sys, json, re, glob, math, wave, shutil, subprocess
 import numpy as np
 import cv2
@@ -78,8 +79,25 @@ def resum(titol, linies):
             fh.write(f"### {titol}\n" + ''.join(f"- {a}\n" for a in linies))
 
 
+def anotar(tipus, t):
+    """Deixa el missatge a la portada de l'execucio de GitHub, sense haver d'obrir el registre."""
+    if os.environ.get('GITHUB_ACTIONS'):
+        print(f"::{tipus}::" + str(t).replace('%', '%25').replace('\r', '').replace('\n', '%0A'), flush=True)
+
+
+def error_inesperat(tipus, e, tb):
+    import traceback
+    linies = traceback.format_exception(tipus, e, tb)
+    print(''.join(linies), flush=True)
+    anotar('error', 'Error inesperat: ' + ''.join(linies)[-900:])
+
+
+sys.excepthook = error_inesperat
+
+
 def fatal(t):
-    print("ERROR:", t)
+    print("ERROR:", t, flush=True)
+    anotar('error', t)
     resum('Error', [t])
     sys.exit(1)
 
@@ -265,8 +283,15 @@ def baixar_musica(url, k='tema'):
     out, cru_ = f"{WORK}/{k}.wav", f"{WORK}/{k}_yt.wav"
     if os.path.exists(url):
         cru_ = url
-    elif not provar(yt_base() + ['-f', FORMAT_AUDIO, '-x', '--audio-format', 'wav', '-o', f"{WORK}/{k}_yt.%(ext)s", url], cru_):
-        return None
+    else:
+        for n, client in enumerate(CLIENTS + CLIENTS[:1]):     # YouTube a vegades falla un moment: canvia de client i espera
+            if n:
+                time.sleep(8 * n)
+            if provar(yt_base() + ['-f', FORMAT_AUDIO, '-x', '--audio-format', 'wav'] + (['--extractor-args', client] if client else []) +
+                      ['-o', f"{WORK}/{k}_yt.%(ext)s", url], cru_, 1):
+                break
+        else:
+            return None
     run(['ffmpeg', '-y', '-loglevel', 'error', '-i', cru_, '-vn', '-ar', str(SR), '-ac', '2', '-c:a', 'pcm_s16le', out])
     return out
 
@@ -378,8 +403,12 @@ for k, (nom, tm) in enumerate(TEMES.items()):
         continue
     de = f" ({tm.get('titol') or nom})" if MUS.get('temes') else ''
     fw = baixar_musica(tm['url'], f"tema{k}")
+    if not fw and tm.get('reserva'):       # "reserva": {"url", "drop"} = una altra pujada del mateix tema
+        avis(f"la musica{de} no s'ha pogut baixar: faig servir l'enllac de reserva")
+        tm.update(tm['reserva'])
+        fw = baixar_musica(tm['url'], f"tema{k}")
     if not fw:
-        fatal(f"no s'ha pogut baixar la musica{de}. Prova de renovar cookies.txt al Drive o canvia l'enllac.")
+        fatal(f"no s'ha pogut baixar la musica{de}. Prova de renovar cookies.txt al Drive o canvia l'enllac. Motiu: {ERROR_YT[0]}")
     with wave.open(fw, 'rb') as w_:
         TEMA = np.frombuffer(w_.readframes(w_.getnframes()), dtype='<i2').reshape(-1, 2).astype(np.float32) / 32768.0
     marca, bpm_dit, dur = segons(tm['drop']), float(tm.get('bpm') or 150), len(TEMA) / SR
@@ -1119,6 +1148,7 @@ info = [f"{TOTAL:.1f} s, {len(PLANS)} plans, {os.path.getsize(FINAL) / 1048576:.
 print("\nVIDEO FET:", ' | '.join(info))
 for a in AVISOS:
     print(" - AVIS:", a)
+    anotar('warning', a)
 resum('Video fet', info)
 resum('Avisos', AVISOS)
 with open(f"{OUTPUT}/studio_estat.json", 'w', encoding='utf-8') as fh:
