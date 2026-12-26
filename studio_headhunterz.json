@@ -7,12 +7,12 @@
 "power": {"url": "https://www.youtube.com/watch?v=rZk5Uz96hwg", "drop": "3:31.3", "bpm": 150, "titol": "The Power of the Mind"},
 "aiming": {"url": "https://www.youtube.com/watch?v=F_JbkV4_URc", "drop": "0:53.9", "bpm": 150, "titol": "Aiming For Ur Brain"},
 "rock": {"url": "https://www.youtube.com/watch?v=kjUTXkeTANc", "drop": "3:17.4", "bpm": 150, "titol": "Rock Civilization"},
-"dragon": {"url": "https://www.youtube.com/watch?v=VaiHTvifGt0", "drop": "0:22.3", "bpm": 150, "titol": "Dragonborn"},
+"dragon": {"url": "https://www.youtube.com/watch?v=VaiHTvifGt0", "drop": "2:40.9", "bpm": 150, "titol": "Dragonborn"},
 "destiny": {"url": "https://www.youtube.com/watch?v=EPf8u7ZpxRI", "drop": "1:52.1", "bpm": 150, "titol": "Destiny", "reserva": {"url": "https://www.youtube.com/watch?v=dv2NtTtwVVY", "drop": "1:47.2"}}
 }},
 "plans": [
 {"tema": "power", "entra": "drop", "dur": 3.2, "text": "**One free ticket** started all this.", "mode": "impacte", "enquadrament": "ple", "lletra": 120, "source": "Q-dance", "clip": {"url": "https://www.youtube.com/watch?v=QaN55A4yWYI", "t": "0:05.5", "tall": false}},
-{"dur": 3.2, "text": "Headhunterz. **Front row.** All night long.", "lloc": "2003 · Qlimax", "source": "Q-dance", "epoca": "arxiu", "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=-LMT0B2hJNQ", "t": "42:43.55", "cx": 0.68, "v": 0.46}},
+{"dur": 3.2, "text": "Headhunterz. **Front row.** All night long.", "lloc": "2003 · Qlimax", "source": "Q-dance", "epoca": "arxiu", "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=-LMT0B2hJNQ", "t": "42:43.55", "cx": 0.68, "v": 0.38}},
 {"dur": 0.4, "negre": true},
 {"tema": "aiming", "entra": "0:13", "dur": 3.2, "text": "Demo after demo. **Not good enough.**", "illus": true, "source": "NEST HQ", "epoca": "arxiu", "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=zgtr2t9JS5A", "t": "0:24.5", "cx": 0.47}},
 {"dur": 2.4, "text": "Then, one message: **\"Call me.\"**", "illus": true, "source": "NEST HQ", "epoca": "passat", "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=SVckEvFz07Q", "t": "1:24.62", "cx": 0.45, "v": 0.54}},
@@ -25,8 +25,8 @@
 {"dur": 3.2, "text": "That same year, **he makes the Qlimax anthem.**", "lloc": "2007 · Qlimax", "source": "headhunterz.com", "epoca": "arxiu", "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=MWciz2FI72E", "t": "0:06.2", "v": 0.9}},
 {"dur": 2.8, "text": "2008. With Wildstylez: **Project One.**", "epoca": "arxiu", "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=J6Csmh_BpeI", "t": "7:43.9", "cx": 0.31, "cx2": 0.69, "v": 0.86}},
 {"dur": 2.4, "text": "Another anthem: **Scrap Attack.**", "lloc": "2009 · Defqon.1", "epoca": "passat", "pos": "baix", "source": "headhunterz.com", "clip": {"url": "https://www.youtube.com/watch?v=aUMk4aOzVA4", "t": "4:30.8", "cx": 0.41, "v": 0.5}},
-{"dur": 2.8, "text": "**Tonight**, with Wildstylez and Noisecontrollers.", "epoca": "passat", "pos": "dalt", "source": "Hard News", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "4:31.12", "cx": 0.45, "v": 0.48}},
-{"tema": "dragon", "drop": true, "dur": 1.6, "text": "2012. **Dragonborn.**", "mode": "impacte", "enquadrament": "ample", "lletra": 130, "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=VaiHTvifGt0", "t": "0:56.9", "cx": 0.42}},
+{"tema": "dragon", "dur": 3.2, "text": "**Tonight**, with Wildstylez and Noisecontrollers.", "epoca": "passat", "pos": "dalt", "source": "Hard News", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "4:31.12", "cx": 0.45, "v": 0.42}},
+{"drop": true, "dur": 1.6, "text": "2012. **Dragonborn.**", "mode": "impacte", "enquadrament": "ample", "lletra": 130, "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=VaiHTvifGt0", "t": "0:56.9", "cx": 0.42}},
 {"dur": 3.6, "text": "DJ Mag number 11. **Above Swedish House Mafia.**", "pos": "baix", "source": "DJ Mag", "clip": {"url": "https://www.youtube.com/watch?v=LRopyMEjd9I", "t": "0:49.0", "cx": 0.55, "v": 0.9}},
 {"dur": 3.2, "text": "Colors: **Ultra's first hardstyle track.**", "lloc": "2013 · Mysteryland", "pos": "baix", "source": "headhunterz.com", "clip": {"url": "https://www.youtube.com/watch?v=hfAD6fwKUFo", "t": "0:33.85", "cx": 0.48, "v": 0.5}},
 {"dur": 1.2, "text": "Hardwell.", "mode": "impacte", "lletra": 130, "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=ifdyYbTcVbE", "t": "1:07.9", "cx": 0.42}},
@@ -41,9 +41,9 @@
 {"dur": 0.8, "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "3:50.1", "cx": 0.6}},
 {"dur": 0.8, "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "3:24.65", "cx": 0.5}},
 {"dur": 3.6, "text": "With Wildstylez, a label: **Art of Creation.**", "pos": "baix", "source": "DJ Mag", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "3:08.55", "cx": 0.27}},
-{"dur": 3.2, "text": "Q-dance Top 100: **five number ones.**", "pos": "baix", "source": "Q-dance", "clip": {"url": "https://www.youtube.com/watch?v=1wwk7o4pcqA", "t": "0:23.8", "cx": 0.42, "v": 0.48}},
+{"dur": 3.2, "text": "Q-dance Top 100: **five number ones.**", "pos": "baix", "source": "Q-dance", "clip": {"url": "https://www.youtube.com/watch?v=1wwk7o4pcqA", "t": "0:23.8", "cx": 0.42, "v": 0.48, "retalla_baix": 0.15}},
 {"dur": 3.2, "text": "He stops touring, **not producing.**", "lloc": "2023 · Tilburg", "epoca": "passat", "pos": "baix", "source": "Hard News", "clip": {"url": "https://www.youtube.com/watch?v=qn2hj-oqRW4", "t": "0:03.0", "cx": 0.5}},
-{"dur": 2.8, "text": "2026. **Project One is back.**", "pos": "baix", "source": "Hard News", "clip": {"url": "https://www.youtube.com/watch?v=0IIjOpc7S2Y", "t": "2:31.1", "cx": 0.5, "v": 0.62}},
-{"tema": "power", "dur": 4.0, "text": "It all began with **one ticket.**", "lloc": "2003 · Qlimax", "epoca": "arxiu", "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=-LMT0B2hJNQ", "t": "42:53.42", "cx": 0.44, "v": 0.43}},
+{"dur": 2.8, "text": "2026. **Project One is back.**", "pos": "baix", "source": "Hard News", "clip": {"url": "https://www.youtube.com/watch?v=0IIjOpc7S2Y", "t": "2:31.1", "retalla_baix": 0.1, "cx": 0.5, "v": 0.62}},
+{"tema": "power", "dur": 4.0, "text": "It all began with **one ticket.**", "lloc": "2003 · Qlimax", "epoca": "arxiu", "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=-LMT0B2hJNQ", "t": "42:53.42", "cx": 0.44, "v": 0.33}},
 {"drop": true, "dur": 4.0, "text": "Now, **15,000** are gone in 15 minutes.", "mode": "impacte", "enquadrament": "ample", "lletra": 120, "pos": "dalt", "source": "Hard News", "clip": {"url": "https://www.youtube.com/watch?v=0IIjOpc7S2Y", "t": "2:32.95", "cx": 0.57, "v": 0.46}}
 ]}
