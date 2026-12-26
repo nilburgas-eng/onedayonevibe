@@ -1,4 +1,4 @@
-# odov_studio.py - v4.0 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v4.1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un o diversos temes de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
@@ -674,6 +674,28 @@ def treure_pauses(so, maxim):
     return np.concatenate([rampa(so[x * pas:y * pas].copy(), .004, .004) for x, y in trossos])
 
 
+def tros_de_presa(presa, k):
+    """"presa": ["veu_xxx.wav", 0, 36.3] -> aquell tros d'una gravacio guardada a la release (per partir un paragraf sense tornar-lo a gravar)"""
+    import requests
+    repo = os.environ.get('GITHUB_REPOSITORY')
+    nom, a, b = presa
+    fitxer = f"{WORK}/presa{k}.wav"
+    try:
+        if os.path.exists(nom):
+            x = decodificar(nom)
+        else:
+            q = requests.get(f"https://github.com/{repo}/releases/download/studio_generat/{nom}", timeout=90)
+            q.raise_for_status()
+            with open(fitxer, 'wb') as fh:
+                fh.write(q.content)
+            x = decodificar(fitxer)
+        print(f"   paragraf {k + 1}: tros de la presa guardada ({a}-{b} s)", flush=True)
+        return x[int(a * SR):int(b * SR)].copy()
+    except Exception as e:
+        avis(f"no s'ha pogut reaprofitar la presa {nom} ({str(e)[:80]}): el paragraf {k + 1} es torna a gravar")
+        return None
+
+
 def veu_guardada(text, versio, k):
     """La mateixa frase amb la mateixa veu nomes es grava un cop: la presa es guarda a la release i les execucions seguents la reaprofiten.
     Per tornar a gravar un paragraf: "veu_versio": 2 al seu primer pla."""
@@ -712,7 +734,9 @@ if NARRAT:
     print(f"Narrador: {len(BLOCS_VEU)} paragrafs...", flush=True)
     for k, bl in enumerate(BLOCS_VEU):
         trossos = [PLANS[i]['diu'] for i in bl['plans']]
-        bl['so'] = veu_guardada(' '.join(trossos), PLANS[bl['plans'][0]].get('veu_versio') or 1, k)
+        bl['so'] = tros_de_presa(PLANS[bl['plans'][0]]['presa'], k) if PLANS[bl['plans'][0]].get('presa') else None
+        if bl['so'] is None:
+            bl['so'] = veu_guardada(' '.join(trossos), PLANS[bl['plans'][0]].get('veu_versio') or 1, k)
         if bl['so'] is None:
             fatal(f"no s'ha pogut generar la veu del narrador. Motiu: {ERROR_VEU[0]}")
         abans = len(bl['so'])
@@ -887,10 +911,21 @@ for i, x in enumerate(np.append(nivell < 0.02 * np.percentile(nivell, 90), False
             buits.append((ini / 10, i / 10))
         ini = None
 for a, b in buits:
+    if NARRAT and any(bl['t0'] < b and bl['t0'] + len(bl['so']) / SR > a for bl in BLOCS_VEU):
+        continue                           # hi parla el narrador i l'omple el llit musical
     avis(f"gairebe no se sent res entre el segon {a:.1f} i el {b:.1f}")
 
 
 desar_wav(MIX, f"{WORK}/mix.wav")
+
+
+def baixada(mus):
+    """dB que baixa la musica sota la veu a cada moment: uns 10 quan va forta i nomes 3-6 a les parts tranquil-les, perque sempre s'hi noti"""
+    pas = SR // 20
+    k = len(mus) // pas
+    e = np.convolve((mus[:k * pas].reshape(k, -1) ** 2).mean(1), np.ones(30) / 30, 'same')
+    db = np.clip(10 + .65 * (10 * np.log10(e + 1e-12) + 14), 3, 10)
+    return np.interp(np.arange(len(mus)) / pas, np.arange(k) + .5, db)[:, None].astype(np.float32)
 
 
 def baixar_per_la_veu(so):
@@ -911,8 +946,30 @@ def baixar_per_la_veu(so):
             b += 1
         if a > 10 and b > a:
             g[a:b] = 0
-    g = np.interp(np.arange(len(MIX)) / pas, np.arange(n), 10 ** (-(3 * g ** 2 - 2 * g ** 3) * 11 / 20))
-    return g[:, None].astype(np.float32)
+    g = np.interp(np.arange(len(MIX)) / pas, np.arange(n), 3 * g ** 2 - 2 * g ** 3)
+    return g[:, None].astype(np.float32)       # 0 = sense veu, 1 = parla
+
+
+def llit_musical(mus, parla, baixa):
+    """Que la veu no quedi mai sola: una ressonancia llarga i suau de la mateixa musica (o sigui, sempre en to) omple els forats
+    que deixa el tema mentre el narrador parla. On la musica ja sona prou, no hi afegeix res."""
+    n = int(4.5 * SR)
+    ir = rng.normal(size=(n, 2)) * np.exp(-np.arange(n) / SR * 1.3)[:, None]
+    m = 1 << int(math.ceil(math.log2(len(mus) + n)))
+    t = np.stack([np.fft.irfft(np.fft.rfft(mus[:, c], m) * np.fft.rfft(ir[:, c], m), m)[:len(mus)] for c in (0, 1)], 1).astype(np.float32)
+    t = filtre(filtre(t, 160, True), 2600, False)
+    pas = SR // 20                             # nivells cada 0,05 s
+    k = len(mus) // pas
+
+    def nivells(x, finestra):
+        e = (x[:k * pas].reshape(k, -1) ** 2).mean(1)
+        return np.sqrt(np.convolve(e, np.ones(finestra) / finestra, 'same'))
+    objectiu = 10 ** (-32 / 20)
+    falta = np.clip(1 - nivells(mus * 10 ** (-baixa / 20), 9) / objectiu, 0, 1)
+    falta = np.convolve(falta, np.hanning(15) / np.hanning(15).sum(), 'same')
+    vol = np.minimum(objectiu / np.maximum(nivells(t, 21), 1e-6), 50 * objectiu / max(1e-6, float(np.abs(t).max()))) * falta
+    vol = np.interp(np.arange(len(mus)) / pas, np.arange(k) + .5, vol)[:, None].astype(np.float32)
+    return t * vol * parla
 
 
 if NARRAT:
@@ -921,7 +978,9 @@ if NARRAT:
         a = int(bl['t0'] * SR)
         x = bl['so'][:len(VEU) - a]
         VEU[a:a + len(x)] += x
-    MIX = MIX * baixar_per_la_veu(VEU) + VEU
+    parla_ = baixar_per_la_veu(VEU)
+    baixa_ = baixada(MIX)
+    MIX = MIX * 10 ** (-baixa_ * parla_ / 20) + llit_musical(MIX, parla_, baixa_) + VEU
     desar_wav(MIX, f"{WORK}/mix.wav")
 
 
@@ -1211,12 +1270,12 @@ def ombra(im, forta=1.0):
     return np.array(Image.alpha_composite(om, im))
 
 
-def capa(items):
+def capa(items, gruix=0):
     """[(text, font, x, y, color, ancora)] -> RGBA amb ombra suau (sense caixa ni contorn)"""
     im = Image.new('RGBA', (W, H))
     d = ImageDraw.Draw(im)
     for t, f, x, y, c, a in items:
-        d.text((x, y), t, font=f, fill=c + (255,), anchor=a)
+        d.text((x, y), t, font=f, fill=c + (255,), anchor=a, stroke_width=gruix, stroke_fill=c + (255,))
     return ombra(im)
 
 
@@ -1313,7 +1372,7 @@ def fer_subtitols(p):
                     it.append((tx, f, x, y + m * .6, BLAU if bl_ else BLANC, 'lm'))
                     x += f.getlength(tx)
                 x += f.getlength(' ')
-                out.append(('sub', ws[i][1], capa(it), surt))
+                out.append(('sub', ws[i][1], capa(it, 1), surt))
                 i += 1
             y += m * 1.2
     return out
@@ -1581,8 +1640,13 @@ def etiqueta_tema(tm):
     return etiqueta(None, (str(tm['titol']) + (f"  {tm['any']}" if tm.get('any') else '')).upper(), LOGO_CY, 70, W / 2 - LOGO_W / 2 - 24)
 
 
-for tr in TRAMS:
-    tr['capa'] = etiqueta_tema(TEMES[tr['tema']]) if TEMES[tr['tema']].get('titol') else None
+for k, tr in enumerate(TRAMS):
+    continua = k and TRAMS[k - 1]['tema'] == tr['tema']
+    tr['capa'] = etiqueta_tema(TEMES[tr['tema']]) if TEMES[tr['tema']].get('titol') and not continua else None
+    fi = tr['t0'] + 8.0                    # 8 s, o fins passat el drop si arriba aviat: que es vegi quina canco esclata
+    if tr['drop'] is not None and PLANS[tr['drop']]['t0'] - tr['t0'] < 20:
+        fi = max(fi, PLANS[tr['drop']]['t0'] + 4.0)
+    tr['visible'] = min(fi, tr['t1']) - tr['t0']
 
 print("Renderitzant...", flush=True)
 enc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
@@ -1627,9 +1691,9 @@ for i, p in enumerate(PLANS):
                     p['llc'] = etiqueta_lloc(p, y_lloc)
                 im = posar_capa(im, p['llc'], min(1.0, .3 + t / .3))
             if tram['capa'] is not None:
-                q = p['t0'] - tram['t0'] + t               # surt els primers 4 s de cada tema
-                if q < 4.0:
-                    im = posar_capa(im, tram['capa'], .95 * min(1.0, q / .3, (4.0 - q) / .4))
+                q = p['t0'] - tram['t0'] + t               # el temps que diu tram['visible']
+                if q < tram['visible']:
+                    im = posar_capa(im, tram['capa'], .95 * min(1.0, q / .3, (tram['visible'] - q) / .4))
             if p.get('follow') and FOLLOW is not None and t >= .5:
                 u = min(1.0, (t - .5) / .18)               # entra de cop i despres fa un batec cada 0,8 s
                 im = posar_capa(im, FOLLOW, u, (.8 + .2 * u) if u < 1 else 1 + .045 * max(0.0, 1 - ((t - .5) % .8) / .25))
