@@ -209,9 +209,12 @@ else:
 
 PLANS = CFG.get('plans') or []
 MUS = CFG.get('musica') or {}
+NOMES_VEUS = bool(CFG.get('nomes_veus'))   # "nomes_veus": true = nomes l'audicio de veus (studio_veus.mp3), sense musica ni video
+if NOMES_VEUS:
+    PLANS, MUS = [{'negre': True, 'tema': '-'}], {'temes': {}}
 if not PLANS:
     fatal("el projecte no te cap pla")
-TEMES = MUS.get('temes') or {'tema': {k: v for k, v in MUS.items() if k not in ('titol', 'any')}}
+TEMES = {} if NOMES_VEUS else MUS.get('temes') or {'tema': {k: v for k, v in MUS.items() if k not in ('titol', 'any')}}
 for nom, tm in TEMES.items():
     if not tm.get('url') or tm.get('drop') in (None, ''):
         fatal(f"falta la musica ({nom}): cal l'enllac i el minut del drop")
@@ -238,7 +241,7 @@ for n, p in enumerate(PLANS):
 NARRAT = any(p['diu'] for p in PLANS)
 if NARRAT:
     FINAL = f"{OUTPUT}/studio_final_narrador.mp4"
-if not MUS.get('temes'):                   # projecte d'un sol tema: es tradueix al sistema de trams
+if not MUS.get('temes') and not NOMES_VEUS:     # projecte d'un sol tema: es tradueix al sistema de trams
     if not any(p.get('drop') for p in PLANS):
         tot, acc, cand = sum(p['dur'] for p in PLANS), 0.0, []
         for i, p in enumerate(PLANS):
@@ -262,7 +265,7 @@ if not PLANS[0].get('tema'):
     fatal("el primer pla ha de dir quin tema sona (\"tema\": \"...\")")
 TRAMS = []                                 # [{tema, a, b, drop}] plans a..b-1 amb el mateix tema
 for i, p in enumerate(PLANS):
-    if p.get('tema'):
+    if p.get('tema') and not NOMES_VEUS:
         if p['tema'] not in TEMES:
             fatal(f"el pla {i + 1} demana el tema '{p['tema']}', que no es a la llista: {', '.join(TEMES)}")
         TRAMS.append({'tema': p['tema'], 'a': i})
@@ -482,7 +485,7 @@ def decodificar(fitxer):
     return rampa(x * (0.17 / max(1e-4, float(np.sqrt((n[n > .15 * n.max()] ** 2).mean())))), .01, .05)
 
 
-def dir_frase(text, veu, fitxer):
+def dir_frase(text, veu, fitxer, estil=None):
     """Text -> veu amb Gemini. Torna l'audio o None."""
     import base64
     import requests
@@ -496,7 +499,7 @@ def dir_frase(text, veu, fitxer):
         model = ('gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts')[intent >= 4]
         cos = {'model': model, 'response_format': {'type': 'audio'}, 'generation_config': {'speech_config': [{'voice': veu}]},
                'input': [{'type': 'user_input', 'content': [{'type': 'text', 'text': dit,
-                                                             'annotations': [{'type': 'speech_metadata', 'style': ESTIL}]}]}]}
+                                                             'annotations': [{'type': 'speech_metadata', 'style': estil or ESTIL}]}]}]}
         try:
             q = requests.post(f"{base}/interactions", json=cos, timeout=120, headers={'x-goog-api-key': CLAU})
             if q.status_code == 200:
@@ -535,13 +538,29 @@ def fer_audicio():
     if not (CLAU and NAR.get('audicio')):
         return
     x, frase_ = [], NAR.get('frase_audicio') or 'All of this started with one free ticket.'
-    for k, v in enumerate(NAR['audicio']):
-        y = dir_frase(f"{v}. {frase_}", v, f"{WORK}/aud{k}.wav")
-        if y is not None:
-            x += [y, np.zeros((int(.9 * SR), 2), np.float32)]
+    numeros = 'one two three four five six seven eight nine ten'.split()
+    for k, v in enumerate(NAR['audicio']):     # "Puck" o {"veu": "Puck", "estil": "..."}
+        v = v if isinstance(v, dict) else {'veu': v}
+        y = dir_frase(f"Number {numeros[k % 10]}. {frase_}", v['veu'], f"{WORK}/aud{k}.wav", v.get('estil'))
+        if y is None:
+            avis(f"la veu {k + 1} ({v['veu']}) no s'ha pogut gravar: {ERROR_VEU[0]}")
+            continue
+        print(f"   {k + 1}. {v['veu']}: comenca al segon {sum(map(len, x)) / SR:.0f}", flush=True)
+        x += [y, np.zeros((int(.9 * SR), 2), np.float32)]
     if x:
         desar_wav(np.concatenate(x), f"{WORK}/aud.wav")
         run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f"{WORK}/aud.wav", '-b:a', '192k', f"{OUTPUT}/studio_veus.mp3"])
+
+
+if NOMES_VEUS:
+    if not CLAU:
+        fatal("falta el secret GEMINI_API_KEY (Settings > Secrets and variables > Actions)")
+    print("Audicio de veus...", flush=True)
+    fer_audicio()
+    if not os.path.exists(f"{OUTPUT}/studio_veus.mp3"):
+        fatal(f"no s'ha pogut gravar cap veu. Motiu: {ERROR_VEU[0]}")
+    print("AUDICIO FETA: studio_veus.mp3", flush=True)
+    sys.exit(0)
 
 
 def normal(w):
@@ -593,9 +612,12 @@ def casar(cru, ws):
             text.append(q)
     d.set_align_text(' '.join(text))
     d.start_utt()
+    cru = np.concatenate([np.zeros(4800, np.float32), cru, np.zeros(9600, np.float32)])     # aire al principi (0,3 s) i al final
     d.process_raw((np.clip(cru, -1, 1) * 32000).astype('<i2').tobytes(), full_utt=True)
     d.end_utt()
-    quan = [g.start_frame / 100 for g in d.seg() if g.word[0] not in '<([']
+    quan = [max(0.0, g.start_frame / 100 - .3) for g in d.seg() if g.word[0] not in '<([']
+    if 0 < len(text) - len(quan) <= 2 and len(quan) > 5:      # si es menja l'ultima paraula, la situa darrere de la penultima
+        quan += [quan[-1] + .3 * (i + 1) for i in range(len(text) - len(quan))]
     if len(quan) != len(text):
         raise ValueError(f"{len(quan)} de {len(text)} paraules")
     return [quan[min(i, len(quan) - 1)] for i in primera]
@@ -744,13 +766,14 @@ if NARRAT:
         PAUSES[0] += (abans - len(bl['so'])) / SR
         ppm = 60 * len(net_veu(' '.join(trossos)).split()) / max(1, len(bl['so']) / SR)
         obj = float(NAR.get('ritme') or 0)     # paraules per minut: si va mes lenta, l'accelera una mica sense canviar el to
-        if 0 < ppm < obj:
-            q = min(1.12, obj / ppm)
+        q = float(NAR.get('velocitat') or 0) or (min(1.12, obj / ppm) if 0 < ppm < obj else 1.0)      # "velocitat": 1.08 = un 8% mes rapid
+        if abs(q - 1) > .005:
+            q = min(1.25, max(.85, q))
             desar_wav(bl['so'], f"{WORK}/lent{k}.wav")
             cru = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f"{WORK}/lent{k}.wav", '-af', f"atempo={q:.4f}", '-ar', str(SR), '-ac', '2',
                                   '-f', 'f32le', '-'], capture_output=True, check=True).stdout
             bl['so'] = np.frombuffer(cru, '<f4').reshape(-1, 2).copy() / 0.9
-            print(f"   paragraf {k + 1}: {ppm:.0f} paraules/min, accelerat x{q:.2f}", flush=True)
+            print(f"   paragraf {k + 1}: {ppm:.0f} paraules/min, velocitat x{q:.2f}", flush=True)
         bl['inicis'], quan_ = alinear(bl['so'], trossos, k)
         for i, q in zip(bl['plans'], quan_):
             PLANS[i]['bloc'], PLANS[i]['quan'] = bl, q
@@ -1076,6 +1099,10 @@ def preparar_clip(p, k):
                 v = (x1 - x0 - 0.08) / p['dur']
                 ss, llarg = x0 + 0.04, p['dur'] * v
                 print(f"   pla {p['n']}: l'escena es curta ({x1 - x0:.1f} s); l'alenteixo a x{v:.2f} perque ompli el pla")
+            elif c.get('alt'):             # "alt": [clips de recanvi] per si l'escena triada es massa curta
+                print(f"   pla {p['n']}: l'escena nomes dura {x1 - x0:.1f} s; provo el clip de recanvi", flush=True)
+                p['clip'] = {**llegir_clip(c['alt'][0], c['url']), 'alt': c['alt'][1:]}
+                return preparar_clip(p, k)
             else:
                 avis(f"pla {p['n']}: l'escena triada nomes dura {x1 - x0:.1f} s i es veura un canvi de camera")
     if ss + llarg > dur + 0.1:
@@ -1670,6 +1697,8 @@ for i, p in enumerate(PLANS):
         fl = [np.where(c[2][..., 3].max(1) > 200)[0] for c in p['capes']]
         fl = [x for x in fl if len(x)]
         zona = (int(min(x[0] for x in fl)), int(max(x[-1] for x in fl)) + 1) if fl else None
+    if zona and zona[1] > 1100 and tram['capa'] is not None and p['t0'] - tram['t0'] < tram['visible']:
+        zona = (zona[0], LOGO_CY + 30)         # el vel tambe agafa el nom de la canco
     for f in range(nf):
         t = f / FPS
         if buit:
@@ -1682,6 +1711,8 @@ for i, p in enumerate(PLANS):
                 im = cv2.addWeighted(im, f / 7, np.full_like(im, 255), 1 - f / 7, 0)
             ultim_net = im
             im = amb_gra(im, p['f0'] + f, p['epoca'])
+            if zona:                                   # abans de les etiquetes, perque no les tapi
+                im = posar_vel(im.copy(), *zona, vel)
             if p.get('illus') and not (i and PLANS[i - 1].get('illus')):       # nomes al primer d'una serie
                 if 'ill' not in p:
                     p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Etiqueta', 28), W / 2, y_lloc + 56 if p.get('lloc') else y_lloc, (235, 240, 245), 'mm')])
@@ -1689,10 +1720,13 @@ for i, p in enumerate(PLANS):
             if p.get('lloc'):
                 if 'llc' not in p:
                     p['llc'] = etiqueta_lloc(p, y_lloc)
+                im = posar_vel(im, y_lloc - 27, y_lloc + 27, p.setdefault('vel_ll', [None]))      # llegible sobre cels blancs
                 im = posar_capa(im, p['llc'], min(1.0, .3 + t / .3))
             if tram['capa'] is not None:
                 q = p['t0'] - tram['t0'] + t               # el temps que diu tram['visible']
                 if q < tram['visible']:
+                    if not zona:
+                        im = posar_vel(im, LOGO_CY - 27, LOGO_CY + 27, p.setdefault('vel_tm', [None]))
                     im = posar_capa(im, tram['capa'], .95 * min(1.0, q / .3, (tram['visible'] - q) / .4))
             if p.get('follow') and FOLLOW is not None and t >= .5:
                 u = min(1.0, (t - .5) / .18)               # entra de cop i despres fa un batec cada 0,8 s
@@ -1701,8 +1735,6 @@ for i, p in enumerate(PLANS):
                 if 'src' not in p:
                     p['src'] = capa([('Source: ' + p['source'], lletra('Etiqueta', 32), 64, LOGO_CY, (235, 240, 245), 'lm')])
                 im = posar_capa(im, p['src'], .9)
-        if zona:
-            im = posar_vel(im, *zona, vel)
         for tipus, t1, L, *surt in p['capes']:
             if tipus == 'fix':
                 im = posar_capa(im, L)
