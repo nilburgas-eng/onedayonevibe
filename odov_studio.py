@@ -1,4 +1,4 @@
-# odov_studio.py - v2.1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v3.1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un o diversos temes de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
@@ -37,6 +37,14 @@
 #  "captura": "djmag.png"      -> una captura de pantalla com a prova, en una targeta; "marca": [x0, y0, x1, y1] (0 a 1) en subratlla un tros
 #  "amb_titol": true / false   -> forca o amaga el titol de l'episodi en aquell pla
 #  Tots els talls cauen al pols de la musica que sona.
+#
+#  NARRADOR (v3): el projecte porta  "narrador": {"veu": "Charon", "estil": "...", "pronuncia": {"Qlimax": "Climax"}, "audicio": [...]}
+#    i cada pla narrat porta  "diu": "el tros de narracio que sona mentre es veu".  No cal "dur": la marca la veu.
+#    Els plans seguits amb "diu" es diuen d'una tirada, com un paragraf, i la imatge canvia quan arriba la seva primera paraula.
+#    Un pla sense "diu" es nomes musica.  "pausa": segons d'aire despres de l'ultima frase del paragraf.
+#    La musica baixa sola quan parla. El video surt com a studio_final_narrador.mp4.
+#
+#  FONTS: "source" no surt a la pantalla; va a studio_descripcio.txt, darrere del text "descripcio". ("fonts_pantalla": true les mostra)
 import time
 import os, sys, json, re, glob, math, wave, shutil, subprocess
 import numpy as np
@@ -54,7 +62,7 @@ os.makedirs(WORK)
 
 W, H, FPS, SR = 1080, 1920, 30, 48000
 BLAU, BLANC = (0, 191, 255), (255, 255, 255)
-AMPLE_Y, AMPLE_H = 285, 1350               # clip horitzontal: retallat a 1080x1350, amb la resta difuminada
+AMPLE_Y, AMPLE_H = 190, 1540               # clip horitzontal: retallat a 1080x1540, amb una vora curta a dalt i a baix
 LOGO_W, LOGO_CY = 84, 1505
 POS = {'dalt': 600, 'centre': 940, 'baix': 1270}      # centre vertical del text (zona segura de TikTok)
 rng = np.random.default_rng(4)
@@ -207,6 +215,7 @@ for nom, tm in TEMES.items():
         fatal(f"falta la musica ({nom}): cal l'enllac i el minut del drop")
 for n, p in enumerate(PLANS):
     p['n'] = n + 1
+    p['diu'] = (p.get('diu') or '').strip()
     p['dur'] = float(p.get('dur') or 3.2)
     p['text'] = '' if p.get('negre') else (p.get('text') or '').strip()
     p['epoca'] = p.get('epoca') or 'present'
@@ -219,6 +228,9 @@ for n, p in enumerate(PLANS):
         p['clip'] = llegir_clip(p['clip'], CFG.get('font'))
         if not p['clip']['url']:
             fatal(f"el pla {n + 1} demana un minut del video font, pero no hi ha cap video font")
+NARRAT = any(p['diu'] for p in PLANS)
+if NARRAT:
+    FINAL = f"{OUTPUT}/studio_final_narrador.mp4"
 if not MUS.get('temes'):                   # projecte d'un sol tema: es tradueix al sistema de trams
     if not any(p.get('drop') for p in PLANS):
         tot, acc, cand = sum(p['dur'] for p in PLANS), 0.0, []
@@ -425,13 +437,200 @@ for k, (nom, tm) in enumerate(TEMES.items()):
               guany=min(4.0, 0.2 / max(fort, 1e-3)))        # tots els temes sonen igual de forts, siguin del 2006 o del 2017
     print(f" - {tm.get('titol') or nom}: drop {mmss(marca)} -> {drop:.2f} s | {bpm:g} BPM", flush=True)
 
+def rampa(x, entra, surt):
+    x = x.copy()
+    a, b = min(len(x), int(entra * SR)), min(len(x), int(surt * SR))
+    if a:
+        x[:a] *= np.linspace(0, 1, a)[:, None]
+    if b:
+        x[-b:] *= np.linspace(1, 0, b)[:, None]
+    return x
+
+
+def desar_wav(x, fitxer):
+    with wave.open(fitxer, 'wb') as w_:
+        w_.setnchannels(2)
+        w_.setsampwidth(2)
+        w_.setframerate(SR)
+        w_.writeframes((np.clip(x * 0.9, -1, 1) * 32767).astype('<i2').tobytes())
+
+
+NAR = CFG.get('narrador') or {}
+CLAU = (os.environ.get('GEMINI_API_KEY') or '').strip()
+ESTIL = NAR.get('estil') or 'calm, warm documentary narrator, natural and understated, with quiet excitement'
+ERROR_VEU = ['']
+US_VEU = [0.0]                             # segons de veu generats
+
+
+def decodificar(fitxer):
+    r_ = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', fitxer, '-af',
+                         'highpass=f=75,equalizer=f=3200:t=q:w=1:g=2,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=140',
+                         '-ar', str(SR), '-ac', '2', '-f', 's16le', '-'], capture_output=True).stdout
+    x = np.frombuffer(r_[:len(r_) // 4 * 4], '<i2').reshape(-1, 2).astype(np.float32) / 32768
+    if len(x) < SR // 5:
+        return None
+    n = np.sqrt((x[:len(x) // 480 * 480].reshape(-1, 960) ** 2).mean(axis=1))      # un valor cada 10 ms
+    viu = np.where(n > 0.03 * n.max())[0]
+    x = x[max(0, viu[0] * 480 - 1000):viu[-1] * 480 + 6000]
+    return rampa(x * (0.17 / max(1e-4, float(np.sqrt((n[n > .15 * n.max()] ** 2).mean())))), .01, .05)
+
+
+def dir_frase(text, veu, fitxer):
+    """Text -> veu amb Gemini. Torna l'audio o None."""
+    import base64
+    import requests
+    dit = text
+    for a, b in (NAR.get('pronuncia') or {}).items():
+        dit = dit.replace(a, b)
+    paraules_ = len(re.sub(r'<[^>]*>', '', dit).split())
+    base = os.environ.get('GEMINI_BASE') or 'https://generativelanguage.googleapis.com/v1beta'
+    error = ''
+    for intent in range(6):
+        model = ('gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts')[intent >= 4]
+        cos = {'model': model, 'response_format': {'type': 'audio'}, 'generation_config': {'speech_config': [{'voice': veu}]},
+               'input': [{'type': 'user_input', 'content': [{'type': 'text', 'text': dit,
+                                                             'annotations': [{'type': 'speech_metadata', 'style': ESTIL}]}]}]}
+        try:
+            q = requests.post(f"{base}/interactions", json=cos, timeout=120, headers={'x-goog-api-key': CLAU})
+            if q.status_code == 200:
+                dades = [c['data'] for st in q.json().get('steps', []) if st.get('type') == 'model_output'
+                         for c in st.get('content', []) if c.get('type') == 'audio' and c.get('data')]
+                if dades:
+                    with open(fitxer, 'wb') as fh:
+                        fh.write(base64.b64decode(dades[-1]))
+                    x = decodificar(fitxer)
+                    if x is not None:
+                        US_VEU[0] += len(x) / SR
+                        if paraules_ / 6 < len(x) / SR < paraules_ / 1.1 + 1.5:
+                            return x
+                        error = f"durada estranya ({len(x) / SR:.1f} s)"
+                    else:
+                        error = 'audio buit'
+                else:
+                    error = 'resposta sense audio'
+            else:
+                try:
+                    error = f"{q.status_code}: {q.json()['error']['message'][:250]}"
+                except Exception:
+                    error = f"{q.status_code}: {q.text[:200]}"
+                if q.status_code in (401, 403):
+                    break
+        except Exception as e:
+            error = type(e).__name__
+        print(f"   veu, intent {intent + 1}: {error}", flush=True)
+        time.sleep(float(os.environ.get('ESPERA_VEU') or 6 * (intent + 1)))
+    ERROR_VEU[0] = error
+    return None
+
+
+def fer_audicio():
+    """La mateixa frase amb diverses veus, per triar-ne una."""
+    if not (CLAU and NAR.get('audicio')):
+        return
+    x, frase_ = [], NAR.get('frase_audicio') or 'All of this started with one free ticket.'
+    for k, v in enumerate(NAR['audicio']):
+        y = dir_frase(f"{v}. {frase_}", v, f"{WORK}/aud{k}.wav")
+        if y is not None:
+            x += [y, np.zeros((int(.9 * SR), 2), np.float32)]
+    if x:
+        desar_wav(np.concatenate(x), f"{WORK}/aud.wav")
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f"{WORK}/aud.wav", '-b:a', '192k', f"{OUTPUT}/studio_veus.mp3"])
+
+
+def normal(w):
+    return re.sub(r'[^a-z0-9]', '', w.lower())
+
+
+def alinear(so, trossos, k):
+    """Segon en que comenca cada tros dins de l'audio. Escolta la veu amb Whisper i ho casa amb el guio; el que no
+    reconeix ho reparteix segons la llargada del text."""
+    dites = [net_veu(t) for t in trossos]
+    ws, inici = [], []                     # paraules del guio i index de la primera de cada tros
+    for t in dites:
+        inici.append(len(ws))
+        ws += t.split()
+    pes = np.cumsum([0] + [len(w) + 1 + (7 if w[-1] in '.?!:' else 3 if w[-1] in ',;' else 0) for w in ws]).astype(float)
+    dur = len(so) / SR
+    ancores = {0: 0.0, len(ws): dur + .05}
+    try:
+        from faster_whisper import WhisperModel
+        import difflib
+        if 'w' not in OIDA:
+            OIDA['w'] = WhisperModel('base.en', device='cpu', compute_type='int8')
+        desar_wav(so, f"{WORK}/oida{k}.wav")
+        segs, _ = OIDA['w'].transcribe(f"{WORK}/oida{k}.wav", word_timestamps=True, language='en', initial_prompt=' '.join(dites)[:600])
+        sent = [(normal(w.word), float(w.start)) for sg in segs for w in (sg.words or [])]
+        m = difflib.SequenceMatcher(None, [normal(w) for w in ws], [w for w, _ in sent], autojunk=False)
+        n_ok = 0
+        for a, b, n in m.get_matching_blocks():
+            for q in range(n):
+                n_ok += 1
+                if a + q:
+                    ancores[a + q] = sent[b + q][1]
+        print(f"   paragraf {k + 1}: {n_ok} de {len(ws)} paraules reconegudes", flush=True)
+        if n_ok < 0.6 * len(ws):
+            avis(f"el narrador podria haver dit malament el paragraf {k + 1}: escolta'l (\"{trossos[0][:40]}...\")")
+    except Exception as e:
+        avis(f"no s'ha pogut escoltar la veu per quadrar els talls ({type(e).__name__}): els reparteixo segons el text")
+    ks = sorted(ancores)
+    return [float(np.interp(pes[i], [pes[q] for q in ks], np.maximum.accumulate([ancores[q] for q in ks]))) for i in inici]
+
+
+OIDA = {}
+
+
+def net_veu(t):
+    for a, b in (NAR.get('pronuncia') or {}).items():
+        t = t.replace(a, b)
+    return re.sub(r'<[^>]*>', ' ', t)
+
+
+BLOCS_VEU = []                             # paragrafs: {plans, so, inicis, t0}
+if NARRAT:
+    if not CLAU:
+        fatal("el projecte porta narrador i falta el secret GEMINI_API_KEY (Settings > Secrets and variables > Actions)")
+    for i, p in enumerate(PLANS):
+        if p['diu'] and not p.get('negre'):
+            if i and PLANS[i - 1]['diu'] and not p.get('drop'):
+                BLOCS_VEU[-1]['plans'].append(i)
+            else:
+                BLOCS_VEU.append({'plans': [i]})
+    print(f"Narrador: {len(BLOCS_VEU)} paragrafs...", flush=True)
+    for k, bl in enumerate(BLOCS_VEU):
+        trossos = [PLANS[i]['diu'] for i in bl['plans']]
+        bl['so'] = dir_frase(' '.join(trossos), NAR.get('veu') or 'Charon', f"{WORK}/veu{k}.wav")
+        if bl['so'] is None:
+            fatal(f"no s'ha pogut generar la veu del narrador. Motiu: {ERROR_VEU[0]}")
+        bl['inicis'] = alinear(bl['so'], trossos, k)
+        for i in bl['plans']:
+            PLANS[i]['bloc'] = bl
+    fer_audicio()
+
+
+def polsos(i, p, pos, n_, pols, bpm_dit):
+    """Quants polsos dura el pla. Amb narrador, fins que arriba la primera paraula del pla seguent (a mig pols si cal)."""
+    bl = p.get('bloc')
+    if not bl:
+        return max(1, int(round(p['dur'] / (60.0 / bpm_dit))))
+    k = bl['plans'].index(i)
+    if k == 0:
+        bl['t0'] = pos + (0.05 if i == 0 else 0.15)
+    if k == len(bl['plans']) - 1:          # final de paragraf: aire i pols sencer
+        fi = bl['t0'] + len(bl['so']) / SR - .08 + float(p.get('pausa') or 0.25)
+        return max(1.0, math.ceil(n_ + (fi - pos) / pols - .05) - n_)
+    x = (bl['t0'] + bl['inicis'][k + 1] - .06 - pos) / pols
+    if PLANS[i + 1].get('tema'):
+        return max(1.0, round(n_ + x) - n_) if n_ % 1 == 0 else max(1.5, round(n_ + x) - n_)
+    return max(1.0, round(2 * x) / 2)
+
+
 t_ = 0.0
 for tr in TRAMS:                           # cada pla dura un nombre enter de polsos del tema que sona
     tm = TEMES[tr['tema']]
     tr['t0'], n_ = t_, 0
     for p in PLANS[tr['a']:tr['b']]:
         p['t0'] = t_ + n_ * tm['pols']
-        n_ += max(1, int(round(p['dur'] / (60.0 / tm['bpm_dit']))))
+        n_ += polsos(p['n'] - 1, p, p['t0'], n_, tm['pols'], tm['bpm_dit'])
         p['t1'] = t_ + n_ * tm['pols']
     t_ += n_ * tm['pols']
     tr['t1'] = t_
@@ -454,16 +653,6 @@ print(f"{len(PLANS)} plans, {TOTAL:.1f} s, {len(TRAMS)} trams de musica, drops a
 # ----------------------------------------------------------------------------------------
 #  AUDIO: un tram per tema, tall net al pols i cues als negres i als canvis de tema
 # ----------------------------------------------------------------------------------------
-def rampa(x, entra, surt):
-    x = x.copy()
-    a, b = min(len(x), int(entra * SR)), min(len(x), int(surt * SR))
-    if a:
-        x[:a] *= np.linspace(0, 1, a)[:, None]
-    if b:
-        x[-b:] *= np.linspace(1, 0, b)[:, None]
-    return x
-
-
 def cua(so, fi, durada, vol):
     """Ressonancia curta del tema quan es talla, perque el negre no soni a error."""
     n = int(durada * SR)
@@ -476,7 +665,47 @@ def cua(so, fi, durada, vol):
     return (rampa(t / max(1e-6, np.abs(t).max()) * vol * np.abs(src).max(), 0, durada * 0.5)).astype(np.float32)
 
 
+def filtre(x, tall, passa_alts):
+    """Filtre suau (12 dB/octava) fet amb FFT"""
+    n = 1 << int(math.ceil(math.log2(max(2, len(x)) + 4800)))
+    f = np.fft.rfftfreq(n, 1 / SR)
+    g = 1 / (1 + (f / tall) ** 4) ** .5
+    g = 1 - g if passa_alts else g
+    return np.fft.irfft(np.fft.rfft(x, n, axis=0) * g[:, None], n, axis=0)[:len(x)].astype(np.float32)
+
+
+def eco(so, fi, pols, vol=0.42):
+    """Sortida de DJ: l'ultim pols del tema vell es repeteix a tempo, sense greus, i s'apaga sota el tema nou."""
+    n = int(pols * SR)
+    x = so[max(0, int(fi * SR) - n):max(0, int(fi * SR))]
+    if len(x) < 1000:
+        return np.zeros((10, 2), np.float32)
+    x = filtre(rampa(x, .01, .06), 450, True)
+    out = np.zeros((n * 4, 2), np.float32)
+    for k in range(4):
+        out[k * n:k * n + len(x)] += x * vol * .55 ** k
+    return out
+
+
+def onada(so, m0, durada, vol=0.5):
+    """Reverberacio invertida del primer cop del tema nou: creix i empeny cap a l'entrada."""
+    n = int(durada * SR)
+    x = so[max(0, int(m0 * SR)):int((m0 + .3) * SR)]
+    if len(x) < 1000 or n < 1000:
+        return np.zeros((10, 2), np.float32)
+    ir = rng.normal(size=(n, 2)) * np.exp(-np.arange(n) / n * 5)[:, None]
+    m = 1 << int(math.ceil(math.log2(len(x) + n)))
+    t = np.fft.irfft(np.fft.rfft(x, m, axis=0) * np.fft.rfft(ir, m, axis=0), m, axis=0)[:n][::-1].astype(np.float32)
+    t = filtre(t, 220, True)
+    return rampa(t / max(1e-6, np.abs(t).max()) * vol * np.abs(x).max(), durada * .6, .004)
+
+
+def rms(x):
+    return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
+
+
 MIX = np.zeros((int(TOTAL * SR), 2), np.float32)
+FLUIX = 0.2 * 10 ** (-5.5 / 20)            # les parts tranquil-les queden uns 5 dB per sota del drop, siguin del tema que siguin
 
 
 def posar(x, at):
@@ -509,13 +738,20 @@ for k, tr in enumerate(TRAMS):
             t0, m0 = t0 - m0, 0.0
         if m0 + t1 - t0 > tm['dur'] + 0.05:
             avis(f"el tema{nom_t} s'acaba abans que el seu tram")
-        posar(rampa(so[int(m0 * SR):int((m0 + t1 - t0) * SR)], entra, 0.6 if b == len(PLANS) else 0.01), t0)
+        tros = so[int(m0 * SR):int((m0 + t1 - t0) * SR)].copy()
+        fi_f = max(0, min(len(tros), int((tm['drop_s'] - m0) * SR))) if m0 < tm['drop_s'] - .01 else (0 if tr['drop'] is not None or abs(tr['m0'] - tm['drop_s']) < .01 else len(tros))
+        if fi_f > SR // 2:                     # tot el que sona abans del drop es puja fins al mateix nivell
+            tros[:fi_f] *= min(2.2, max(1.0, FLUIX / max(1e-4, rms(tros[:fi_f]))))
+        posar(rampa(tros, entra, 0.6 if b == len(PLANS) else 0.01), t0)
+        if a > 0 and (a == tr['a'] or a in I_DROPS):
+            d_ = min(t0, 2 * tm['pols'])
+            posar(onada(so, m0, d_), t0 - d_)
         if b < len(PLANS):
             if PLANS[b].get('negre'):
                 d, abans = PLANS[b]['t1'] - PLANS[b]['t0'], b + 1 in I_DROPS
                 posar(cua(so, m0 + t1 - t0, d if abans else max(d, 1.0), 0.35 if abans else 0.5), t1)
             else:                              # canvi de tema: la ressonancia del vell lliga amb l'entrada del nou
-                posar(cua(so, m0 + t1 - t0, 1.2, 0.4), t1)
+                posar(eco(so, m0 + t1 - t0, tm['pols']), t1)
 nivell = np.sqrt((MIX[:len(MIX) // 4800 * 4800].reshape(-1, 9600) ** 2).mean(axis=1))      # un valor cada 0,1 s
 buits, ini = [], None
 for i, x in enumerate(np.append(nivell < 0.02 * np.percentile(nivell, 90), False)):
@@ -526,11 +762,41 @@ for i, x in enumerate(np.append(nivell < 0.02 * np.percentile(nivell, 90), False
         ini = None
 for a, b in buits:
     avis(f"gairebe no se sent res entre el segon {a:.1f} i el {b:.1f}")
-with wave.open(f"{WORK}/mix.wav", 'wb') as w_:
-    w_.setnchannels(2)
-    w_.setsampwidth(2)
-    w_.setframerate(SR)
-    w_.writeframes((np.clip(MIX * 0.9, -1, 1) * 32767).astype('<i2').tobytes())
+
+
+desar_wav(MIX, f"{WORK}/mix.wav")
+
+
+def baixar_per_la_veu(so):
+    """La musica baixa segons la veu que sona de debo: s'avanca una mica, aguanta entre paraules i puja a les pauses."""
+    pas = SR // 100
+    n = len(so) // pas
+    e = np.sqrt((so[:n * pas].reshape(n, -1) ** 2).mean(axis=1))
+    parla = e > 0.12 * max(1e-6, np.percentile(e[e > 0], 95) if (e > 0).any() else 1)
+    mante = np.convolve(parla, np.ones(61), 'full')[25:25 + n] > 0        # 0,25 s abans i 0,35 s despres
+    g, x = np.zeros(n), 0.0
+    for q in range(n):
+        x = min(1.0, x + 1 / 18) if mante[q] else max(0.0, x - 1 / 45)
+        g[q] = x
+    for d in sorted(I_DROPS):                  # als drops torna de cop
+        a = int(PLANS[d]['t0'] * 100)
+        b = a
+        while b < n and not mante[b]:
+            b += 1
+        if a > 10 and b > a:
+            g[a:b] = 0
+    g = np.interp(np.arange(len(MIX)) / pas, np.arange(n), 10 ** (-(3 * g ** 2 - 2 * g ** 3) * 11 / 20))
+    return g[:, None].astype(np.float32)
+
+
+if NARRAT:
+    VEU = np.zeros_like(MIX)
+    for bl in BLOCS_VEU:
+        a = int(bl['t0'] * SR)
+        x = bl['so'][:len(VEU) - a]
+        VEU[a:a + len(x)] += x
+    MIX = MIX * baixar_per_la_veu(VEU) + VEU
+    desar_wav(MIX, f"{WORK}/mix.wav")
 
 
 # ----------------------------------------------------------------------------------------
@@ -621,7 +887,7 @@ def preparar_clip(p, k):
                 nou = min(max(ss, x0 + 0.04), x1 - llarg - 0.04)
                 print(f"   pla {p['n']}: moc l'inici {nou - ss:+.2f} s per no agafar un canvi de camera")
                 ss = nou
-            elif (x1 - x0 - 0.08) / p['dur'] >= 0.45:
+            elif (x1 - x0 - 0.08) / p['dur'] >= 0.36:
                 v = (x1 - x0 - 0.08) / p['dur']
                 ss, llarg = x0 + 0.04, p['dur'] * v
                 print(f"   pla {p['n']}: l'escena es curta ({x1 - x0:.1f} s); l'alenteixo a x{v:.2f} perque ompli el pla")
@@ -874,6 +1140,8 @@ for p in PLANS:                                        # lloc del text: lluny de
     ultimes.append(nom)
     p['capes'] = fer_text(p, POS[nom])
     par = len(re.findall(r"\S*\w\S*", p['text'].replace('*', '')))
+    if p['diu']:
+        par = 0                            # la durada la marca la veu
     if par > 9:
         avis(f"pla {p['n']}: {par} paraules (millor 9 com a maxim)")
     if p['dur'] + 0.05 < par / 3 + 0.5 and par > 3:
@@ -888,13 +1156,13 @@ def tres(a):
 
 
 _y = np.arange(H, dtype=np.float32)
-_d = np.clip(np.minimum(_y - AMPLE_Y, AMPLE_Y + AMPLE_H - _y) / 110, 0, 1)
+_d = np.clip(np.minimum(_y - AMPLE_Y, AMPLE_Y + AMPLE_H - _y) / 60, 0, 1)
 MASCARA = tres(np.repeat(((_d * _d * (3 - 2 * _d)) * 255).astype(np.uint8)[:, None], W, 1))
 _gx, _gy = np.meshgrid(np.linspace(-1, 1, W), np.linspace(-1, 1, H))
 VINYETA = tres((255 * np.clip(1.12 - .38 * (_gx ** 2 * .7 + _gy ** 2 * .6), 0, 1)).astype(np.uint8))
 GRA = {k: [cv2.resize(np.clip(rng.normal(128, g, (H // 2, W // 2)), 0, 255).astype(np.uint8), (W, H)) for _ in range(6)]
-       for k, g in (('present', 3), ('passat', 9), ('arxiu', 18))}
-SAT = {'present': 1.0, 'passat': 0.55, 'arxiu': 0.35}
+       for k, g in (('present', 0), ('passat', 2), ('arxiu', 5))}
+SAT = {'present': 1.0, 'passat': 0.8, 'arxiu': 0.6}
 _v = np.arange(256) / 255
 LUT = {k: np.clip((((_v ** g) - .5) * c + .5) * 255, 0, 255).astype(np.uint8)
        for k, g, c in (('present', .95, 1.12), ('passat', .97, 1.10), ('arxiu', 1.0, 1.08))}
@@ -939,9 +1207,9 @@ def quadre(p, a, f, nf):
         b = cv2.resize(cobrir(a, 108, 192, cx, .5, 1.1), (54, 96), interpolation=cv2.INTER_AREA)
         b = cv2.convertScaleAbs(cv2.resize(cv2.GaussianBlur(b, (0, 0), 5), (W, H), interpolation=cv2.INTER_CUBIC), alpha=.45)
         im = cv2.add(cv2.multiply(im, MASCARA, scale=1 / 255), cv2.multiply(b, 255 - MASCARA, scale=1 / 255))
-    if ep != 'arxiu':
-        b = cv2.GaussianBlur(cv2.resize(im, (W // 2, H // 2)), (0, 0), 1.6)
-        im = cv2.addWeighted(im, 1.35, cv2.resize(b, (W, H)), -.35, 0)
+    q = .3 if ep == 'arxiu' else .35               # una mica de nitidesa a tots els plans
+    b = cv2.GaussianBlur(cv2.resize(im, (W // 2, H // 2)), (0, 0), 1.6)
+    im = cv2.addWeighted(im, 1 + q, cv2.resize(b, (W, H)), -q, 0)
     if SAT[ep] < 1:
         g = cv2.cvtColor(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
         im = cv2.addWeighted(im, SAT[ep], g, 1 - SAT[ep], 0)
@@ -951,6 +1219,8 @@ def quadre(p, a, f, nf):
 
 
 def amb_gra(a, i, ep):
+    if ep == 'present':
+        return a
     g = tres(np.roll(GRA[ep][(i // (2 if ep == 'arxiu' else 1)) % 6], (i * 137) % 500, 1))
     return cv2.subtract(cv2.add(a, cv2.subtract(g, 128)), cv2.subtract(128, g))
 
@@ -979,8 +1249,11 @@ def fotogrames(p, nf):
     v = p['video']
     w, h = v['w'], int(v['h'] * v['estira']) // 2 * 2
     ritme = f"framerate=fps={FPS}" if v['v'] < 0.98 else f"fps={FPS}"
+    neteja = ''
+    if v['h'] < 600:                       # gravacions antigues: treu el soroll de compressio i amplia amb mes detall
+        w, h, neteja = w * 2, h * 2, ',unsharp=5:5:0.6:5:5:0'
     pr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-ss', f"{v['ss']:.3f}", '-i', v['fitxer'], '-an', '-vf',
-                           f"setpts=(PTS-STARTPTS)/{v['v']:.4f},{ritme},crop={v['w']}:{v['h']}:{v['x']}:{v['y']},scale={w}:{h}",
+                           f"setpts=(PTS-STARTPTS)/{v['v']:.4f},{ritme},crop={v['w']}:{v['h']}:{v['x']}:{v['y']},{'hqdn3d=1.5:1.5:4:4,' if neteja else ''}scale={w}:{h}:flags=lanczos{neteja}",
                            '-frames:v', str(nf), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
     ultim = None
     for _ in range(nf):
@@ -1040,7 +1313,7 @@ def etiqueta_lloc(p, y):
 
 def etiqueta_tema(tm):
     """Nota musical + titol + any, en petit, a baix a l'esquerra"""
-    y, t = LOGO_CY - 46, str(tm['titol']) + (f"  {tm['any']}" if tm.get('any') else '')
+    y, t = LOGO_CY, str(tm['titol']) + (f"  {tm['any']}" if tm.get('any') else '')
     L = Image.fromarray(capa([(t, lletra('Bold', 32), 98, y, (240, 244, 248), 'lm')]))
     nota = Image.new('RGBA', (96, 120))
     d = ImageDraw.Draw(nota)
@@ -1058,7 +1331,7 @@ for tr in TRAMS:
 print("Renderitzant...", flush=True)
 enc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
                         '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium',
-                        '-crf', '20', '-maxrate', '14M', '-bufsize', '28M', '-colorspace', 'bt709', '-color_primaries', 'bt709',
+                        '-crf', '17', '-maxrate', '18M', '-bufsize', '36M', '-colorspace', 'bt709', '-color_primaries', 'bt709',
                         '-color_trc', 'bt709', '-pix_fmt', 'yuv420p', f"{WORK}/video.mp4"], stdin=subprocess.PIPE)
 anterior = None
 for i, p in enumerate(PLANS):
@@ -1082,7 +1355,7 @@ for i, p in enumerate(PLANS):
                 im = cv2.addWeighted(im, f / 7, np.full_like(im, 255), 1 - f / 7, 0)
             ultim_net = im
             im = amb_gra(im, p['f0'] + f, p['epoca'])
-            if p.get('illus'):
+            if p.get('illus') and not (i and PLANS[i - 1].get('illus')):       # nomes al primer d'una serie
                 if 'ill' not in p:
                     p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Medium', 24), W / 2, y_lloc + 50 if p.get('lloc') else 400, (235, 240, 245), 'mm')])
                 im = posar_capa(im, p['ill'])
@@ -1097,7 +1370,7 @@ for i, p in enumerate(PLANS):
             if p.get('follow') and FOLLOW is not None and t >= .5:
                 u = min(1.0, (t - .5) / .18)               # entra de cop i despres fa un batec cada 0,8 s
                 im = posar_capa(im, FOLLOW, u, (.8 + .2 * u) if u < 1 else 1 + .045 * max(0.0, 1 - ((t - .5) % .8) / .25))
-            if p.get('source'):
+            if p.get('source') and CFG.get('fonts_pantalla'):
                 if 'src' not in p:
                     p['src'] = capa([('Source: ' + p['source'], lletra('Medium', 27), 64, LOGO_CY, (235, 240, 245), 'lm')])
                 im = posar_capa(im, p['src'], .9)
@@ -1126,22 +1399,27 @@ def lufs(f):
     return float(v[-1]) if v else -70.0
 
 
-# Guany fix + limitador: el pas del silenci al drop conserva tota la forca
-son, guany = f"{WORK}/mix.wav", 0.0
-for _ in range(3):
-    ll = lufs(son)
-    if ll < -60:
-        avis("l'audio ha quedat practicament en silenci")
-        break
-    if abs(-14.0 - ll) < 0.3:
-        break
-    guany += -14.0 - ll
-    son = f"{WORK}/mix_n.wav"
-    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f"{WORK}/mix.wav", '-af',
-         f"volume={guany:.2f}dB,alimiter=limit=0.84:attack=3:release=60:level=0:latency=1", '-c:a', 'pcm_s24le', son])
-run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f"{WORK}/video.mp4", '-i', son, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-     '-c:a', 'aac', '-b:a', '320k', '-ar', str(SR), '-t', f"{TOTAL:.3f}", '-movflags', '+faststart', FINAL])
-info = [f"{TOTAL:.1f} s, {len(PLANS)} plans, {os.path.getsize(FINAL) / 1048576:.0f} MB",
+def acabar(mescla, sortida):
+    """Guany fix + limitador (el pas del silenci al drop conserva tota la forca) i ajunta l'audio amb el video"""
+    son, guany = mescla, 0.0
+    for _ in range(3):
+        ll = lufs(son)
+        if ll < -60:
+            avis("l'audio ha quedat practicament en silenci")
+            break
+        if abs(-14.0 - ll) < 0.3:
+            break
+        guany += -14.0 - ll
+        son = mescla.replace('.wav', '_n.wav')
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mescla, '-af',
+             f"volume={guany:.2f}dB,alimiter=limit=0.84:attack=3:release=60:level=0:latency=1", '-c:a', 'pcm_s24le', son])
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f"{WORK}/video.mp4", '-i', son, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+         '-c:a', 'aac', '-b:a', '320k', '-ar', str(SR), '-t', f"{TOTAL:.3f}", '-movflags', '+faststart', sortida])
+
+
+acabar(f"{WORK}/mix.wav", FINAL)
+info = [f"{TOTAL:.1f} s, {len(PLANS)} plans, {W}x{H}, {os.path.getsize(FINAL) / 1048576:.0f} MB",
+        *([f"Narrador {NAR.get('veu') or 'Charon'}: {sum(len(b['so']) for b in BLOCS_VEU) / SR:.0f} s de veu ({US_VEU[0]:.0f} s generats)"] if NARRAT else []),
         *(f"{TEMES[tr['tema']].get('titol') or 'Tema'}: del segon {tr['t0']:.1f} al {tr['t1']:.1f}, {TEMES[tr['tema']]['bpm_s']:g} BPM" +
           (f", drop al {PLANS[tr['drop']]['t0']:.2f} = {mmss(TEMES[tr['tema']]['drop_s'])} del tema (marcat {mmss(TEMES[tr['tema']]['marca'])})"
            if tr['drop'] is not None else f", comenca pel {mmss(tr['m0'])} del tema") for tr in TRAMS)]
@@ -1151,5 +1429,14 @@ for a in AVISOS:
     anotar('warning', a)
 resum('Video fet', info)
 resum('Avisos', AVISOS)
-with open(f"{OUTPUT}/studio_estat.json", 'w', encoding='utf-8') as fh:
+CREDITS = list(dict.fromkeys(p['source'] for p in PLANS if p.get('source'))) + [x for x in CFG.get('fonts') or []]
+descripcio = (CFG.get('descripcio') or f"{CFG.get('titol', '')} | {CFG.get('artista', '')}").strip()
+if CREDITS:
+    descripcio += "\n\nSources: " + ', '.join(dict.fromkeys(CREDITS))
+if CFG.get('etiquetes'):
+    descripcio += "\n\n" + CFG['etiquetes']
+with open(f"{OUTPUT}/studio_descripcio.txt", 'w', encoding='utf-8') as fh:
+    fh.write(descripcio + "\n")
+resum('Descripcio per a TikTok', [descripcio.replace("\n\n", ' / ')])
+with open(f"{OUTPUT}/studio_estat{'_narrador' if NARRAT else ''}.json", 'w', encoding='utf-8') as fh:
     json.dump({'info': info, 'avisos': AVISOS}, fh, ensure_ascii=False)
