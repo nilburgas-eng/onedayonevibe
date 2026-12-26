@@ -1,86 +1,71 @@
 {
- "data": "2026-12-25",
- "generat": "2026-12-25T18:41:15+00:00",
+ "data": "2026-12-26",
+ "generat": "2026-12-26T13:21:29+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
-   "titol": "HardKore",
+   "titol": "Hype",
    "artistes": [
-    "LNY TNZ",
-    "Lockdown"
+    "RiraN"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-25",
-   "punts": 40.5,
-   "motius": [
-    "LNY TNZ: #20 al Top 100 de HDRR (+40.5)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/hardkore",
-   "spotify_id": "3i2TLkm60aYQR1IOecr4v9",
-   "spotify_url": "https://open.spotify.com/track/3i2TLkm60aYQR1IOecr4v9",
-   "popularitat_hdrr": 0,
-   "isrc": "FRR642602593",
-   "portada": "https://www.hdrr.info/media/img/covers/480/lny-tnz-hardkore-cover-art-47a670c4.webp"
-  },
-  {
-   "titol": "A Minor Skies",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-25",
+   "data": "2026-12-26",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/a-minor-skies",
-   "spotify_id": "2aZbcYBN6OrSWsIKSSeyfd",
-   "spotify_url": "https://open.spotify.com/track/2aZbcYBN6OrSWsIKSSeyfd",
+   "hdrr_url": "https://www.hdrr.info/tracks/hype-3",
+   "spotify_id": "7KBp86d9HPipNQF8LoQx0U",
+   "spotify_url": "https://open.spotify.com/track/7KBp86d9HPipNQF8LoQx0U",
    "popularitat_hdrr": 0,
-   "isrc": "QTAJK2614298",
-   "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-a-minor-skies-cover-art-c86554bd.webp"
+   "isrc": "GBLV62625124",
+   "portada": "https://www.hdrr.info/media/img/covers/480/riran-hype-cover-art-e5a82c91.webp"
   },
   {
-   "titol": "Can't Stop me Now",
+   "titol": "RESONANT",
    "artistes": [
-    "The Elusive"
+    "Odeta"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-25",
+   "data": "2026-12-26",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/can-t-stop-me-now-2",
-   "spotify_id": "5TAu8li0KuNFXCbGcWKawQ",
-   "spotify_url": "https://open.spotify.com/track/5TAu8li0KuNFXCbGcWKawQ",
+   "hdrr_url": "https://www.hdrr.info/tracks/resonant-2",
+   "spotify_id": "7lFWxiiXm706NwcPE49hx8",
+   "spotify_url": "https://open.spotify.com/track/7lFWxiiXm706NwcPE49hx8",
    "popularitat_hdrr": 0,
-   "isrc": "QTAJK2614299",
-   "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-can-t-stop-me-now-cover-art-c86554bd.webp"
-  },
-  {
-   "titol": "Wide Awake",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-25",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/wide-awake-15",
-   "spotify_id": "6Pr4Pyr5ypY29vwD1CLi2D",
-   "spotify_url": "https://open.spotify.com/track/6Pr4Pyr5ypY29vwD1CLi2D",
-   "popularitat_hdrr": 0,
-   "isrc": "QTAJK2614310",
-   "portada": "https://www.hdrr.info/media/img/covers/480/the-elusive-wide-awake-cover-art-c86554bd.webp"
+   "isrc": "JP92N2631188",
+   "portada": "https://www.hdrr.info/media/img/covers/480/odeta-resonant-cover-art-b3cec7e4.webp"
   }
  ],
  "tots": [
   {
+   "titol": "Hype",
+   "artistes": [
+    "RiraN"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-26",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "7KBp86d9HPipNQF8LoQx0U",
+   "hdrr_url": "https://www.hdrr.info/tracks/hype-3"
+  },
+  {
+   "titol": "RESONANT",
+   "artistes": [
+    "Odeta"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-26",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "7lFWxiiXm706NwcPE49hx8",
+   "hdrr_url": "https://www.hdrr.info/tracks/resonant-2"
+  },
+  {
    "titol": "HardKore",
    "artistes": [
     "LNY TNZ",
@@ -88,7 +73,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2026-12-25",
-   "punts": 40.5,
+   "punts": 39.5,
    "versio": false,
    "spotify_id": "3i2TLkm60aYQR1IOecr4v9",
    "hdrr_url": "https://www.hdrr.info/tracks/hardkore"
@@ -155,6 +140,18 @@
    "versio": false,
    "spotify_id": "2f34zcJGcjZMPc7pRSFSwU",
    "hdrr_url": "https://www.hdrr.info/tracks/goodbye-22"
+  },
+  {
+   "titol": "ESCAPE FROM REALITY",
+   "artistes": [
+    "ATMHOS"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-25",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2KwpFAt4jCzsEp3QIGWgie",
+   "hdrr_url": "https://www.hdrr.info/tracks/escape-from-reality-2"
   },
   {
    "titol": "Wide Awake",
@@ -374,224 +371,24 @@
    "hdrr_url": "https://www.hdrr.info/tracks/get-out-but-its-2026-remix"
   },
   {
-   "titol": "Angel of Death",
+   "titol": "Fractured - Extended Version",
    "artistes": [
-    "Kursed System",
-    "Zephyr",
-    "E-D"
+    "Aerolite"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-24",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "4rF8IXjEIigRLmk4MwepoQ",
-   "hdrr_url": "https://www.hdrr.info/tracks/angel-of-death-4"
-  },
-  {
-   "titol": "KICKING HARD",
-   "artistes": [
-    "Daniele Mondello"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-24",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "3H9rUZupLOirl9SHFEEFn0",
-   "hdrr_url": "https://www.hdrr.info/tracks/kicking-hard"
-  },
-  {
-   "titol": "FUCKING MACHINES",
-   "artistes": [
-    "Sacrificed",
-    "Destruckz"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-24",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "6ZN50rI3PfF7ew3swVrlt3",
-   "hdrr_url": "https://www.hdrr.info/tracks/fucking-machines-2"
+   "data": "2026-12-25",
+   "punts": -20.0,
+   "versio": true,
+   "spotify_id": "2IjGnyzBxDBrJRoJPDLkVj",
+   "hdrr_url": "https://www.hdrr.info/tracks/fractured-extended-version"
   }
  ],
- "resta": [
-  {
-   "titol": "Fire of the Dragon",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Flying So High",
-   "artistes": [
-    "Seven Synth"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "goodbye.",
-   "artistes": [
-    "Kazan"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Hold me Through the Break",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "I Need It",
-   "artistes": [
-    "MICHALEK"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Ik Stop Niet",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Leave the Door Unlocked",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Look For You",
-   "artistes": [
-    "Miss Savage",
-    "GOLDSTRIKE",
-    "Eternal Records"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "My Silence",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "MYS",
-   "artistes": [
-    "Dulehec"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Past the Edge",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "POP THE CHAMPAGNE (Happy New Year)",
-   "artistes": [
-    "Neutrophic",
-    "Trophicore"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Salt on my Skin",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Shatter me Gently",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Space & Time",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Starships - Hardstyle",
-   "artistes": [
-    "DJKyzen"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Take My Heart",
-   "artistes": [
-    "Double Phunq"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Wide Awake",
-   "artistes": [
-    "The Elusive"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "get out (but its 2026) - Remix",
-   "artistes": [
-    "Shibuya",
-    "Billy Stutz"
-   ],
-   "genere": "Rawstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Hol Vagy Most - Radio Mix",
-   "artistes": [
-    "B-Stork"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  },
-  {
-   "titol": "Together - Extended Mix",
-   "artistes": [
-    "MICHALEK"
-   ],
-   "genere": "Hardstyle",
-   "punts": -20.0
-  }
- ],
+ "resta": [],
  "estadistiques": {
   "llegits": 60,
-  "del_dia": 24,
-  "despres_filtre": 24,
-  "artistes_top100": 143,
+  "del_dia": 2,
+  "despres_filtre": 2,
+  "artistes_top100": 139,
   "temes_chart_propi": 16
  },
  "avisos": []
