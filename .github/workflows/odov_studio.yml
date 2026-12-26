@@ -7,6 +7,15 @@ on:
         description: 'Nom del projecte (fitxer studio_<nom>.json). Deixa "prova" per al video de prova'
         required: false
         default: 'prova'
+      narrador:
+        description: 'Quines versions vols'
+        required: false
+        type: choice
+        options:
+          - 'totes dues'
+          - 'nomes amb narrador'
+          - 'nomes sense narrador'
+        default: 'totes dues'
       projecte_json:
         description: "Projecte sencer en JSON (l'omple l'app; deixa-ho buit si ho fas a ma)"
         required: false
@@ -19,7 +28,7 @@ concurrency:
 jobs:
   generar:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
 
     permissions:
       contents: write
@@ -30,7 +39,7 @@ jobs:
 
       - name: Instal·lar dependencies
         run: |
-          pip install -U yt-dlp requests Pillow numpy "opencv-python-headless==4.11.0.86" scenedetect-headless google-auth google-api-python-client
+          pip install -U yt-dlp requests Pillow numpy "opencv-python-headless==4.11.0.86" scenedetect-headless google-auth google-api-python-client faster-whisper
           sudo apt-get update
           sudo apt-get install -y --fix-missing ffmpeg
 
@@ -83,9 +92,27 @@ jobs:
         env:
           PROJECTE: ${{ github.event.inputs.projecte }}
           PROJECTE_JSON: ${{ github.event.inputs.projecte_json }}
-        run: python3 -u odov_studio.py
+          NARRADOR: ${{ github.event.inputs.narrador }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          rm -rf ~/output
+          fallat=0
+          if [ "$NARRADOR" != "nomes amb narrador" ]; then
+            python3 -u odov_studio.py || fallat=1
+          fi
+          # la versio amb narrador es un altre projecte: studio_<nom>_narrador.json
+          if [ "$NARRADOR" != "nomes sense narrador" ]; then
+            net=$(echo "$PROJECTE" | tr 'A-Z' 'a-z' | sed 's/^studio_//; s/\.json$//; s/_narrador$//; s/ //g')
+            if [ -f "studio_${net}_narrador.json" ]; then
+              PROJECTE="${net}_narrador" PROJECTE_JSON="" python3 -u odov_studio.py || fallat=1
+            else
+              echo "::warning::no hi ha studio_${net}_narrador.json: no es fa la versio amb narrador"
+            fi
+          fi
+          exit $fallat
 
       - name: Pujar a GitHub Releases
+        if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -115,7 +142,13 @@ jobs:
           release = r.json()
           upload_url = release["upload_url"].split("{")[0]
 
-          for nom, tipus in (("studio_final.mp4", "video/mp4"), ("studio_estat.json", "application/json")):
+          for nom, tipus in (("studio_final.mp4", "video/mp4"), ("studio_final_narrador.mp4", "video/mp4"),
+                             ("studio_veus.mp3", "audio/mpeg"), ("studio_descripcio.txt", "text/plain"),
+                             ("studio_estat.json", "application/json"), ("studio_estat_narrador.json", "application/json")):
+              # nomes se substitueix el que s'ha fet de nou en aquesta execucio
+              if not os.path.exists(os.path.expanduser("~/output/" + nom)):
+                  continue
+
               for asset in release.get("assets", []):
                   if asset["name"] == nom:
                       requests.delete(asset["url"], headers=headers, timeout=60).raise_for_status()
@@ -131,9 +164,11 @@ jobs:
               r.raise_for_status()
               print("Pujat:", nom)
 
-          enllac = "https://github.com/" + os.environ["REPO"] + "/releases/download/" + tag + "/studio_final.mp4"
-          print(enllac)
-
+          base = "https://github.com/" + os.environ["REPO"] + "/releases/download/" + tag + "/"
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-              f.write("### [Descarregar el video](" + enllac + ")\n")
+              for nom, titol in (("studio_final.mp4", "Video sense narrador"), ("studio_final_narrador.mp4", "Video amb narrador"),
+                                 ("studio_veus.mp3", "Mostra de veus")):
+                  if os.path.exists(os.path.expanduser("~/output/" + nom)):
+                      print(base + nom)
+                      f.write("### [" + titol + "](" + base + nom + ")\n")
           PYEOF
