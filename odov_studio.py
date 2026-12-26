@@ -1,4 +1,4 @@
-# odov_studio.py - v3.1 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
+# odov_studio.py - v4.0 - MOTOR ODOV STUDIO (HARD STORIES, HARD RECAP, HARD NEWS...)
 # Munta un video vertical 1080x1920 a partir d'un projecte JSON: text + imatge + un o diversos temes de musica.
 #
 # El projecte arriba per PROJECTE_JSON (des de l'app) o pel fitxer studio_<PROJECTE>.json de l'arrel.
@@ -51,7 +51,7 @@ import time
 import os, sys, json, re, glob, math, wave, shutil, subprocess
 import numpy as np
 import cv2
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
+from PIL import ImageChops, Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 PROJECTE = (os.environ.get('PROJECTE') or '').strip()
 OUTPUT = os.path.expanduser('~/output')
@@ -657,6 +657,48 @@ def net_veu(t):
     return re.sub(r'<[^>]*>', ' ', t)
 
 
+def treure_pauses(so, maxim):
+    """Escurca els silencis de mes de 'maxim' segons i treu els del principi i el final; les paraules no es toquen."""
+    pas = SR // 100
+    e = np.sqrt((so[:len(so) // pas * pas].reshape(-1, pas * 2) ** 2).mean(1))
+    sona = np.where(e > .02 * np.percentile(e, 95))[0]
+    if len(sona) < 10:
+        return so
+    trossos, a = [], max(0, sona[0] - 6)
+    for u, v in zip(sona, sona[1:]):
+        if (v - u) / 100 > maxim:
+            m = int(maxim * 50)
+            trossos.append((a, u + m))
+            a = v - m
+    trossos.append((a, min(len(e), sona[-1] + 20)))
+    return np.concatenate([rampa(so[x * pas:y * pas].copy(), .004, .004) for x, y in trossos])
+
+
+def veu_guardada(text, versio, k):
+    """La mateixa frase amb la mateixa veu nomes es grava un cop: la presa es guarda a la release i les execucions seguents la reaprofiten.
+    Per tornar a gravar un paragraf: "veu_versio": 2 al seu primer pla."""
+    import hashlib
+    import requests
+    veu = NAR.get('veu') or 'Charon'
+    nom = 'veu_' + hashlib.sha1(json.dumps([text, veu, ESTIL, NAR.get('pronuncia'), versio], sort_keys=True).encode()).hexdigest()[:14] + '.wav'
+    fitxer, repo = f"{OUTPUT}/{nom}", os.environ.get('GITHUB_REPOSITORY')
+    if repo:
+        try:
+            q = requests.get(f"https://github.com/{repo}/releases/download/studio_generat/{nom}", timeout=90)
+            if q.status_code == 200 and len(q.content) > 5000:
+                with open(fitxer, 'wb') as fh:
+                    fh.write(q.content)
+                x = decodificar(fitxer)
+                os.remove(fitxer)              # ja es a la release
+                if x is not None:
+                    print(f"   paragraf {k + 1}: presa guardada", flush=True)
+                    return x
+        except requests.RequestException:
+            pass
+    return dir_frase(text, veu, fitxer)
+
+
+PAUSES = [0.0]
 BLOCS_VEU = []                             # paragrafs: {plans, so, inicis, t0}
 if NARRAT:
     if not CLAU:
@@ -670,9 +712,12 @@ if NARRAT:
     print(f"Narrador: {len(BLOCS_VEU)} paragrafs...", flush=True)
     for k, bl in enumerate(BLOCS_VEU):
         trossos = [PLANS[i]['diu'] for i in bl['plans']]
-        bl['so'] = dir_frase(' '.join(trossos), NAR.get('veu') or 'Charon', f"{WORK}/veu{k}.wav")
+        bl['so'] = veu_guardada(' '.join(trossos), PLANS[bl['plans'][0]].get('veu_versio') or 1, k)
         if bl['so'] is None:
             fatal(f"no s'ha pogut generar la veu del narrador. Motiu: {ERROR_VEU[0]}")
+        abans = len(bl['so'])
+        bl['so'] = treure_pauses(bl['so'], float(NAR.get('pausa_max') or 0.6))
+        PAUSES[0] += (abans - len(bl['so'])) / SR
         ppm = 60 * len(net_veu(' '.join(trossos)).split()) / max(1, len(bl['so']) / SR)
         obj = float(NAR.get('ritme') or 0)     # paraules per minut: si va mes lenta, l'accelera una mica sense canviar el to
         if 0 < ppm < obj:
@@ -1085,9 +1130,16 @@ for k, p in enumerate(PLANS):              # un clip que falla no deixa mai la p
 _f = {}
 
 
+FITXERS = {'Marca': 'BarlowCondensed-ExtraBoldItalic', 'Titol': 'BarlowCondensed-Bold', 'Etiqueta': 'BarlowCondensed-SemiBold', 'Sub': 'Montserrat-SemiBold'}
+FOSC = (7, 11, 18)
+
+
 def lletra(nom, mida):
     if (nom, mida) not in _f:
-        _f[(nom, mida)] = ImageFont.truetype(f"{FONTS}/Montserrat-{nom}.ttf", mida)
+        cami = f"{FONTS}/{FITXERS[nom]}.ttf"
+        if not os.path.exists(cami):
+            fatal(f"falta la lletra {FITXERS[nom]}.ttf: puja tambe l'odov_studio.yml nou a .github/workflows/")
+        _f[(nom, mida)] = ImageFont.truetype(cami, mida)
     return _f[(nom, mida)]
 
 
@@ -1121,14 +1173,14 @@ def frase(l):
     return l[-1][-1][0][-1:] in '.!?:'
 
 
-def maquetar(text, maxim, w_max, linies_max):
+def maquetar(text, maxim, w_max, linies_max, nom='Sub'):
     """La mida mes gran que hi cap, linies equilibrades i, si es pot, sense partir frases."""
     fixes = [paraules(l) for l in text.split('\n') if l.replace('*', '').strip()]
     ws = [w for l in fixes for w in l]
     n_frases = sum(frase([w]) for w in ws[:-1]) + 1
     millor = None
     for mida in range(maxim, 39, -2):
-        f = lletra('ExtraBold', mida)
+        f = lletra(nom, mida)
         if len(fixes) > 1:
             if all(ample(f, l) <= w_max for l in fixes):
                 return mida, fixes
@@ -1149,18 +1201,29 @@ def maquetar(text, maxim, w_max, linies_max):
     return millor or (40, fixes if len(fixes) > 1 else [ws])
 
 
-def capa(items, vora=0):
-    """[(text, font, x, y, color, ancora)] -> RGBA amb ombra suau (sense caixa)"""
+def ombra(im, forta=1.0):
+    """Ombra difusa darrere del que hi ha dibuixat: es llegeix sobre fons clars sense cap contorn"""
+    al = im.getchannel('A')
+    k1 = al.filter(ImageFilter.GaussianBlur(20)).point(lambda v: min(int(165 * forta), int(v * 1.1 * forta)))
+    k2 = ImageChops.offset(al.filter(ImageFilter.GaussianBlur(4)), 0, 3).point(lambda v: int(v * .8 * forta))
+    om = Image.new('RGBA', (W, H))
+    om.putalpha(ImageChops.lighter(k1, k2))
+    return np.array(Image.alpha_composite(om, im))
+
+
+def capa(items):
+    """[(text, font, x, y, color, ancora)] -> RGBA amb ombra suau (sense caixa ni contorn)"""
     im = Image.new('RGBA', (W, H))
     d = ImageDraw.Draw(im)
     for t, f, x, y, c, a in items:
-        d.text((x, y), t, font=f, fill=c + (255,), anchor=a, stroke_width=vora, stroke_fill=(6, 9, 14, 255))
-    al = im.getchannel('A')
-    k1 = al.filter(ImageFilter.GaussianBlur(26)).point(lambda v: min(190, v))
-    k2 = al.filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * .55))
-    om = Image.new('RGBA', (W, H))
-    om.putalpha(Image.fromarray(np.maximum(np.asarray(k1), np.asarray(k2))))
-    return np.array(Image.alpha_composite(om, im))
+        d.text((x, y), t, font=f, fill=c + (255,), anchor=a)
+    return ombra(im)
+
+
+def caixa(d, x, y, w, h, color):
+    """Caixa inclinada: la marca visual de tota la serie"""
+    q = h * .2
+    d.polygon([(x + q, y - h / 2), (x + w + q, y - h / 2), (x + w - q, y + h / 2), (x - q, y + h / 2)], fill=color + (255,))
 
 
 def fer_text(p, cy):
@@ -1169,32 +1232,36 @@ def fer_text(p, cy):
         return []
     mode = p['mode']
     w_max = 900 if cy < 900 or mode in ('impacte', 'dada') else 830
-    if mode == 'dada' and '\n' in p['text']:           # xifra enorme + linia petita
-        gran, petit = p['text'].split('\n', 1)
-        blocs_ = [maquetar(gran, 330, w_max, 1), maquetar(petit, 76, w_max, 2)]
+    gros = mode in ('impacte', 'dada')
+    nom = 'Titol' if gros else 'Sub'                   # titols: Barlow Condensed en majuscules; la resta: Montserrat
+    text = p['text'].upper() if gros else p['text']
+    if mode == 'dada' and '\n' in text:                # xifra enorme + linia petita
+        gran, petit = text.split('\n', 1)
+        blocs_ = [maquetar(gran, 430, w_max, 1, nom), maquetar(petit, 100, w_max, 2, nom)]
     elif mode in ('impacte', 'dada'):
         curt = len(p['text'].replace('*', '')) <= 8
-        blocs_ = [maquetar(p['text'], p.get('lletra') or (300 if curt else 190), w_max, 3)]
+        blocs_ = [maquetar(text, int(1.35 * (p.get('lletra') or (300 if curt else 190))), w_max, 3, nom)]
     else:
-        blocs_ = [maquetar(p['text'], 78 if mode == 'cita' else 96, w_max, 3)]
-    alt = sum(m * 1.12 * len(ls) for m, ls in blocs_) + (56 if p.get('autor') else 0)
+        blocs_ = [maquetar(text, 74 if mode == 'cita' else 88, w_max, 3)]
+    salt = .92 if gros else 1.16
+    alt = sum(m * salt * len(ls) for m, ls in blocs_) + (56 if p.get('autor') else 0)
     y = min(cy, 1425 - alt / 2) - alt / 2
     items, k, t_ant = [], 0, 0.0
     for m, ls in blocs_:
-        f = lletra('ExtraBold', m)
+        f = lletra(nom, m)
         for l in ls:
             x = W / 2 - ample(f, l) / 2
             for w in l:
                 it = []
                 for t, blau in w:
-                    it.append((t, f, x, y + m * .56, BLAU if blau else BLANC, 'lm'))
+                    it.append((t, f, x, y + m * salt / 2, BLAU if blau else BLANC, 'lm'))
                     x += f.getlength(t)
                 x += f.getlength(' ')
                 items.append((0.06 + 0.06 * k, it))
                 k += 1
-            y += m * 1.12
+            y += m * salt
     if p.get('autor'):
-        items.append((0.06 + 0.06 * k, [(str(p['autor']).upper(), lletra('Bold', 34), W / 2, y + 32, (225, 232, 238), 'mm')]))
+        items.append((0.06 + 0.06 * k, [(str(p['autor']).upper(), lletra('Etiqueta', 40), W / 2, y + 32, (225, 232, 238), 'mm')]))
     if mode in ('impacte', 'dada'):
         return [('cop', 0.0, capa([a for _, it in items for a in it]))]
     if p['n'] == 1:                                    # el primer fotograma ja s'ha de poder llegir
@@ -1235,8 +1302,8 @@ def fer_subtitols(p):
     out = []
     for q, t in enumerate(millor[1]):
         surt = ws[millor[1][q + 1][0]][1] if q + 1 < len(millor[1]) else 99.0
-        m, ls = maquetar(' '.join(ws[i][0] for i in t), 78, 880, 2)
-        f, y, i = lletra('ExtraBold', m), 1265 - m * .6 * len(ls), t[0]
+        m, ls = maquetar(' '.join(ws[i][0] for i in t), 78, 890, 2)
+        f, y, i = lletra('Sub', m), 1265 - m * .6 * len(ls), t[0]
         for l in ls:
             x = W / 2 - ample(f, l) / 2
             for w in l:
@@ -1246,7 +1313,7 @@ def fer_subtitols(p):
                     it.append((tx, f, x, y + m * .6, BLAU if bl_ else BLANC, 'lm'))
                     x += f.getlength(tx)
                 x += f.getlength(' ')
-                out.append(('sub', ws[i][1], capa(it, 4), surt))
+                out.append(('sub', ws[i][1], capa(it), surt))
                 i += 1
             y += m * 1.2
     return out
@@ -1373,6 +1440,19 @@ def posar_capa(im, L, op=1.0, z=1.0, dy=0.0):
     return im
 
 
+def posar_vel(im, y0, y1, estat):
+    """Si el fons de darrere del text es clar, l'enfosqueix nomes alla i amb les vores molt suaus. Amb fons fosc no fa res."""
+    a, b = max(0, y0 - 240), min(H, y1 + 240)
+    clar = float(cv2.resize(im[y0:y1, 110:W - 110], (32, 8), interpolation=cv2.INTER_AREA).mean())
+    vol = min(.5, max(0.0, (clar - 70) / 170))
+    estat[0] = vol if estat[0] is None else estat[0] + .15 * (vol - estat[0])       # sense batzegades entre fotogrames
+    if estat[0] > .02:
+        q = np.clip(np.minimum(np.arange(a, b) - (y0 - 240), (y1 + 240) - np.arange(a, b)) / 270, 0, 1)
+        m = (255 * (1 - estat[0] * q * q * (3 - 2 * q))).astype(np.uint8)
+        im[a:b] = cv2.multiply(im[a:b], tres(np.repeat(m[:, None], W, 1)), scale=1 / 255)
+    return im
+
+
 def fotogrames(p, nf):
     """Fotogrames del clip a 30 fps. Si se'n queda curt, repeteix l'ultim."""
     if 'imatge' in p:
@@ -1408,8 +1488,42 @@ if os.path.exists('logo.png'):
     LOGO = np.array(LOGO)
 else:
     avis("no hi ha logo.png a l'arrel: el video surt sense marca d'aigua")
-TITOL = capa([(CFG['titol'], lletra('ExtraBold', 46), W / 2, 285, BLANC, 'mm')] +
-             ([(CFG['artista'].upper(), lletra('ExtraBold', 38), W / 2, 338, BLAU, 'mm')] if CFG.get('artista') else [])) if CFG.get('titol') else None
+
+
+def fer_titol(gran):
+    """Capcalera de la serie: primera paraula en blanc, la resta dins la caixa inclinada, i l'artista a sota.
+    gran = obertura: el nom de l'artista ocupa tota l'amplada."""
+    im = Image.new('RGBA', (W, H))
+    d = ImageDraw.Draw(im)
+    a, _, b = CFG['titol'].upper().partition(' ')
+    f, y, art = lletra('Marca', 78), 236, str(CFG.get('artista') or '').upper()
+    wa, wb = f.getlength(a), f.getlength(b)
+    lg, wl = None, 0                       # el logo forma part del titol: emblema + HARD + [STORIES]
+    if os.path.exists('logo.png'):
+        lg = Image.open('logo.png').convert('RGBA')
+        lg = lg.crop(lg.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+        lg = lg.resize((round(lg.width * 96 / lg.height), 96), Image.LANCZOS)
+        wl = lg.width + 20
+    x = W / 2 - (wl + wa + (34 + wb + 36 if b else 0)) / 2
+    if lg:
+        im.alpha_composite(lg, (round(x), y + 1 - 48))
+        x += wl
+    d.text((x, y), a, font=f, fill=BLANC + (255,), anchor='lm')
+    if b:
+        caixa(d, x + wa + 34, y + 2, wb + 32, 80, BLAU)
+        d.text((x + wa + 48, y), b, font=f, fill=FOSC + (255,), anchor='lm')
+    if art:
+        m = 230 if gran else 96
+        while m > 40 and lletra('Marca', m).getlength(art) > (900 if gran else 760):
+            m -= 2
+        d.text((W / 2, y + 52 + m * .5), art, font=lletra('Marca', m), fill=BLANC + (255,), anchor='mm')
+    fons = Image.new('RGBA', (W, H))           # enfosquit suau de dalt: el nom es llegeix fins i tot sobre focus blancs
+    q = np.clip(1 - np.maximum(0, np.arange(H) - 330) / 330, 0, 1)
+    fons.putalpha(Image.fromarray(np.repeat((150 * q * q * (3 - 2 * q)).astype(np.uint8)[:, None], W, 1)))
+    return np.array(Image.alpha_composite(fons, Image.fromarray(ombra(im))))
+
+
+TITOL, TITOL_GRAN = (fer_titol(False), fer_titol(True)) if CFG.get('titol') else (None, None)
 FOLLOW = None
 if any(p.get('follow') for p in PLANS):
     fs = [x for x in os.listdir('.') if x.lower() == 'sticker_follow.png']
@@ -1431,31 +1545,40 @@ if any(p.get('follow') for p in PLANS):
 fi_obertura = next((i for i, p in enumerate(PLANS) if p.get('negre')), 1)
 
 
+def etiqueta(clau, text, y, x=None, fins=1000):
+    """Etiqueta unica per a tot: caixa blava inclinada (any, lloc o nota musical) + text blanc. Sense x, centrada."""
+    im = Image.new('RGBA', (W, H))
+    d = ImageDraw.Draw(im)
+    m = 44
+    while x is not None and m > 28 and x + 86 + lletra('Etiqueta', m).getlength(text) > fins:      # que no toqui el logo
+        m -= 1
+    f, h = lletra('Etiqueta', m), 54
+    wc = 28 if clau is None else f.getlength(clau)
+    if x is None:
+        x = W / 2 - (wc + 36 + (22 + f.getlength(text) if text else 0)) / 2
+    caixa(d, x, y, wc + 36, h, BLAU)
+    if clau is None:                       # nota musical
+        nota = Image.new('RGBA', (96, 120))
+        n = ImageDraw.Draw(nota)
+        n.ellipse((6, 76, 46, 108), fill=FOSC + (255,))
+        n.rectangle((38, 14, 46, 92), fill=FOSC + (255,))
+        n.polygon([(46, 14), (84, 40), (84, 62), (46, 38)], fill=FOSC + (255,))
+        im.alpha_composite(nota.resize((30, 38), Image.LANCZOS), (int(x + 18), int(y - 20)))
+    else:
+        d.text((x + 18, y), clau, font=f, fill=FOSC + (255,), anchor='lm')
+    if text:
+        d.text((x + wc + 36 + 22, y), text, font=f, fill=BLANC + (255,), anchor='lm')
+    return ombra(im)
+
+
 def etiqueta_lloc(p, y):
-    """'2007 · Arnhem': l'any en blau i el lloc en blanc, centrat"""
+    """'2007 · Arnhem': l'any dins la caixa i el lloc al costat"""
     any_, _, lloc = (x.strip() for x in str(p['lloc']).upper().partition('·'))
-    f = lletra('Bold', 40)
-    trossos = [(any_, BLAU)] + ([('  ' + lloc, BLANC)] if lloc else [])
-    x = W / 2 - sum(f.getlength(t) for t, _ in trossos) / 2
-    items = []
-    for t, c in trossos:
-        items.append((t, f, x, y, c, 'lm'))
-        x += f.getlength(t)
-    return capa(items)
+    return etiqueta(any_, lloc, y)
 
 
 def etiqueta_tema(tm):
-    """Nota musical + titol + any, en petit, a baix a l'esquerra"""
-    y, t = LOGO_CY, str(tm['titol']) + (f"  {tm['any']}" if tm.get('any') else '')
-    L = Image.fromarray(capa([(t, lletra('Bold', 32), 98, y, (240, 244, 248), 'lm')]))
-    nota = Image.new('RGBA', (96, 120))
-    d = ImageDraw.Draw(nota)
-    d.ellipse((6, 76, 46, 108), fill=BLAU + (255,))
-    d.rectangle((38, 14, 46, 92), fill=BLAU + (255,))
-    d.polygon([(46, 14), (84, 40), (84, 62), (46, 38)], fill=BLAU + (255,))
-    nota = nota.resize((26, 33), Image.LANCZOS)
-    L.alpha_composite(nota, (64, y - 18))
-    return np.array(L)
+    return etiqueta(None, (str(tm['titol']) + (f"  {tm['any']}" if tm.get('any') else '')).upper(), LOGO_CY, 70, W / 2 - LOGO_W / 2 - 24)
 
 
 for tr in TRAMS:
@@ -1463,8 +1586,8 @@ for tr in TRAMS:
 
 print("Renderitzant...", flush=True)
 enc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
-                        '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'medium',
-                        '-crf', '17', '-maxrate', '18M', '-bufsize', '36M', '-colorspace', 'bt709', '-color_primaries', 'bt709',
+                        '-i', '-', '-an', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow',
+                        '-crf', '15', '-maxrate', '16M', '-bufsize', '32M', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709',
                         '-color_trc', 'bt709', '-pix_fmt', 'yuv420p', f"{WORK}/video.mp4"], stdin=subprocess.PIPE)
 anterior = None
 for i, p in enumerate(PLANS):
@@ -1474,10 +1597,15 @@ for i, p in enumerate(PLANS):
     font_ = None if buit else fotogrames(p, nf)
     with_titol = TITOL is not None and p.get('amb_titol', i < min(fi_obertura, 2) or i == len(PLANS) - 1)
     tram = next(tr for tr in TRAMS if tr['a'] <= i < tr['b'])
-    y_lloc = 402 if with_titol else 330
+    y_lloc = 430 if with_titol else 300
     ultim_net = None
     if p['sub'] and not buit:
         p['capes'] = fer_subtitols(p)          # es dibuixen ara i s'obliden despres: ocupen molta memoria
+    vel, zona = [None], None
+    if p['capes'] and not buit:                # files que ocupa el text d'aquest pla
+        fl = [np.where(c[2][..., 3].max(1) > 200)[0] for c in p['capes']]
+        fl = [x for x in fl if len(x)]
+        zona = (int(min(x[0] for x in fl)), int(max(x[-1] for x in fl)) + 1) if fl else None
     for f in range(nf):
         t = f / FPS
         if buit:
@@ -1492,7 +1620,7 @@ for i, p in enumerate(PLANS):
             im = amb_gra(im, p['f0'] + f, p['epoca'])
             if p.get('illus') and not (i and PLANS[i - 1].get('illus')):       # nomes al primer d'una serie
                 if 'ill' not in p:
-                    p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Medium', 24), W / 2, y_lloc + 50 if p.get('lloc') else 400, (235, 240, 245), 'mm')])
+                    p['ill'] = capa([('ILLUSTRATIVE FOOTAGE', lletra('Etiqueta', 28), W / 2, y_lloc + 56 if p.get('lloc') else y_lloc, (235, 240, 245), 'mm')])
                 im = posar_capa(im, p['ill'])
             if p.get('lloc'):
                 if 'llc' not in p:
@@ -1507,8 +1635,10 @@ for i, p in enumerate(PLANS):
                 im = posar_capa(im, FOLLOW, u, (.8 + .2 * u) if u < 1 else 1 + .045 * max(0.0, 1 - ((t - .5) % .8) / .25))
             if p.get('source') and CFG.get('fonts_pantalla'):
                 if 'src' not in p:
-                    p['src'] = capa([('Source: ' + p['source'], lletra('Medium', 27), 64, LOGO_CY, (235, 240, 245), 'lm')])
+                    p['src'] = capa([('Source: ' + p['source'], lletra('Etiqueta', 32), 64, LOGO_CY, (235, 240, 245), 'lm')])
                 im = posar_capa(im, p['src'], .9)
+        if zona:
+            im = posar_vel(im, *zona, vel)
         for tipus, t1, L, *surt in p['capes']:
             if tipus == 'fix':
                 im = posar_capa(im, L)
@@ -1522,8 +1652,8 @@ for i, p in enumerate(PLANS):
                 u = min(1.0, (t - t1) / .12 + .3)
                 im = posar_capa(im, L, u, 1, 18 * (1 - u) ** 2)
         if with_titol:
-            im = posar_capa(im, TITOL, 1.0 if i < 2 else min(1.0, t / .5))
-        if LOGO is not None and not p.get('negre'):
+            im = posar_capa(im, TITOL_GRAN if i == 0 else TITOL, 1.0 if i < 2 else min(1.0, t / .3))
+        if LOGO is not None and not p.get('negre') and not with_titol:      # amb la capcalera el logo ja hi es
             im = posar_capa(im, LOGO, .85)
         enc.stdin.write(im.tobytes())
     anterior, p['capes'] = ultim_net, []
@@ -1557,7 +1687,7 @@ def acabar(mescla, sortida):
 
 acabar(f"{WORK}/mix.wav", FINAL)
 info = [f"{TOTAL:.1f} s, {len(PLANS)} plans, {W}x{H}, {os.path.getsize(FINAL) / 1048576:.0f} MB",
-        *([f"Narrador {NAR.get('veu') or 'Charon'}: {sum(len(b['so']) for b in BLOCS_VEU) / SR:.0f} s de veu ({US_VEU[0]:.0f} s generats)"] if NARRAT else []),
+        *([f"Narrador {NAR.get('veu') or 'Charon'}: {sum(len(b['so']) for b in BLOCS_VEU) / SR:.0f} s de veu ({US_VEU[0]:.0f} s gravats ara, {PAUSES[0]:.1f} s de pauses tretes)"] if NARRAT else []),
         *(f"{TEMES[tr['tema']].get('titol') or 'Tema'}: del segon {tr['t0']:.1f} al {tr['t1']:.1f}, {TEMES[tr['tema']]['bpm_s']:g} BPM" +
           (f", drop al {PLANS[tr['drop']]['t0']:.2f} = {mmss(TEMES[tr['tema']]['drop_s'])} del tema (marcat {mmss(TEMES[tr['tema']]['marca'])})"
            if tr['drop'] is not None else f", comenca pel {mmss(tr['m0'])} del tema") for tr in TRAMS)]
