@@ -12,6 +12,7 @@
 #      {"dur": 1.6, "text": "HEADHUNTERZ", "mode": "impacte", "clip": "1:35"},                   <- minut del video font
 #      {"dur": 3.2, "text": "Una **altra** frase.", "clip": "https://youtu.be/YYYY?t=95"},       <- imatge alternativa
 #      {"dur": 3.2, "text": "...", "foto": "nen.jpg"},                                           <- foto (repo o enllac)
+#      {"diu": "...", "mapa": {"de": ["Barcelona", 41.39, 2.17], "a": ["Amsterdam", 52.37, 4.90]}},   <- ruta animada (latitud, longitud)
 #      {"dur": 0.4, "negre": true},
 #      {"dur": 1.6, "drop": true, "clip": {"t": "0:10", "url": "...", "v": 0.6, "cx": 0.4}}
 #    ]
@@ -243,7 +244,9 @@ for n, p in enumerate(PLANS):
         p['text'] = ''                     # els subtitols ocupen el lloc del text
     if p.get('captura'):
         p['foto'] = p['captura']
-    if not p.get('negre') and not p.get('foto'):
+    if p.get('mapa') and not all(isinstance(p['mapa'].get(q), list) and len(p['mapa'][q]) == 3 for q in ('de', 'a')):
+        fatal(f"pla {n + 1}: el mapa vol  \"de\": [\"Barcelona\", 41.39, 2.17], \"a\": [\"Amsterdam\", 52.37, 4.90]")
+    if not p.get('negre') and not p.get('foto') and not p.get('mapa'):
         if p.get('clip') in (None, ''):
             fatal(f"el pla {n + 1} no te ni clip ni foto")
         p['clip'] = llegir_clip(p['clip'], CFG.get('font'))
@@ -1253,12 +1256,223 @@ def preparar_foto(p, k):
         fer_targeta(p, a)
 
 
+# ----------------------------------------------------------------------------------------
+#  MAPA:  {"diu": "...", "mapa": {"de": ["Barcelona", 41.39, 2.17], "a": ["Amsterdam", 52.37, 4.90]}}
+#  Ruta animada entre dues ciutats, amb els colors de la serie. No cal cap clip. Contorns: Natural Earth (domini public).
+# ----------------------------------------------------------------------------------------
+GEO = (
+    'c-l352au#^dFI#g@0@#ja@eHJEA46(0Lda*LPiE1u_P>PNjAnfl`*F5yRv-+2HQFg>dXNa7-SbVh*-!RC0LM<kZlQt)h6v~)9lRb<j_4mozr*E^ZYGsji#sj`@it!_j%v1jd9Fa{k_4UY1^LNvKzKz'
+    'o7QjqCTG&7XN`Hr^Y_i$g2s%QkeM*M%m+=tY%?wUE2d(vH8XaHN#dQLiI^=sn=+G_alcuydri#-P1ja!%lgcMJ%|;2rfD0tZI|&A!2G{!5@y&$@h^oLQg|ISgC>r(JJvCK&0CGdxD8vhA&j0d1+&}i'
+    '!FmqHq)p7c#f+GvSiOMf!gw-m2JqQVGlX&X;@x5Mn|Nox$(TcU=k;bgPBDom-iBuevA2j>wj+2QH(qly{y%1>aKebW*4&A?^H||dtnenhd!xDA>@&Y@#zC0@jELds7S3xxg)mOO$4uKiPB)HI-iA-d'
+    '@j7FC+Ed(IwZDNA-Hf^R;uP1JELQ2-9Cnz(TyHX?qVC_|XBYN*BX%>4_wP3bdtJ15VJBI9780HOIBDH(Hw`<1op)^v`{{xcYxZ7Ha}pzO1cj2?Uk%i2f(w4o(ZOdOYr)}!DPrdhJlO`nlAv|~tH!aS'
+    '2Wza^66Bz07xBAkH}QWjs1!0~oN)n?F^AVRd&WL%pRy+~-=>Y4RhtAI5?E^(XZC<&8JvMK5!d?b7}K)+cZ(_6LzwRn{yqviy&unR$C_`(^BKHvFg5|H%H#DO?DI|7<A*`N9cB|}ya;Y>VY~r-W1!_V'
+    'IPoY(3}AP|IPow}n!$+%%we+we9u7^y!d|tG&7Kap1sG+;yiO$t74Df$tleHYj`q=Gv&-B{O;lXDE7tm>UIo!7{hxByuJbBZ-Qj+z_|`%2V*#E2D4v}@fSgd{a8JOwf18-JMn4==UT**6}xT+K?ll7'
+    '6wf&LjDPt-sqHxDQOp;_{MUjHM<6epIR`n}XZ{T9d{7dX1Ya{)r*3y+)Cf44!zxM4Gzv;2v0LiqcJMigRU+n9tXaXoP207{?2tKUSL`J_YZvg|55fB~cyShcy9jDNh7<mWB&7)(Fb|Dgz^7es-Z8(#'
+    '3@0EZ4RL)8V|-YvW2YfK8`dLfspBaJyLir0yUBmQxdA&X;1u70gw!qNE`ohiQ+?QD7+j#V<S{Sx-T`-pKz&MI0_(KxoQ-327_%5qJ&QRV(8z<6Hn3_L>+#7D<g0B*@q1bODqxlj=5Vls6gZd0dIhZK'
+    'Ge5x29B?X*_4k2NBbYae6;hZpfVq;8$059q;jaqzn!vai_}&6FxZ@8)j{JspEDGI>nRjAu$1&rQrG#_6w4t8eg}?S;j)RzGKgRRa)Y^B$Zv8&^`gd9<f_J*0N*Qukg4EU^Q#?x-vn}EjCG5ajN^Kl_'
+    '%J-@NtN2Oa^&zbBVVrXpIGr{8Z>3%VRp#+z1-h_;-y3!t_LIj<l-47%Hf^j%34}2R1=EnFA*@C%%b5$%tQzL1f;UC{z6hxd8_Mn!XuBQrM6vQ1eh0D6b&w}&M;7a(@!mM-Fkw#O*&1ZP;K>y9FAMv='
+    'Y_CG%UW7e42d-X*^;y7=1C1UqFWT!d{~mJ|npLs~4CTa&Rkk3jgRlWXNbw+cHV(<yj=v4`Hi^}f+RgK@C6B-heG2@a!I%}h1Uc-2rXF({Cp`}7TD6lnQ5L(~gJ&aHamu`md79vA5EQ2Eeg&(Z#*U^T'
+    'qpR4}53!R4%^3ne$1v|U^K(f1Wl-xM?BNyC8$Pr4)gY}#0n~LcQxN-Jhpv<{ivcgY&ACVs^VhMP61Zw)3+drJkcv6c=zlkBkrJq~gk5cu=Sx9jyps48S>7ue_n{WY`6YJ+cn``ZrM(7v&Rf!}YPqLi'
+    'b23`S&K=1TZ8<$M$JMo`ueRPAZGgfKI5UjD9qh>uOVYy5XR#W`JkUHH8^l>QG3PX>LOVt8PCbijZxOS%_H4ppUD}9soOcd;t6^*pR0zu6Hb8F=#s*BJ>PfzenQP!!61(08$>Uz%TOCf;@tz;!2MkZy'
+    'maeTq+l+aCpw#(T;)nQr5htk2b9k`p-55O%IVoU<ZP;5965h46cV{7Y9dNv0XjcQ+OGN&M7P5$^Hz0>A7(s0gKyw^Wv5T`6WNBZA)w%N!wCXzSaumBfDmz7+Md~pgi9*MzBi52nDMOtjrD=%_K3f4V'
+    'ji{P{)X_H5CS);x3K4_{vJ}BQ5zOy5H{typb})#QsG0Z6HU{u+)BXu0=3b1w89Yv7g*StbH-q;H{0x}~wL;kVWOwSIP5^t3D(cyUeVCK4s$=h)b{FU}DCx{#Ek-15dkwU~5B*I;lg99F)X;WsK*GbA'
+    'H>7<sLJOPo;O{2r)wS-570k0D9rMW=Gp@TT`%ZoKLjU7fuLr45f^QDI5v^Gaobq5Vu7-8w_ri*24&gU_`5<N=#CZx>cLGlg>NKYBCAqIAY^m2UnrVQ3J@~+7?7d|fv4qVVFxH2-f!61Koc(p+x)=Xu'
+    'aLyi{p-<ii9^8uGX^hX{b;r`0ACQfsq`U=ty&n<M0i1RlK3T<c>p1B$#+5Pi7{=_zE9%ue{-43`WpFNp{T+ZjjhSCjOqd1_$F)uxv0K8t9djii4LsYXWHN*GphKX-E=kfRq?70DXx0?YU@)Gak{_dZ'
+    'e*$OO1)G%B9079$9%EV_(7`T-AsqqyFjkLZZAZTHDy&rx`>R`?&xhA($@_80fP>i@mXYKkL{M#TsAU;ZC-Hnn(J*Cd0;lzX=RN4nEdI5in_=uE0$CnLG#teF_9!0Sj+1YK>lS0e*n1ClbQxC7+Vjvz'
+    '`Zn^ifm4=Yi&}j>3>n&ww!9$iSXUnA3|@sGWt^cPE_E$EWkB&I{UbH24r^6~$D%Ex@Ag4nDzJP(?4Hp>4SRKC-y5*XZt0*8ryU2cS~%|(`~@u~rH9mGe$j?6DPiv!^OSr;466iX>-R#F<9O#@SgLzK'
+    'rJXqc6js^^O8qy`Y!IXN8(QeLy=ZBpuYlSu=&To`{aDqN6CY$^pR7v~Ix!AP4q%OWcpv&W<_=!WdK9|29Vb74-R)95JBsJY*%4^?yYMVE@j7rg2?^YxbNg|wLGbt*tV-_?R}MwVV@%SMEc*=o0OjN|'
+    'xJ0UL*rcL#=2IK;ig9Hb9ofhbo?~<wGTc|!x;`a`)qhW)GN%ZcKT<AIvmd}yX~=t98W6-@86BidL6NFg+2n7D)?w_$fi$PglUVZ%Ms4DCT-jkvk=-<S`#AWwfY(36j%`2Equp7DWEAnvf(?pyS0Po*'
+    'Ghc!fJ!|Q=>h_-?F<0e3d-59v?2A#}8um+{)4_Wcd^(45Jsa2g8`v4G+!ffdvl!FH*mXQzl%DOxm<ez>r`V|}U*Lz7PGJZ1wqx>rv~ev+JkK!+&*YImVN8`a)PcR2zk&6lc-_^REdB~h#uyjh2~CP<'
+    'r(sx=Ye4%^NI(eh_M}+}6O;}&EG_6Z%<GtEA#XMLDdw^boXUr2sSEiJm=n;O3bf%8R#}zy1@TN(F+mA5paowB1$>4UsBLFJ*Easqj;>kye0odj<Q4gpD5Qkmu8nn0VZ;KScn<uS#XF3BR<NeQIIdFx'
+    '-`23!ie=o~Mjq6~Qx*K(0>`bq`W!xIHc3y_w3OVIeHHU8;d$n#%!zW?Lj|90VHHZwyk*4DvUNpP>lj17-^IJr%2A0oFxSi}QmH|w0^r&PY(NR0)nGZBSjVMA533%-*=8)QVaL+q(gv+zMj|24<0Oya'
+    '^M40j7$Gn-xoT-YRzxoYPg)brYOw4xkd-BA+6Jt^8tAf#(M9Z&wEVX1Dqf-%u7f6*KnZIZ&%62d1$=VclGe0g4y0iOGJONIx-F~AOd)5;Ge<E5t<9#qM;QKS60_2l^e_XX09sA{=4#Ah20#HHW+7#+'
+    'kp-j#<-iAW|Cf^WJm%f0EZqm%6fN`ivS_vls@JgRCA_z$T+oUZ<Q45EdB^u2hb6m&)BG45JE@p2AYar4ry8;^4bUbak4uitD^ialZeVsyjT*$+{fK6m&BtLQ+Mpt}g?V)t=ZM0F51DU4^44rcv8NlC'
+    'O&Mxa8fy`MVMM+i<6p(;XdAW(6-o-vNy|sj>#RZ!N1$P0*dg+$3GS^)N;l-|)^Qf1Va#V!iX_|0^Ze5GEM_?;Zx@m0K7xInRmSbeK6GFk?#G_?;nfaBf%Mi@NpA=AzX^L;!};5ie`;DwT2#fEUc{&t'
+    '-mgObD5bOb`~S&rhUAmzqqbrFv+$6NJ8!_8H)8Yw;YLC844!!c`&z?XRqK^^_Y2>lW$IW)85v~(e&JL*@eH%V=deZ(YY~;Y1#=yh{sjyXAWGhihA5#Q{*iXkk8G+7sma4uG1jq`=)@jK-AP3(JXZjA'
+    'FCd$>inG$@O^63RtlPq@l-H)E$4OxayD<MGq>OyLS(YRsdA|+2<r%i{#3)X|7-(60XbMHBVwP`0CYbqc+KlK*`5soxoKlW93EBDxZ0fX-$0Xi&5Lf5$if5#chzhAYF24|wZ==NQz;i)a+n}P6N8kVw'
+    'I1OX83zo7*TSP0sER1t?MDcaJ$8^b21Waq!*6x@!?8ce{puu5i-2i?*f}f+(iV!{>!|WkglP>hm5Bt7NbYO-QGh91>CxeIs4E9#UTs<KW*F(OJKyR{&X`=G{#(b;(*Y^F;?>NpqD%@sGb|Wl0J!ezm'
+    '$s|@@(RqW0nf^XJ@7fAa-!~OxEkg3_t~L|Fm;jZ|!on6U?GrPpo@HJ+qMR~`Jr)$9)v*ra3)<`j`6OZ*^d>!^0ww!%P;U*kWDcJ#fUC>k&{fdy6#hOVtz4B(4ueBH9c7`2ajUkWEGvbaXApGGK|*%Q'
+    '=XUX42=O}ezAN?x$jLf(>~gJw`5KBEF5u}!?1>ip0@f$Gxdv_#yP%gUflh09W*)Q6$d)*e_3hw+7m}1w3{}D&m+{Qw+An3#D;>!zvvtgDpWg4p=m9*rB0oz@kWf6a0lFn|+75ihW$TfKmavy+gwb7v'
+    'MLmaqW!bu}tV;_VTf^yJf}J4R<`)L+2WLvMhi%#KD(FV+jJDg0sHTZCc40|smR7~D+=g@|_EE<F=P{n>(Fk_zkvEu?&%Z-HZbg>x7s|)$_7!<fV#J&FICgd#asHO{Y7i%iga1)s5I+^oQi_XyA(;z;'
+    'j$1f?7`Ag6oMB!<9p=+bS-liwDx)ZA!)^!-3mNX5CmWI%t1CvSC~D6c=4Tz-5dtw}O3Eje6tfjzA2afvjO*rvLY~B!C9Jn(iOoi|Mnhhi_OU42-BX2vSwG{6i1NKMcH6aYfdnykppHlJ*_finEv$V('
+    'xesSLgJ}4;5Q&;97g>4h3b2$dc~)jZB^wfs#=TCNW6GCeiW`W34ucAmQ=(I=sxMTPhh)K#DIq#7ScXkYIU#ZqQ~kusUnGS`a>XJ(&kFZW!wxe0OQPzrf;}_BrYwb}ok1bbjK_VT7qhhn{9XXD2je*A'
+    'jPz+eai@a4RV=eZpD+cF{DueKwIjdA4DK?<&Vaf_$#@>8O3QX_LPIa&HF*}3jpTeoc+D(s0`G9Qd5lfMZ>JOwEaSZep-w@=EZ`Wl`v*8PW9q}8?e`ELy@)fP!<vlFPGi0qMR>#&JmA9=I22Wm+{W)2'
+    'JWK3@x-bvvBWlL_Pt`J`OA0+Hfx65sHo&iEAmNl`TJ9BFQ#6uRF4&X=QckMEM@adXK-*>eKH!OiI6)q(A2p|tQ_k3T2*c%>>(b99p@dcYM(F*GpvX?lejO-v7}<~)RH5E4fPbs7{jXyF6~+AYdmd%C'
+    '3)nlySY^>woT`Pj8D*Xq0>6n_riJh~#Ek{m*cJS~tQah;8bMGQsbAKzrz|8Q{K<pAYl<_bFvo4G;jv<J*|Hkw^yAMk=##^4o7iRCFbZ6-#6?-@85YL;GGu5KtFxN3Vi{W;f*!H*l*e3gMdOUELjBql'
+    '@#ngtVV}Hl6YFisyKfWDa}s+#jgvkvJKjXzal-xxeEcOeYZH7rsSLpf>E>Rjy)oDhujaml@yD^JqO`VapM<qv75$nRxrkY3ZCSZsO_XMRVG(m4!;H&V<BPIYOO}*j&a#aEPlKKpFl!t;qf`^Oqy1tG'
+    'Or0U0SV1X+@<u0U=)D)kks>}RiHG!K4f#Y`8^*&`WDkBwMjLiN0N>rgE>^)qiyaVSzACRrE5$0_S?CI@OU%Bjiu=Q=6cI&gU<~PS&JtZCYS6HZ*)9p|b<9V4r*c=UYiB6~!$J%y(img@)O@KsoZpn?'
+    'Wu@k#@bQ>AEpOC@_n>E{k62P{>c#r)K9bcy?$ng8p@&()=`LAHPEGRp4ZO=d^}Hpf91|8ue|J4>!ExmqKH;s5^<S1xWG%^oS0=ij6n^p^6IYx>J$)5xU&Qmfp=F$pTulk5VP(>_&a7)JSdU`TSy>-9'
+    'PG>c3UAD|o<(l?++7dCL3^KQi;#~9)tohNySyfJmE3=~A5U$PIvm=CmT3(h2TVB~c_2YWUIHO39p#;_}qpy&VkpbgYXoIQ+Zh<m2`8U66l8mBRjb;wR*lO0g_+U#?LsZ(uj5_i)>*8Ed(Q8{?oA~^?'
+    'Vm{`{<oS`_cz#24U_~({Oox_uUcM$|R=eNHGZXg;`KDJS3RICFT9N;9%)fM>&NB}1;`!A+GBK)p!m{T0diTXV@gl}xjPiY|M6p&jqv{ZG%D?M&^B&d4yh0p{!rz0+Ns_ABupeO)a>P6vm}>X#0p_$('
+    'RTUP%b&qnNhr1sdaFoMXNzE0>W(xXa<g1p1V1$(KbQGbuaall~rlG8scI)-sPYl#mQE_zgVMStGJ7YfGJvKo5pH#lwLbS6E`6ZeW1plJKl^h|D0m)BLc~w`ka|0qGBFK!E=&N7s#S0UL++hSo8|mh-'
+    'b=e<MJStfzn3lAOD8`4nZyYRI)-;$omPPqB%v}PN7-vo?^JiV<FU?z9&kPlz(FY{aRaJk+mAh5svlwY56=Ad`X=!=4rmTuFTgt1a#iN!YrT~6h<qZ|+S;dlC|ApV*2c;iUm8dD)vnh<Gi&L^T)j}N9'
+    'vcHX$=KB7de5O<{$rdLiTg)$JvF_jEIiiJr@xP9}hlGCRh3b1@zg&GI20@A0A(X}oTS1&6EFD<^4Zn%^PFUhMF=6_5C<pBV9SH%qWfbDpcowjS6P9(AA@c?7?<<()zd+9cjJU=$g=!EHx)v+aCcJEk'
+    'l=+1rGn@OUYOY(*Vaie%T_Hv`BCiU1N%ow1KvuhK%i}Uj%?X>>#7W1Mf5z~1!LU-3#0;abMFwlE^|La+P=*iUy#ZwlM10s|lUBWh)`PyY05$NKj`Z#`=3sK&`h}HJhV!a~b+rdZ@Ra4(c^*nmD2H?9'
+    's|1d2SfbEG{gOC=7i+Ml7#8lb2O6_Wk%ARk?-LeTlg@m{^V#HC`Hl!|ExT#9<SPv9_-WtCWC@;<`R}IvHr{1yOsr(hQX8(yVzEXsBCAT<=vqhW57B(qu8Hgqn}kqRb_hhUAND!W<J46Ph#A&M2hERt'
+    'UrTurdu`e^Ws_^r<nyY}MEkZSEh|Qps45I4C>dd_lK`h8s=pF>brcbi+Y!<AiXvH__iybpS;pneNw}9G!yJv(!PDj^y<Co&(=?>w610&%VHV?PRcD2RhWcFwUUe?rZrJ_9E~dO{r^GARk;D4Rf7+_J'
+    'I4JKCho4EQ65z(#bxWK+B0EWG@JKRBHf7vuB#}A4kb=0d0!BBCCFntjA>`E$Q!vDD3}XJGEE6-!d7OnPE2}HZiv3-zdY3sO$z@jpckdUim^(+ct1a-eq&g0(qZzE2f^T2#=c3G2&#Q)8u|A<PX^deN'
+    '$0M(qgWo%XC~8^$rKZ@>2VID(S}>wI2C=}ra+QqitXC0L9A`P895;)3(y)WxJ`EGn^|Z0VX9o0S%YIB5Mo-ZSYax#z(qbiwCtbnrX%XLL7zcIiZ(`NFbh8W%S;fye{7{Rw(D$@y_X@3SC^K?116I3A'
+    '!f!LsqMOv+5>jpG08Vlkl2Jf3m&Na!K$F)S=FBxj*=J!_<H9PbLwjM#m=80unYHW%sfp?t?EQ9CZ&|A<s#BvRgpx>gPkHDD_E83Hh>Iju#p$Te>x5<X-K*LnYtBcpryfRM!n1YZsI=+q&<LUrsD<+-'
+    'B#o4ZGuFyGF}GzsmA35?W?R7yXqPweE^|ie1!K|YEirOpVHIJQtQoE-e|L3@ImQ9lx(R4c(75pr`(w6)p1+D+-3}!2yUJ9u=9Bi30wW0SeG@yW^>b)Py?cID>v(dWnSYO~lZQPkJ|VVI*_5(SXhsdU'
+    '_+|zVsq3eS6^IRam9yOH-xKF3R_ii~P8eI$S|HyJJe}AAW#XnR{5~dIP`9ji5<!{999PxZl}7XvR|NDUR1y~P-c`lKAw`Q(oII-zkWG0%=ImL;ENx+?#BC2^pX}zE0v&cqe~FJBSN!wI;JMU{JcSpv'
+    '>KZUDtM}Ie??^Ag<}j~149n9{Pa=F_;1AP9V18~C6IZWU0^ZbvF?{Z4fzPGcn@0OW?5v{tam?HsxHV7YepwZgx*~qBQ1b|A6I7*)wM}L-aiRJl^9BEh^FBjdrwwc<q47DLrDAjHAqCI<59FJcwc`oH'
+    '`ba}@9q^#Q|Hxmk5#ftFOi74%T{bmpUg!TxzN5-gLo#~GMuol@P;nog7|_YsyU2c;3A5mTB0t+lE7J14HAE>jP=pa%M|}wm_?ru=|HWk|n(`uk)i+u9PndYWCh8U1ZB+9j-*d_rw&N3`v18H+KFO$O'
+    '3*+MEkAsc;Yc=@+`46u;K4YpGb`)oAfU+Is=FID!l~4Yt^QD1BMNdQ$>3ci<S{eNd<9bHqDWOSzbsG)9K8~1-GNZ1jmliJ^bD#g+Lzg6>tTRVtzoVw99s|Z04~A#ran+Yv!laX`4p$+A4tf=c$S|f^'
+    'Rp-Q@I$4bJn<g?)+JKMCl2hLj(9@Jz5?<ygV)e^25S>k6%}T#FEohE}jwKpGKUhD?3L9j<7G>w>;U6cKY+n92tlr3m@)w^n^`>NUBD9d`3d8mFqt%#j5F@Xd5DomQ;;v#x<VDW>UU(!K5o*+c)-0*p'
+    'fVJqhC`wG07}*HyZa}!z1)Q8QWKDHCAL{uj*#8yP*9RoS=!bFcPtuPsqrQ<<4ZJPu9~ElcQJlpy{d4$yvMieT)$0*a*2EaSE~`PFH$w9Rly~B~=b&X5RSj&(8gHs!(ouC{2D9^Yapmt(v!`DJq}|-3'
+    'eE~BG)dm=aS7mi6{q&DX^;7N!O|zgOqmPUboTf0;qUaYlPdHyJ><68i>h-ni=9!ZgvQvik(dDjJGX&JT#4{cXeZD{}nsF~Za!r~NQ^#h;SlREp;@^%l7MfG<X;WxfS=f;kI=v;z#ucNp-dB*c<Pn#5'
+    '><6JgPXl3LX5iLa9P@DGOuPyCA;J-q1hbQX75}E}#o36HV8%l0%6KJ*olFXEofSnY>Ts{9UzIDB!+(%q1(tO|)@CSUb=l9L`CR0w1fOB0cR{&q7&6<D9PExPCCH1YA!d`(u2aHJTB-?`l#8Xz{gK;~'
+    'q+eb6cSHRM%ffw$Pq4qls%EsTie(rw7dCDmzFU1@?za^FOw#Q+bEL%;`K+WWApvoTlC`2ecjJFH<TD$p;;l$-f`%S|wVW?^9*ua+U)jfc)JY%sv5DxS4WB)aIceiQVn5d7ZeOs(W53*aDY7N1pHNKy'
+    'G^jIemsRIoRUcRzR3!%ELp`vp>Kr@2W-+Rv=(~#fzlnFQBAz&d*RKGhTNg66skr4IvGyr>NTO}*3;4g7_Yq4=5jUU3odZ_xbMP34K=(JAsBi>Y=e@E`4a83Kib{8=SGKI|aIVYeM%CN)h`rPI1IaG>'
+    'eY>AZusRvkje}A3(erg#vdGS%VR>lQ28+Vta*BUxulCAQP=^L^N_Lm0g|U0#F>0_XcL3q339t64=ZY5ad7**yTTM`u^~$EOF=iXA4qQ>)iPc%JXl-DD+}DprKH(X`>)mFX{ZX8e#Wq9gl$HB4_hPl4'
+    'R)ba5wqnHRF=k2KaT`KLmhGq1$I@0;B)#}6%HP|vK|#aVyacPeC7ry2|4(Dgli)AAIfw;4hk0IB=3kP=yr2$?75UMxf}>sg1<R=P|8%GFXJpgdx@<!g67H}n3J^CquDma(_{ivfMpPZVI~27K>+T1m'
+    ')A8Oj;rDp|qUS;6bim9j&L#SO5VK}6;~m(yBOO~-w+$<HNzfz#s=rGfJ7w;&)s(M)KZ5o2urw!V=vVhDc46IyS!G$M=stBfrf@fe^HhZl{x8pM!2$Gy2Elo2UlBs}E%R{7uj;2?-m$4(WuN)1`8x8>'
+    'k{!|+9F3b&-=>2&w;`Dv5VpuX9C53uWgYM{B`S5`frtZC6h}<TY87>dVnDTmYQIXvnz2>36;NCoP(I#N#i$6WW`Cg@?GaIUpZ8RDNf|;&5di&hPq#3bC9q$FcE^z)-H^?rZ()BByX@Th^@hAzL!BR2'
+    'Fwdr9lDN9yzv1}{=bs__UpEh#r#xW~Bc(Tc@5!?6ys12tJ#j<o2IKhu?!7x(RK1QkL|A)#+52+N!Zt96xgxo2s+VU#KB}ea{(|Bv;v7wN08<M}!Zc}r*y(Z!lv!4vAFWu{R5XIV>Ot@4vqAMUhUH_*'
+    '^78@Vbc;e(9gVR%eHAiMQPfnGM`HyAsDt;5nY#Kjt^+@=h5a8=o$UoY!P@Xy+Yxrh8c<2nHYggC&rf(a)6~p>iK!=VT9xXWGN`6HuG@N+u^4lHw+|#Ks?qK-cbr0$No>GTF6+it2_Z!(Lv(4~JCtUR'
+    'a!wVv5Nt{hdQSV3Hd$4iqRK;9oieK3GsCg!ucb^}gyke1@<O7<Oy2*F3^Q4ua!app^r~uW6~$0>_4LGKS8A$y7|gbA-5PUIeuwt~h+VK!%bP~TxTo!g=G=mWtqI=`Vh&aZ0_xM9_2$z-y$XrucN?R7'
+    '8oYnPC}aY>8HZGDGvrIbJnlOlJz*b5&HWHQxki}5dEFSg33Ci#L|QixSSN@pciABvsHxmxNPXk%u4XMEC0fLF2c>6SH2MMGpX3>fY==DT#A(<;MS1v3e=SBN#R#RUsMqXgc3QpqWg+d9+7-<Dg6!rr'
+    'EbawSvS7aJzczf*zSDdUGBJm7n?lRjpUZnoqo|MFsmeE_%AMe+SDn}cI2$X-V>rb@yuJ(X?=c-=V+TRkYt={Lg?0IzKs?)3mjvsJj0IO<ze~cWvhvnNA$2Y$upu8#A66Ga(^c0kd%aHL(^v4^g5qG0'
+    '5VkYAx5qrBF5TMd*MHe1?8d_`%Ky0UbD4<pw>AC!W8cR!?6V@0_}bqgRsPz#h46&${>-pY;U;vsuKox|U7lPgDtWv?Rl$_{EsugCyOkyM<V~3k6d;$MFtk=v=A-^pA*4*)s~!$Y4WFbe5ZjxCrbHk`'
+    'SJ6#w6-!gE#=ws(&PasiCd|aHmMO({td{4ETkXG9HxHR3wbVbwit8EB=3VgqZnqh&U0zcBVEEagsE}*F`2Iyy_1=a~p1Tl-uoL!AgL^Y;s!OzGiA$0w#@&3UCB%T0(+hS>s9{64u?nBeIy8GsHjvR$'
+    'qZ-2NXg|&eI-#ujyil2aKyz4U3+Nu&d05C(;OCj%x9q=SPcid>!0|LKNJ-u^pvZMgT~TSpbBv+sWpc^@T+IBQ!2Zm8K+$cW$c>V?knS&d)qlV-km11PY)4*;a+5NyW$q|j`@SN9nj~dSXJ+2mke^vq'
+    '|H-O4H(A?cXWY2q_!6i*Eu4XQ>`u(cyfP`&cwP0UuLV09;tH4LIa|OWJdlVeuub}+o^D6fWW!d~`^@O`=c=HE73Yy(p9w_s%xQ>Q@C<oW0oc2+p}JsHu^=t8i+(3m-*$u}M?u{|MdAfnX!gM$QPzL2'
+    '^S*3Pwd$n${n%f@djsrrUDSJS#!9=*o>G1`Z<)EU@30KMj)*6Dlhpl#d7R)X##~U2n$%c!h!kyCx^`dqtIn0qL!PfFrcRl+1%Ex05)b{tXh|dYUQApVDzk0+AJ*p6;$>6uLq|2swER5h$f}Qar5|61'
+    '%>xeoT2BZc{rPkKo+--VX-LN<o07bcFBxbZZzPVYua6baEOMNJ`cAm#e-A#DnN!zoUI^#EhL$sDMT;Eh>h`Lg$67?A&tSEA`Q0i|la~6L-P=4J>CD$Kj{N~eMbQQG2hOL{L`m7F@H6#uFfwrCm<y`A'
+    'MOEimPz7)mwmN5uvP@^;6&KYlLL~gxQJK!FDpJP#v$8v+&0_HB6r<Tm-7#ZlV#HkUJd%nkPfiG<NhxE=3GdG+8yFNG%pJbL`G=GnPvs;lQDGi6n-RT<4KmAJmj|^t`?#ts33Z_J4%v{9E3f+XZ^E<g'
+    '-&?4myLk}#l+heLShF<x)>`smq>GW4VLxVG)yiSTl8hhR_?#IuJsfvm)qRn$Eb3o5o^({$SXZ}d=mQqvzb14aEdV-Z)!Wa!lXo2w^1T_wN6U&U(Z}N)OIbyF0r>9`X!oG7H~NEDoUf(k6&<-f#uwm?'
+    'LekzfarJ8G4f$t!%)8>|W#<#gxbCia72P|+*fP3}H>7UgDXj1B-_J^^8cM!#{gQAsV#BMVRXB8Sis)z^^jK6(oL79c<oGfpLOwgtxEL&)Rn5&&%;42uj(8guik9y8{7=F6c<|I1<Zu$>iPZ6y8|RA&'
+    '^{9$hLE+N#>RUTx*v(qe4cv_SuZcBuK_TAn=;-F=9?{h8C0V!b{qDRv4pZj$L;o|?Q4ASWHU6RvX)h&J5;E$QXbXF3saLL}c)uaMry?5?GS`Nx$*z35Pq!XB%4!12t{ugkj%bw>;*nD?Zb6pC?dc_t'
+    '_J;m3&)YM!6_wDgR9QU~o5D1IA?#p7{g=exPFq(dZw@Wy-vG_nhxy*AJ5l6Vz<dC7*p4}Q&nBq83)W3)_EuP#N##~y^J}3m<jGz3<{j3)*n?Zc*=DRO)myTUKM8$0#rphDm2-nGp<|hzJZ(sxq@_$M'
+    'Alu4JfU-h+#NKaWHG}fq33EAgN4lxro~qptrnRh^&R(;iOq*4#CEZ9^)yy?@C-)?0+{2(c{3<x#BHllz9QviuzU+wNAa)8co@2H;B%E&&QuG$&9&SHEOjT@FtcXTbbysGmYS4{7PQNcYkmg+iH{VJN'
+    'MdeM}%Q)Ag>TPCExr>XBfl@R5DxG_0m;Ea##lX}x#^BfL?tVoP3i*3qnBN6)pND(=oyhsjjAGeU`xBhzWkrZaxA)nT_hP><j1k}!yQPXaWnxf0C64OdJ7sSi-HYNnX?1J(bUTxDx<TFXJy|NB>N~@#'
+    'M!PY2%<K<m^1PcnjBWs)l9>D%^=tAw1{Q_5HPoL?+@q!({K3eR`7$j2q@vm~{H+z<K4aaEsg^neOX@_<sc)vHz6Y-=M<L`cCA*<sJa)jchk^I1f`+m4qV8Etn47|rIgh&Pc$1?IFE@&Bq~Hzop8Yg9'
+    '!#dD4s>9dS`=0FI9o#F+*ibai$Z804@Rs)7x`EJ8R+d*6A3ID3p?_og&Ik8yTo5s;m49M9U{DcyP#FBPl99g-e|g{?80%J{1E?piBHCTDjAoDYZv|4vpALU1^haK+x>-U|U|U?C^cs1bQ{mr;&4OCI'
+    '{TWfG_7&ah9yJexN{73gV}E2hIi{PvW9kQXyOeTfL2?>0cSPQvqIFJ+?+L`$F~jd#*sg4>Cmpqsjr@YTU5nz$^YV~A)lFCAPZE;Bw7O$!vJY8E8he-zs@wFkzE6Uj?OApKTv5#<p*#|uU(u)1W2&bl'
+    'Ar%?*mgg1C#?^mHeJUunEvv>d(Z3BH7v+6IVHo>(<lPxD#PK_>Z-qDuE6;mj4cT6POGa9~NKI9Kf~wYd`gdq)!P#RzuN_tq+w&VYwj|%*kNo)nZ_FfAr*qW1P!xjY-mIKbe?&oY@|x`+-H1Ez`x+Sk'
+    '5}jIAC1tGN`4rJD;ja3Ssnt{FV&vZnx4>_`8?o=B=0k|vhOpkG(3ojF|3l?F1z}k^RfL@WZ4%@j{qI0%s~a?=s@$CN|8yT;h{`{%DZXW=hud$;-qM}g4`b}Sklo*n-IJsLWp%wSOArS)hjn9R$gpx!'
+    '*Y|OZ8Mo)Xp!=>N^*!@`j!!o(!l)Jcgx8+2%xQ*%un~K`q@I$5kb$0h(i6H_;Q_CI3dv#Z<0NEdOW#)!Q7m&6`(U5avSp`!S6Lb5^UKlirOWCoWxw>6uz6-Rr&T3poN`d-*`e=QVaF{|2Hxy#!Mlcm'
+    'FdFqcWrbF+3HM*ncj#P@XSordjq5uk%F20&PsNqXS7Zk=%3yfAi@n@k#RxfdgtMnUgzuG!>6Us-H%iyFBcCcXUaiafU(7Ow)aO@G@BO5@%DvLpN0LXfZVkAttYb*_A%*ud*;QH8rhI!=6^#vbrbpFF'
+    'amIdK^`IhbD`!{|*4a>I*pP1D5q~UB9DzLqRuN55)oFg8!K&yRGvA3{O0VfIZbWw+msBGQtK)uMxv<+4Z51=NCCR@Pzb@969{BWn)J*p8_Iu60#6KB*(tcO@@;BlikNz>9-lKc9JCVi5b)#iFDD$v='
+    '02cFzz7vPh<)iV3qG=$+MBc_>H9L}xA${gcB;)f!`PqfFr3{{ZKwSUT_}gPq=$u6tIBnHj{F||L$%{|DxE0;(T2w6dT5WDo)$TR*)MfG1cH^Ff&(e1d^mFod{JB_6xL-n+$i4UL;+i{?;rK1+T0W)f'
+    'SXBKqMRhNGg#dETjB4ur7(b?a<{sG!uOdD7yDA#WfgR-|<nTGgiHOV+p~SF8yZ4NILh*yDh48ljsItha>N0P~CqudoS48Y)(NUfdFCIzW9{(FumB@>HGUU7pt$9V*U>W}wgtB$<yDo%)(aNlS?QCP{'
+    '^kYoL8!vg~w^el_a^5?WpNYL!F(21xrh3|Qz+Cj-m$K?>^eE~!@{<8G<KLBT>26Ix-_=5?{{M2tPq+'
+)
+
+
+def mercator(lat, lon):
+    return np.radians(lon), np.log(np.tan(np.pi / 4 + np.radians(lat) / 2))
+
+
+def preparar_mapa(p, k):
+    p['imatge'], p['mida'] = np.zeros((16, 9, 3), np.uint8), (W, H)        # el mapa es dibuixa al primer fotograma
+    p['cara'], p['cx'], p['cx2'], p['cy'], p['enquadrament'] = None, .5, .5, .5, 'ple'
+
+
+def dibuixar_mapa(p):
+    """Dibuixa el mapa fosc (un cop) i calcula la ruta en pixels de pantalla."""
+    import base64, zlib
+    (na, la, lo), (nb, lb, lob) = p['mapa']['de'], p['mapa']['a']
+    (xa, ya), (xb, yb) = mercator(float(la), float(lo)), mercator(float(lb), float(lob))
+    e = min(540 / max(abs(yb - ya), 1e-6), 620 / max(abs(xb - xa), 1e-6), 5200)        # pixels per radian
+    mx, my, M = (xa + xb) / 2, (ya + yb) / 2, 90            # M: marge per al moviment de camera
+    pan = lambda x, y: (W / 2 + (x - mx) * e, 755 - (y - my) * e)
+    g = np.frombuffer(zlib.decompress(base64.b85decode(GEO)), '<i2').astype(np.int64)
+    terra, mar, ratlles, i = [], [], [], 0
+    while i < len(g):
+        t, n = int(g[i]), int(g[i + 1])
+        c = np.cumsum(g[i + 2:i + 2 + 2 * n].reshape(-1, 2), 0) / 100
+        x, y = pan(*mercator(c[:, 1], c[:, 0]))
+        (terra, mar, ratlles)[t].append(np.round((np.stack([x, y], 1) + M) * 16).astype(np.int32))
+        i += 2 + 2 * n
+    h, w = H + 2 * M, W + 2 * M
+    im = np.empty((h, w, 3), np.uint8)
+    im[:] = (20, 13, 8)
+    for v in range(-180, 181, 5):          # quadricula molt suau
+        x = int(pan(np.radians(v), 0)[0] + M)
+        cv2.line(im, (x, 0), (x, h), (30, 21, 14), 1, cv2.LINE_AA)
+        if abs(v) < 80:
+            y = int(pan(0, mercator(v, 0)[1])[1] + M)
+            cv2.line(im, (0, y), (w, y), (30, 21, 14), 1, cv2.LINE_AA)
+    costa = np.zeros((h // 4, w // 4), np.uint8)
+    cv2.polylines(costa, [c // 4 for c in terra], True, 255, 2, cv2.LINE_AA, 4)
+    costa = cv2.resize(cv2.GaussianBlur(costa, (0, 0), 5), (w, h), interpolation=cv2.INTER_LINEAR)
+    im = cv2.add(im, cv2.multiply(tres(costa), np.array(BLAU[::-1] + (0,), float) * .55 / 255))
+    for c in terra:
+        cv2.fillPoly(im, [c], (58, 41, 28), cv2.LINE_AA, 4)
+    for c in mar:
+        cv2.fillPoly(im, [c], (20, 13, 8), cv2.LINE_AA, 4)
+    cv2.polylines(im, ratlles, False, (92, 70, 52), 2, cv2.LINE_AA, 4)
+    cv2.polylines(im, terra, True, (150, 112, 62), 2, cv2.LINE_AA, 4)
+    A, B = np.array(pan(xa, ya)), np.array(pan(xb, yb))
+    d = B - A
+    C = (A + B) / 2 + np.array([d[1], -d[0]]) * (-.2 if d[1] < 0 else .2)              # corba cap a l'esquerra
+    t = np.linspace(0, 1, 121)[:, None]
+    p['ruta'] = (1 - t) ** 2 * A + 2 * t * (1 - t) * C + t ** 2 * B
+    p['noms'] = []
+    for nom, q in ((na, A), (nb, B)):
+        L, fo = Image.new('RGBA', (W, H)), lletra('Titol', 88)
+        ll = fo.getlength(nom.upper())
+        dreta = q[0] + 44 + ll < W - 60
+        ImageDraw.Draw(L).text((q[0] + (44 if dreta else -44), q[1]), nom.upper(), font=fo, fill=BLANC + (255,), anchor='lm' if dreta else 'rm')
+        p['noms'].append(np.array(ombra(L)))
+    p['imatge'], p['marge'] = im, M
+
+
+def quadre_mapa(p, a, f, nf):
+    """La ruta avanca fins al 62% del pla; en arribar, salta el nom de la ciutat i una ona."""
+    if 'ruta' not in p:
+        dibuixar_mapa(p)
+    a = p['imatge']
+    M, u, s = p['marge'], f / nf, f / FPS
+    z = 1.0 + .07 * u                       # la camera s'hi acosta a poc a poc
+    P = p['ruta']
+    v = min(1.0, max(0.0, (u - .10) / .52))
+    v = v * v * (3 - 2 * v)
+    cap = np.array([np.interp(v, np.linspace(0, 1, len(P)), P[:, j]) for j in (0, 1)])
+    centre = P[0] * (1 - v) + P[-1] * v     # el punt fix del zoom viatja amb la ruta
+    im = cv2.warpAffine(a, np.float32([[z, 0, centre[0] * (1 - z) - M * z], [0, z, centre[1] * (1 - z) - M * z]]), (W, H), flags=cv2.INTER_CUBIC)
+    T = lambda q: (np.asarray(q) - centre) * z + centre
+    px = lambda q: tuple(int(round(c * 16)) for c in T(q))
+    fet = np.vstack([P[:int(v * (len(P) - 1)) + 1], cap])
+    linia = np.round(T(fet) * 16).astype(np.int32)
+    blau = BLAU[::-1]
+    llum = np.zeros((H // 4, W // 4, 3), np.uint8)
+    cv2.polylines(llum, [linia // 4], False, blau, 4, cv2.LINE_AA, 4)
+    cv2.circle(llum, tuple(c // 4 for c in px(cap)), 9 * 16, blau, -1, cv2.LINE_AA, 4)
+    llum = cv2.GaussianBlur(llum, (0, 0), 7)
+    im = cv2.add(im, cv2.resize(llum, (W, H), interpolation=cv2.INTER_LINEAR))
+    cv2.polylines(im, [np.round(T(P[::4]) * 16).astype(np.int32)], False, (120, 92, 60), 2, cv2.LINE_AA, 4)
+    cv2.polylines(im, [linia], False, blau, 9, cv2.LINE_AA, 4)
+    arriba = s - .62 * nf / FPS
+    for q, t0 in ((P[0], s), (P[-1], arriba)):
+        if t0 < 0:
+            cv2.circle(im, px(q), 9 * 16, (150, 112, 62), -1, cv2.LINE_AA, 4)
+            continue
+        r = min(1.0, t0 / .7)
+        if r < 1:                            # ona
+            capa_ = im.copy()
+            cv2.circle(capa_, px(q), int((20 + 90 * (1 - (1 - r) ** 2)) * 16), blau, 5, cv2.LINE_AA, 4)
+            im = cv2.addWeighted(capa_, 1 - r, im, r, 0)
+        cv2.circle(im, px(q), 19 * 16, blau, -1, cv2.LINE_AA, 4)
+        cv2.circle(im, px(q), 9 * 16, (255, 255, 255), -1, cv2.LINE_AA, 4)
+    if v < 1:
+        cv2.circle(im, px(cap), 13 * 16, (255, 255, 255), -1, cv2.LINE_AA, 4)
+    im = cv2.multiply(im, VINYETA, scale=1 / 255)
+    for L, q, t0 in ((p['noms'][0], P[0], s), (p['noms'][1], P[-1], arriba)):
+        if t0 >= 0:
+            g, c = 1 + .12 * max(0.0, 1 - t0 / .16) ** 2, T(q)                         # el nom creix des del punt
+            L = cv2.warpAffine(L, np.float32([[g, 0, c[0] - g * q[0]], [0, g, c[1] - g * q[1]]]), (W, H))
+            im = posar_capa(im, L, min(1.0, .3 + t0 / .15))
+    return im
+
+
 print("Preparant clips...", flush=True)
 for k, p in enumerate(PLANS):
     if p.get('negre'):
         continue
     print(f" - pla {p['n']}", flush=True)
-    (preparar_foto if p.get('foto') else preparar_clip)(p, k)
+    (preparar_mapa if p.get('mapa') else preparar_foto if p.get('foto') else preparar_clip)(p, k)
     if 'mida' not in p:
         continue
     vertical = p['mida'][0] / p['mida'][1] < 0.7
@@ -1268,7 +1482,7 @@ for k, p in enumerate(PLANS):
     amp = max(W / p['mida'][0], (H if p['ple'] else AMPLE_H) / p['mida'][1])
     if amp > 2.2 and p['epoca'] != 'arxiu':
         avis(f"pla {p['n']}: l'original es petit ({p['mida'][0]:.0f}x{p['mida'][1]:.0f}) i es veura tou; busca'l en mes qualitat o posa-hi epoca arxiu")
-bons = [p for p in PLANS if 'mida' in p]
+bons = [p for p in PLANS if 'mida' in p and not p.get('mapa')]
 if not bons:
     fatal("no s'ha pogut baixar cap clip. Segurament cal renovar cookies.txt al Drive. " + ERROR_YT[0])
 for k, p in enumerate(PLANS):              # un clip que falla no deixa mai la pantalla en negre
@@ -1550,6 +1764,8 @@ def quadre_captura(p, a, f, nf):
 def quadre(p, a, f, nf):
     if 'targeta' in p:
         return quadre_captura(p, a, f, nf)
+    if p.get('mapa'):
+        return quadre_mapa(p, a, f, nf)
     u = f / nf
     z = 1.02 + (0.12 if p.get('drop') else 0.06) * u
     if p['epoca'] == 'present':
