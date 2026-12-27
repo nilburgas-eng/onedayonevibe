@@ -1,4 +1,4 @@
-# odov_clips.py - v2.2 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.3 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
 # Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops i quines parts sonen fluixes. No fa servir Gemini: no costa res.
@@ -25,7 +25,16 @@ PROJECTES = {'headhunterz': {
                 'VWAB Project One 2026 aftermovie'],
     'musica': ['https://www.youtube.com/watch?v=rZk5Uz96hwg', 'https://www.youtube.com/watch?v=F_JbkV4_URc',
                'https://www.youtube.com/watch?v=kjUTXkeTANc', 'https://www.youtube.com/watch?v=VaiHTvifGt0',
-               'https://www.youtube.com/watch?v=EPf8u7ZpxRI', 'https://www.youtube.com/watch?v=dv2NtTtwVVY']}}
+               'https://www.youtube.com/watch?v=EPf8u7ZpxRI', 'https://www.youtube.com/watch?v=dv2NtTtwVVY']},
+    'straikerz': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('dancefloor', '15nnANILqrQ', ''), ('jackpot', 'W3kN6xCmXGM', ''), ('funky', '_rvV6TGTO08', ''), ('kickroll', 'CQJeWcSa-s4', ''),
+        ('rise', 'ijlmmrsPzbg', ''), ('heist', 'kVWC7tdKGXY', ''), ('powerhour', 'QvAuzBkthLM', ''), ('incoming', 'n8A7nf93ANU', ''),
+        ('intents26', 'tP2OHhRQb-4', '0:00-12:00'), ('rebirth25', 'W73cUGCmYtI', '0:00-10:00'), ('rebirth24', 'ugee6eMAAe0', '0:00-10:00'),
+        ('gearbox20', 'VvoRPzNWLQg', '0:00-6:00'), ('dominator18', 'I9DTjeb_zY8', ''), ('tribute26', 'i_tQ7prJd68', ''),
+        ('freaq14', '_6YkdrDGqVc', ''), ('pontaeri', 'IjA7-yH4D3o', ''), ('timmy_a', 'cXAwT0rNRGY', ''), ('timmy_b', 'OUJVeCA87GQ', ''))],
+    'cerques': [],
+    'musica': ['https://www.youtube.com/watch?v=' + i for i in ('15nnANILqrQ', 'JJXLwyjx5Xs', 'W3kN6xCmXGM', '_rvV6TGTO08', 'CQJeWcSa-s4', 'Fy6SrMj2XbE', 'ijlmmrsPzbg')]}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
@@ -74,7 +83,9 @@ def info(url):
     try:
         d = json.loads(r.stdout)
     except ValueError:
-        return None, (r.stderr.strip().split('\n') or ['?'])[-1][:200]
+        d = None
+    if not isinstance(d, dict):                        # YouTube a vegades respon 'null': video no disponible
+        return None, (r.stderr.strip().split('\n') or ['?'])[-1][:200] or 'YouTube no el deixa veure'
     d = (d.get('entries') or [d])[0] or {}
     mides = [min(f.get('width') or 0, f.get('height') or 0) for f in d.get('formats') or []]
     return {'id': d.get('id'), 'titol': d.get('title') or '', 'canal': d.get('channel') or d.get('uploader') or '', 'dur': float(d.get('duration') or 0),
@@ -85,7 +96,7 @@ def buscar(q, n=2):
     r = yt(['--flat-playlist', '-J', f'ytsearch6:{q}'], 180)
     try:
         ee = json.loads(r.stdout).get('entries') or []
-    except ValueError:
+    except (ValueError, AttributeError):
         avis(f"la cerca '{q}' ha fallat: {r.stderr.strip()[-150:]}")
         return []
     ee = [e for e in ee if e and 8 <= (e.get('duration') or 0) <= MAX_DUR]
@@ -214,7 +225,7 @@ for l in trossos(os.environ.get('VIDEOS')):
     videos.append((p[0], p[1], p[2] if len(p) > 2 else ''))
 cerques, temes = trossos(os.environ.get('CERQUES')), trossos(os.environ.get('MUSICA'))
 if not (videos or cerques or temes):
-    pr = PROJECTES.get(ARTISTA.lower())
+    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower()))
     if not pr:
         sys.exit(f"ERROR: no tinc cap llista per a {ARTISTA}. Escriu videos o cerques.")
     videos, cerques, temes = list(pr['videos']), pr['cerques'], pr['musica']
@@ -225,15 +236,16 @@ for q in cerques:
         videos.append((f"c_{base}_{i + 1}", u, ''))
 
 vistos, BAIXATS = set(), {}
-for nom, url, tram in videos:
+
+def explorar(nom, url, tram):
     nom = re.sub(r'[^A-Za-z0-9_-]', '_', nom)
     print(f"{nom}: {url}", flush=True)
     d, err = info(url)
     if not d or not d['dur']:
         avis(f"{nom}: no es pot obrir ({err})")
-        continue
+        return
     if (d['id'], tram) in vistos:
-        continue
+        return
     vistos.add((d['id'], tram))
     a, b = 0.0, d['dur']
     if tram:
@@ -241,29 +253,37 @@ for nom, url, tram in videos:
         b = min(b, d['dur'])
     if b - a > MAX_DUR or b <= a:
         avis(f"{nom}: tram massa llarg o incorrecte")
-        continue
+        return
     f, err = (BAIXATS[url], '') if url in BAIXATS else baixar(url, f"{WORK}/{nom}.%(ext)s", 'bv*[height<=360]/bv*[width<=360]/b[height<=360]/wv*/w')
     if not f:
         avis(f"{nom}: no s'ha pogut baixar ({err})")
-        continue
+        return
     noms, pas = (escenes if tram or b - a <= 480 else lamines)(nom, f, a, b, d['titol'])
     BAIXATS[url] = f                                   # un altre tram del mateix video no el torna a baixar
     if not noms:
         avis(f"{nom}: s'ha baixat pero no se n'ha pogut treure cap fotograma")
-        continue
+        return
     INDEX.append({'nom': nom, 'url': f"https://www.youtube.com/watch?v={d['id']}", **d, 'tram': tram, 'pas': pas, 'lamines': noms})
     print(f"   {d['titol']} | {mmss(d['dur'])} | {d['qualitat']}p | {len(noms)} lamines", flush=True)
 
-for t in temes:
+
+def escoltar(t):
     url = t if t.startswith('http') else next(iter(buscar(t, 1)), ('', ''))[0]
     d, err = info(url) if url else (None, 'cap resultat')
     f = baixar(url, f"{WORK}/tema_yt.%(ext)s", 'ba/b')[0] if d else None
     if not f:
         avis(f"musica '{t}': no s'ha pogut baixar ({err})")
-        continue
+        return
     (dd, dur), vol = drops(f), volum(f)
     os.remove(f)
     MUSICA.append({'tema': t, 'url': url, 'titol': d['titol'], 'canal': d['canal'], 'dur': dur, 'drops': dd, 'volum': vol[0], 'greus': vol[1]})
+
+
+for feina, args in [(explorar, x) for x in videos] + [(escoltar, (t,)) for t in temes]:
+    try:
+        feina(*args)
+    except Exception as e:                             # un video que falla no atura la resta
+        avis(f"{args[0]}: ha fallat i me'l salto ({type(e).__name__}: {str(e)[:150]})")
 
 with open(f"{OUT}/clips.json", 'w', encoding='utf-8') as fh:
     json.dump({'versio': 1, 'artista': ARTISTA, 'videos': INDEX, 'escenes': ESCENES, 'musica': MUSICA, 'avisos': AVISOS}, fh, ensure_ascii=False, indent=1)
