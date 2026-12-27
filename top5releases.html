@@ -20,9 +20,21 @@
     .btn-green { background: #1DB954; color: #000; }
     .btn-secondary { background: #2a2a2a; color: #fff; border: 1px solid #444; }
     .btn-danger { background: #ff4444; color: #fff; }
-    .status { background: #1a1a1a; border-radius: 12px; padding: 16px; margin-bottom: 16px; display: none; }
+    .status { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #1a1a1a; border-top: 2px solid #00BFFF;
+              padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); display: none; max-height: 50vh; overflow-y: auto;
+              box-shadow: 0 -8px 24px rgba(0,0,0,0.7); }
     .status.visible { display: block; }
+    .status-inner { max-width: 600px; margin: 0 auto; position: relative; padding-right: 34px; }
+    .status-close { position: absolute; top: -4px; right: 0; width: 30px; height: 30px; border-radius: 15px; border: 1px solid #444;
+                    background: #2a2a2a; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
     .status-text { font-size: 14px; line-height: 1.6; }
+    .btn-mini { background: #00BFFF; color: #000; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer; margin: 4px 6px 4px 0; }
+    .btn-mini-gris { background: #2a2a2a; color: #fff; border: 1px solid #444; }
+    .recup { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #2a2a2a; color: #ddd; font-size: 13px; }
+    .ts-hint { font-size: 12px; min-height: 16px; margin-top: 4px; }
+    .ts-hint-ok { color: #00ff88; }
+    .ts-hint-bad { color: #ff6b6b; }
+    input.ts-bad { border-color: #ff4444; }
     .status-ok { color: #00ff88; }
     .status-error { color: #ff4444; }
     .status-info { color: #00BFFF; }
@@ -61,10 +73,6 @@
         <input type="text" id="fons_url" placeholder="https://youtu.be/..." />
     </div>
 
-    <div id="status" class="status">
-        <div id="status-text" class="status-text"></div>
-    </div>
-
     <div class="card">
         <h2>🎵 Pas 2 — Els 5 llançaments</h2>
         <label>📋 O enganxa la llista sencera (una per línia, "Nom - Artista")</label>
@@ -72,6 +80,17 @@
         <button class="btn btn-secondary" onclick="omplirDesDeLlista()">📋 Omplir des de la llista</button>
 
         <div id="tracks-list"></div>
+    </div>
+
+    <div class="card">
+        <h2>💾 Còpia de seguretat de les dades</h2>
+        <p style="font-size:12px;color:#666;margin-bottom:12px;">La pàgina desa sola el que escrius (3 dies). Aquí pots copiar-ho tot o enganxar dades d'abans, també el camp «tracks» d'un workflow de GitHub.</p>
+        <button class="btn btn-secondary" onclick="copiarDades()">📋 Copiar les dades</button>
+        <button class="btn btn-secondary" onclick="obrirEnganxar()">📥 Carregar dades copiades</button>
+        <div id="enganxar-box" style="display:none;">
+            <textarea id="dades-paste" rows="6" placeholder="Enganxa aquí les dades copiades"></textarea>
+            <button class="btn btn-secondary" onclick="importarDades()">✅ Carregar</button>
+        </div>
     </div>
 
     <button class="btn btn-green" onclick="generarVideo()">🎬 Generar vídeo</button>
@@ -86,6 +105,13 @@
     </div>
 </div>
 
+<div id="status" class="status">
+    <div class="status-inner">
+        <button class="status-close" onclick="tancarStatus()" aria-label="Tancar">×</button>
+        <div id="status-text" class="status-text"></div>
+    </div>
+</div>
+
 <script>
 const GITHUB_REPO = "nilburgas-eng/onedayonevibe";
 let GITHUB_TOKEN = localStorage.getItem('github_token') || '';
@@ -97,6 +123,7 @@ window.onload = function() {
         if (GITHUB_TOKEN) localStorage.setItem('github_token', GITHUB_TOKEN);
     }
     for (let i = 0; i < 5; i++) afegirTrack();
+    mostrarAutodesat();
 }
 
 function canviarToken() {
@@ -108,19 +135,38 @@ function canviarToken() {
     }
 }
 
+function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function ajustarMargeStatus() {
+    const el = document.getElementById('status');
+    document.body.style.paddingBottom = el.classList.contains('visible') ? (el.offsetHeight + 24) + 'px' : '20px';
+}
+
 function mostrarStatus(text, tipus) {
     const el = document.getElementById('status');
     const textEl = document.getElementById('status-text');
     el.classList.add('visible');
-    textEl.innerHTML = `<span class="status-${tipus}">${text}</span>`;
+    textEl.innerHTML = `<div class="status-${tipus}">${text}</div>`;
+    ajustarMargeStatus();
 }
 
+function tancarStatus() {
+    document.getElementById('status').classList.remove('visible');
+    ajustarMargeStatus();
+}
+
+// Retorna els segons, null si el camp és buit i undefined si el format no és vàlid.
 function parseTimestamp(ts) {
-    if (!ts || ts.trim() === '') return null;
-    const parts = ts.split(':');
-    if (parts.length === 2) return parseInt(parts[0]) * 60 + parseInt(parts[1]);
-    if (parts.length === 3) return parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
-    return null;
+    if (ts === null || ts === undefined) return null;
+    ts = String(ts).trim();
+    if (ts === '') return null;
+    let m = ts.match(/^(\d{1,3}):([0-5]?\d)$/);
+    if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    m = ts.match(/^(\d{1,2}):([0-5]?\d):([0-5]?\d)$/);
+    if (m) return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10);
+    return undefined;
 }
 
 function segonsAStr(s) {
@@ -158,22 +204,44 @@ function renderTracks() {
                 <button onclick="obrirYoutube(${i})" style="background:#00BFFF;color:#000;border:none;border-radius:5px;padding:3px 10px;font-size:14px;font-weight:700;cursor:pointer;">🎬</button>
             </div>
             <div class="track-full">
-                <input type="text" placeholder="Nom cançó" value="${(t.nom||'').replace(/"/g,'&quot;')}" onchange="actualitzar(${i}, 'nom', this.value)" />
+                <input type="text" placeholder="Nom cançó" value="${esc(t.nom)}" oninput="actualitzar(${i}, 'nom', this.value)" />
             </div>
             <div class="track-full">
-                <input type="text" placeholder="Artista" value="${(t.artista||'').replace(/"/g,'&quot;')}" onchange="actualitzar(${i}, 'artista', this.value)" />
+                <input type="text" placeholder="Artista" value="${esc(t.artista)}" oninput="actualitzar(${i}, 'artista', this.value)" />
             </div>
             <div class="track-grid">
-                <input type="text" placeholder="Timestamp (mm:ss, opcional)" value="${segonsAStr(t.timestamp_manual)}" onchange="actualitzar(${i}, 'ts', this.value)" />
-                <input type="text" placeholder="URL YouTube (opcional)" value="${t.yt_url||''}" onchange="actualitzar(${i}, 'yt', this.value)" />
+                <input type="text" id="ts-${i}" placeholder="Timestamp (mm:ss, opcional)" value="${esc(t.ts_invalid ? t.ts_text : segonsAStr(t.timestamp_manual))}" oninput="actualitzar(${i}, 'ts', this.value, false)" onchange="actualitzar(${i}, 'ts', this.value, true)" />
+                <input type="text" placeholder="URL YouTube (opcional)" value="${esc(t.yt_url)}" oninput="actualitzar(${i}, 'yt', this.value)" />
             </div>
+            <div class="ts-hint" id="tsh-${i}"></div>
             <div class="check-row">
                 <input type="checkbox" id="vg-${i}" ${t.visual_general ? 'checked' : ''} onchange="actualitzar(${i}, 'visual_general', this.checked)" />
                 <label for="vg-${i}">Usar imatge del link general (videoclip estàtic o no m'agrada)</label>
             </div>
         `;
         cont.appendChild(div);
+        pintarHintTs(i, true);
     });
+}
+
+function pintarHintTs(i, final) {
+    const el = document.getElementById('tsh-' + i);
+    const inp = document.getElementById('ts-' + i);
+    if (!el || !inp) return;
+    const t = tracksActuals[i];
+    if (t.ts_invalid) {
+        el.textContent = final ? '⚠️ Format no vàlid: escriu mm:ss, per exemple 1:25. Si el deixes així, no es farà servir.' : '';
+        el.className = 'ts-hint ts-hint-bad';
+        inp.classList.toggle('ts-bad', !!final);
+    } else if (t.timestamp_manual !== null && t.timestamp_manual !== undefined) {
+        el.textContent = `✓ Començarà al segon ${t.timestamp_manual} (${segonsAStr(t.timestamp_manual)})`;
+        el.className = 'ts-hint ts-hint-ok';
+        inp.classList.remove('ts-bad');
+    } else {
+        el.textContent = '';
+        el.className = 'ts-hint';
+        inp.classList.remove('ts-bad');
+    }
 }
 
 function obrirYoutube(i) {
@@ -190,8 +258,14 @@ function obrirYoutube(i) {
     document.body.removeChild(a);
 }
 
-function actualitzar(i, camp, valor) {
-    if (camp === 'ts') tracksActuals[i].timestamp_manual = parseTimestamp(valor);
+function actualitzar(i, camp, valor, final) {
+    if (camp === 'ts') {
+        const p = parseTimestamp(valor);
+        const t = tracksActuals[i];
+        if (p === undefined) { t.ts_invalid = true; t.ts_text = valor; t.timestamp_manual = null; }
+        else { t.ts_invalid = false; t.ts_text = ''; t.timestamp_manual = p; }
+        pintarHintTs(i, final !== false);
+    }
     else if (camp === 'nom') tracksActuals[i].nom = valor.trim();
     else if (camp === 'artista') tracksActuals[i].artista = valor.trim();
     else if (camp === 'yt') tracksActuals[i].yt_url = valor.trim() || null;
@@ -257,6 +331,13 @@ async function generarVideo() {
         mostrarStatus('❌ Omple com a mínim 2 llançaments (nom i artista)', 'error');
         return;
     }
+    const dolents = tracksActuals.filter(t => t.ts_invalid && t.nom && t.nom.trim());
+    if (dolents.length) {
+        mostrarStatus('❌ El temps d\'aquests llançaments no té un format vàlid: ' +
+            dolents.map(t => '#' + t.pos + ' (' + esc(t.ts_text) + ')').join(', ') +
+            '. Escriu-lo com mm:ss, per exemple 1:25, o buida el camp.', 'error');
+        return;
+    }
     const genere = document.getElementById('genere').value;
     const setmanaText = document.getElementById('setmana_text').value.trim();
     const estil = document.getElementById('estil').value;
@@ -316,6 +397,139 @@ async function descarregarPortada() {
     const asset = release.assets.find(a => a.name === 'top5releases_portada.png');
     if (asset) window.open(asset.browser_download_url, '_blank');
     else mostrarStatus('❌ Portada no trobada (potser no s\'ha pogut generar)', 'error');
+}
+
+// ---------------------------------------------------------------- desat automàtic
+// Si la pàgina es recarrega o es tanca sense voler, el que has escrit es pot recuperar (fins a 3 dies, 3 versions).
+const CLAU_AUTODESAT = 'top5releases_autodesat_v1';
+const SESSIO = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+let _ultimAutodesat = '';
+let _desatsMostrats = [];
+
+function campsConfig() {
+    const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+    return { genere: v('genere'), setmana_text: v('setmana_text'), estil: v('estil'), fons_url: v('fons_url') };
+}
+
+function trackOmplert(t) {
+    return !!(t && ((t.nom && t.nom.trim()) || (t.artista && t.artista.trim()) ||
+        (t.timestamp_manual !== null && t.timestamp_manual !== undefined) || t.ts_text || t.yt_url));
+}
+
+function llegirDesats() {
+    try {
+        const a = JSON.parse(localStorage.getItem(CLAU_AUTODESAT));
+        return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+}
+
+function desarAra() {
+    try {
+        if (!tracksActuals.some(trackOmplert)) return;      // mai no es trepitja el desat amb una pàgina buida
+        const cos = JSON.stringify(Object.assign(campsConfig(), { tracks: tracksActuals }));
+        if (cos === _ultimAutodesat) return;
+        let arr = llegirDesats();
+        const entrada = { ts: Date.now(), sessio: SESSIO, estat: JSON.parse(cos) };
+        if (arr.length && arr[0].sessio === SESSIO) arr[0] = entrada; else arr.unshift(entrada);
+        localStorage.setItem(CLAU_AUTODESAT, JSON.stringify(arr.slice(0, 3)));
+        _ultimAutodesat = cos;
+    } catch (e) { /* sense espai o sense permís: no passa res */ }
+}
+setInterval(desarAra, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') desarAra(); });
+window.addEventListener('pagehide', desarAra);
+
+function mostrarAutodesat() {
+    try {
+        if (tracksActuals.some(trackOmplert)) return;
+        _desatsMostrats = llegirDesats().filter(d => d && d.estat && Array.isArray(d.estat.tracks) &&
+            (Date.now() - d.ts) < 3 * 24 * 3600 * 1000 && d.estat.tracks.some(trackOmplert));
+        if (!_desatsMostrats.length) return;
+        const files = _desatsMostrats.map((d, i) => {
+            const min = Math.round((Date.now() - d.ts) / 60000);
+            const fa = min < 90 ? `${min} min` : `${Math.round(min / 60)} h`;
+            const plens = d.estat.tracks.filter(trackOmplert);
+            const noms = plens.filter(t => t.nom).slice(0, 2).map(t => esc(t.nom)).join(', ');
+            return `<div class="recup"><span>Fa ${fa} · ${plens.length} llançaments${noms ? ' · ' + noms + '…' : ''}</span>` +
+                `<button class="btn-mini" onclick="recuperarAutodesat(${i})">Recuperar</button></div>`;
+        }).join('');
+        mostrarStatus(`↩️ <b>Tens dades desades d'abans.</b>${files}` +
+            `<button class="btn-mini btn-mini-gris" onclick="descartarAutodesat()">Descartar-ho tot</button>`, 'info');
+    } catch (e) { /* res */ }
+}
+
+function normalitzaTrack(t, k) {
+    const o = {
+        pos: k + 1,
+        nom: (t.nom || '').toString(),
+        artista: (t.artista || '').toString(),
+        timestamp_manual: (typeof t.timestamp_manual === 'number' && isFinite(t.timestamp_manual)) ? t.timestamp_manual : null,
+        yt_url: t.yt_url || null,
+        visual_general: !!t.visual_general
+    };
+    if (t.ts_invalid && t.ts_text) { o.ts_invalid = true; o.ts_text = String(t.ts_text); }
+    return o;
+}
+
+function aplicarDades(e) {
+    const posa = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined && val !== null) el.value = val; };
+    posa('genere', e.genere); posa('setmana_text', e.setmana_text); posa('estil', e.estil); posa('fons_url', e.fons_url);
+    tracksActuals = e.tracks.map(normalitzaTrack);
+    renderTracks();
+}
+
+function recuperarAutodesat(i) {
+    try {
+        const d = _desatsMostrats[i];
+        aplicarDades(d.estat);
+        mostrarStatus(`✅ Dades recuperades (${tracksActuals.filter(trackOmplert).length} llançaments). Revisa-les, sobretot els temps, i continua.`, 'ok');
+    } catch (err) {
+        mostrarStatus('❌ No s\'han pogut recuperar les dades: ' + esc(err.message), 'error');
+    }
+}
+
+function descartarAutodesat() {
+    try { localStorage.removeItem(CLAU_AUTODESAT); } catch (e) {}
+    mostrarStatus('Dades desades descartades.', 'info');
+}
+
+// ---------------------------------------------------------------- còpia de seguretat manual
+function dadesComText() {
+    return JSON.stringify(Object.assign(campsConfig(), { tracks: netejarTracks() }));
+}
+
+async function copiarDades() {
+    const text = dadesComText();
+    try {
+        await navigator.clipboard.writeText(text);
+        mostrarStatus('✅ Dades copiades al porta-retalls. Les pots enganxar amb «Carregar dades copiades».', 'ok');
+    } catch (e) {
+        obrirEnganxar();
+        const ta = document.getElementById('dades-paste');
+        ta.value = text;
+        ta.focus(); ta.select();
+        mostrarStatus('Selecciona el text del requadre i copia\'l manualment (el navegador no deixa copiar sol).', 'info');
+    }
+}
+
+function obrirEnganxar() {
+    document.getElementById('enganxar-box').style.display = 'block';
+}
+
+function importarDades() {
+    const raw = document.getElementById('dades-paste').value.trim();
+    if (!raw) { mostrarStatus('❌ No hi ha res per carregar', 'error'); return; }
+    try {
+        let obj = JSON.parse(raw);
+        if (typeof obj === 'string') obj = JSON.parse(obj);
+        if (Array.isArray(obj)) obj = { tracks: obj };
+        if (!obj || !Array.isArray(obj.tracks) || !obj.tracks.length) throw new Error('no hi ha cap llançament');
+        aplicarDades(obj);
+        document.getElementById('enganxar-box').style.display = 'none';
+        mostrarStatus(`✅ ${obj.tracks.length} llançaments carregats. Revisa els temps abans de generar.`, 'ok');
+    } catch (err) {
+        mostrarStatus('❌ Aquestes dades no es poden llegir: ' + esc(err.message), 'error');
+    }
 }
 
 async function esborrarRelease() {
