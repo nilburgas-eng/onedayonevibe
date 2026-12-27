@@ -1,0 +1,98 @@
+name: ODOV Prova YouTube
+
+# Prova curta (2-3 minuts): mira a quina qualitat ens dona els videos YouTube i per que. No baixa cap video.
+on:
+  workflow_dispatch:
+
+jobs:
+  provar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Instal·lar yt-dlp
+        run: pip install -U "yt-dlp[default]" requests google-auth google-api-python-client
+
+      - name: Descarregar cookies des del Drive
+        env:
+          GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
+        run: |
+          python3 << 'PYEOF'
+          import os
+          import requests
+          from google.oauth2.service_account import Credentials
+          from googleapiclient.discovery import build
+
+          r = requests.get(
+              "https://drive.google.com/uc?export=download&id=" + os.environ["GDRIVE_FILE_ID"],
+              timeout=60
+          )
+          r.raise_for_status()
+
+          with open("credentials.json", "wb") as f:
+              f.write(r.content)
+
+          creds = Credentials.from_service_account_file(
+              "credentials.json",
+              scopes=["https://www.googleapis.com/auth/drive"]
+          )
+          service = build("drive", "v3", credentials=creds)
+          files = service.files().list(
+              q="name='cookies.txt'",
+              fields="files(id, name)"
+          ).execute().get("files", [])
+
+          if not files:
+              raise SystemExit("No s'ha trobat cookies.txt al Drive")
+
+          with open("cookies.txt", "wb") as f:
+              f.write(service.files().get_media(fileId=files[0]["id"]).execute())
+
+          print("Cookies OK")
+          PYEOF
+
+      - name: Provar qualitats
+        run: |
+          python3 << 'PYEOF'
+          import os
+          import re
+          import subprocess
+
+          ids = ["15nnANILqrQ", "W3kN6xCmXGM"]
+          base = ["yt-dlp", "--js-runtime", "node", "--no-playlist", "-v", "-F"]
+          amb = ["--cookies", "cookies.txt"]
+          proves = [
+              ("amb cookies, normal", amb),
+              ("amb cookies, com fins ara", amb + ["--remote-components", "ejs:github"]),
+              ("amb cookies, web_safari", amb + ["--extractor-args", "youtube:player_client=default,web_safari"]),
+              ("amb cookies, tv i mweb", amb + ["--extractor-args", "youtube:player_client=tv,web_safari,mweb"]),
+              ("sense cookies, normal", []),
+          ]
+          guarda = re.compile(r"WARNING|ERROR|SABR|PO Token|n challenge|\[jsc|account|JS runtimes|yt-dlp version", re.I)
+          linies = []
+          for nom, extra in proves:
+              for v in ids:
+                  r = subprocess.run(base + extra + ["https://www.youtube.com/watch?v=" + v], capture_output=True, text=True, errors="replace", timeout=170)
+                  mides = [(int(a), int(b)) for a, b in re.findall(r"\b(\d{3,4})x(\d{3,4})\b", r.stdout)]
+                  linies.append(f"== {nom} | {v} | maxim {max(mides, key=lambda m: m[0] * m[1]) if mides else 'cap'} | {len(mides)} formats")
+                  vist = []
+                  for li in r.stderr.splitlines():
+                      li = re.sub(r"https?://\S+", "<url>", li)[:260]
+                      if guarda.search(li) and "Command-line" not in li and li not in vist:
+                          vist.append(li)
+                  linies += ["   " + x for x in vist[:14]]
+          text = "\n".join(linies)
+          print(text)
+          with open("prova_youtube.txt", "w", encoding="utf-8") as f:
+              f.write(text + "\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(x.replace("==", "-", 1) for x in linies if x.startswith("==")) + "\n")
+          PYEOF
+
+      - name: Pujar el resultat
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload clips_generat prova_youtube.txt --clobber --repo ${{ github.repository }}
