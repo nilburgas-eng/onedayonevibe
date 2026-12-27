@@ -38,6 +38,7 @@
 #  "amb_titol": true / false   -> forca o amaga el titol de l'episodi en aquell pla
 #  Tots els talls cauen al pols de la musica que sona.
 #
+#    "drop": "auto"  -> el motor busca sol el drop gran del tema i t'ho diu als avisos.
 #  NARRADOR (v3): el projecte porta  "narrador": {"veu": "Charon", "estil": "...", "pronuncia": {"Qlimax": "Climax"}, "audicio": [...]}
 #    i cada pla narrat porta  "diu": "el tros de narracio que sona mentre es veu".  No cal "dur": la marca la veu.
 #    Els plans seguits amb "diu" es diuen d'una tirada, com un paragraf, i la imatge canvia quan arriba la seva primera paraula.
@@ -365,6 +366,30 @@ def greus(a, b):
     return np.convolve(e, np.ones(5) / 5, 'same'), a
 
 
+def trobar_drop(dur):
+    """"drop": "auto" -> el drop gran del tema: on el bombo entra de cop despres del tros tranquil mes clar. -> (segon, altres candidats)"""
+    e, _ = greus(0, dur)
+    dt = HOP / SR
+    ac = np.r_[0, np.cumsum(e.astype(np.float64) ** 2)]
+    def niv(a, b):
+        a, b = max(0, int(a / dt)), min(len(e), int(b / dt))
+        return math.sqrt((ac[b] - ac[a]) / max(1, b - a)) if b > a else 0.0
+    ts = np.arange(max(20.0, .25 * dur), min(.9 * dur, dur - 14), .1)
+    fort = max(niv(t, t + 10) for t in ts) + 1e-9
+    punts = []
+    for t in ts:
+        despres, abans = niv(t, t + 10) / fort, niv(t - 10, t - .3) / fort
+        punts.append(despres * min(3.0, math.log2((despres + .02) / (abans + .02))) + .5 * min(2.0, math.log2((niv(t, t + .8) + .02 * fort) / (niv(t - .9, t - .1) + .02 * fort))))
+    punts, tria = np.array(punts), []
+    while len(tria) < 3:
+        i = int(punts.argmax())
+        if punts[i] < .3 and tria:
+            break
+        tria.append(float(ts[i]))
+        punts[np.abs(ts - ts[i]) < 12] = -9
+    return tria[0], tria[1:]
+
+
 def ajustar_drop(marca):
     """Dins de +-0,5 s, el cop de bombo on el tema canvia de debo. -> (segon, es clar?)"""
     e, a0 = greus(marca - 2.5, marca + 3.5)
@@ -433,7 +458,12 @@ for k, (nom, tm) in enumerate(TEMES.items()):
         fatal(f"no s'ha pogut baixar la musica{de}. Prova de renovar cookies.txt al Drive o canvia l'enllac. Motiu: {ERROR_YT[0]}")
     with wave.open(fw, 'rb') as w_:
         TEMA = np.frombuffer(w_.readframes(w_.getnframes()), dtype='<i2').reshape(-1, 2).astype(np.float32) / 32768.0
-    marca, bpm_dit, dur = segons(tm['drop']), float(tm.get('bpm') or 150), len(TEMA) / SR
+    bpm_dit, dur = float(tm.get('bpm') or 150), len(TEMA) / SR
+    if str(tm['drop']).strip().lower() == 'auto':
+        marca, altres = trobar_drop(dur)
+        avis(f"drop trobat sol{de}: {mmss(marca)}" + (f" (altres possibles: {', '.join(mmss(q) for q in altres)})" if altres else '') + ". Escolta'l")
+    else:
+        marca = segons(tm['drop'])
     if marca > dur - 2:
         fatal(f"el drop marcat{de} ({mmss(marca)}) queda fora del tema, que dura {mmss(dur)}")
     drop, clar = ajustar_drop(marca) if tm.get('ajust', True) else (marca, True)
