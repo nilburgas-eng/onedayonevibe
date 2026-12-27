@@ -1,4 +1,4 @@
-# odov_clips.py - v2.3 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.4 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
 # Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops i quines parts sonen fluixes. No fa servir Gemini: no costa res.
@@ -34,7 +34,20 @@ PROJECTES = {'headhunterz': {
         ('gearbox20', 'VvoRPzNWLQg', '0:00-6:00'), ('dominator18', 'I9DTjeb_zY8', ''), ('tribute26', 'i_tQ7prJd68', ''),
         ('freaq14', '_6YkdrDGqVc', ''), ('pontaeri', 'IjA7-yH4D3o', ''), ('timmy_a', 'cXAwT0rNRGY', ''), ('timmy_b', 'OUJVeCA87GQ', ''))],
     'cerques': [],
-    'musica': ['https://www.youtube.com/watch?v=' + i for i in ('15nnANILqrQ', 'JJXLwyjx5Xs', 'W3kN6xCmXGM', '_rvV6TGTO08', 'CQJeWcSa-s4', 'Fy6SrMj2XbE', 'ijlmmrsPzbg')]}}
+    'musica': ['https://www.youtube.com/watch?v=' + i for i in ('15nnANILqrQ', 'JJXLwyjx5Xs', 'W3kN6xCmXGM', '_rvV6TGTO08', 'CQJeWcSa-s4', 'Fy6SrMj2XbE', 'ijlmmrsPzbg')]},
+    'sefa': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('spotlight24', '4C9HDeHAruQ', ''), ('spotlight24b', 'sFzzN54XXos', ''), ('onetribe_dissabte', 'fqzxJVl5Y7o', ''),
+        ('onetribe_drons', 'd6MtuSetuBI', ''), ('ritual19', 'hDEcZj0srGs', '0:00-6:00'), ('vlog19', 'l0hVHTbvyXA', '7:30-9:30'),
+        ('vive18', 'xX19dnReZcw', '0:00-8:00'), ('levenlijden', 'l8JUM8jrflc', ''), ('esglesia_live', 'yunSMWPJ0tI', '0:00-8:00'),
+        ('esglesia_nadal', 'XLQpRr1sRWo', ''), ('symphony_life', 'h9Y_YyAlrko', ''))],
+    'cerques': ['This Is Sefa Defqon.1 2022', 'Defqon.1 Theatre presents Sefa 2023 4K', 'Q-dance Sefa Road to Defqon.1',
+                'Sefa Dr. Peacock Everything is a Lie official video', 'Sefa Dr. Peacock Journey Through Time official videoclip',
+                'D-Sturb Sefa Nothing Like The Oldschool video clip', 'Dr. Peacock Sefa live 2016', 'Dr. Peacock 2011 frenchcore live',
+                'Als Alles Duister Is Sefa Jaarbeurs Utrecht 2026', 'Sefa piano live frenchcore', 'Defqon.1 2026 cancelled heat'],
+    'musica': ['https://www.youtube.com/watch?v=J-aRN8kjE2k', 'https://www.youtube.com/watch?v=MnH03XLqeRs', 'Sefa One Tribe Defqon.1 2019 Anthem',
+               'Sefa Leven Is Lijden', 'Sefa Klaagzang', 'D-Block & S-te-Fan Sefa Symphony Of Life', 'https://www.youtube.com/watch?v=BklJWftca_M',
+               'Sefa Dr. Peacock Journey Through Time']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
