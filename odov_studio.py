@@ -314,17 +314,58 @@ def provar(cmd, fitxer, intents=2):
     return False
 
 
+# Clips bons ja baixats: es guarden entre execucions i no es tornen a demanar a YouTube
+CLIPS = os.path.expanduser('~/clips_guardats')
+os.makedirs(CLIPS, exist_ok=True)
+
+
+def lloc_guardat(*q):
+    import hashlib
+    return f"{CLIPS}/{hashlib.md5('|'.join(map(str, q)).encode()).hexdigest()[:16]}.mkv"
+
+
+def comprovar_youtube():
+    """Abans de res: si YouTube nomes dona 360p, s'atura en un minut en lloc de muntar mitja hora un video borros."""
+    if CFG.get('permet_baixa') or NOMES_VEUS:
+        return
+    urls = list(dict.fromkeys(p['clip']['url'] for p in PLANS if p.get('clip') and not p.get('negre') and p['epoca'] != 'arxiu'
+                              and str(p['clip']['url']).startswith('http')))[:3]
+    if not urls or len(os.listdir(CLIPS)) > 5:      # amb clips guardats, la comprovacio es fa despres de baixar
+        return
+    for volta in range(2):
+        baixes, motiu = 0, ''
+        for u in urls:
+            r = subprocess.run([x for x in yt_base() if x != '-q'] + ['--no-progress', '--simulate', '-f', FORMAT_VIDEO, '--print', 'MIDA %(width)s %(height)s', u],
+                               capture_output=True, text=True, errors='replace')
+            m = re.search(r'MIDA (\d+) (\d+)', r.stdout)
+            print(f"   qualitat de {u}: {m.group(1) + 'x' + m.group(2) if m else 'cap'}", flush=True)
+            baixes += not m or max(int(m.group(1)), int(m.group(2))) <= 640
+            motiu = next((l for l in r.stderr.splitlines() if 'WARNING' in l or 'ERROR' in l), motiu)
+        if baixes < len(urls):
+            return
+        if not volta:
+            print("   YouTube nomes dona baixa qualitat: espero 60 s i ho torno a provar", flush=True)
+            time.sleep(float(os.environ.get('ESPERA_YT') or 60))
+    fatal("ara mateix YouTube nomes dona els videos a 360p i sortiria borros: NO el munto. Torna-ho a provar d'aqui a unes hores. "
+          "Si dema passa igual, renova cookies.txt al Drive. Motiu: " + (motiu[:220] or 'desconegut'))
+
+
 def baixar_musica(url, k='tema'):
     """Sempre sencera: si es demana un tram, YouTube el pot tornar desplacat i el drop no cauria al lloc."""
     out, cru_ = f"{WORK}/{k}.wav", f"{WORK}/{k}_yt.wav"
+    desat = lloc_guardat('musica', url)
     if os.path.exists(url):
         cru_ = url
+    elif os.path.exists(desat):
+        cru_ = desat
     else:
         for n, client in enumerate(CLIENTS + CLIENTS[:1]):     # YouTube a vegades falla un moment: canvia de client i espera
             if n:
                 time.sleep(8 * n)
             if provar(yt_base() + ['-f', FORMAT_AUDIO, '-x', '--audio-format', 'wav'] + (['--extractor-args', client] if client else []) +
                       ['-o', f"{WORK}/{k}_yt.%(ext)s", url], cru_, 1):
+                run(['ffmpeg', '-y', '-loglevel', 'error', '-i', cru_, '-vn', '-c:a', 'flac', '-f', 'matroska', desat + '.tmp'])
+                os.replace(desat + '.tmp', desat)
                 break
         else:
             return None
@@ -336,6 +377,11 @@ def baixar_tram(url, a, b, base):
     """-> (fitxer, segon del video on comenca el fitxer) o None"""
     if os.path.exists(url):
         return url, 0.0
+    a, b = max(0.0, math.floor(a * 2) / 2), math.ceil(b * 2) / 2       # arrodonit: un canvi de decimes no obliga a tornar-lo a baixar
+    desat = lloc_guardat(url, a, b)
+    if os.path.exists(desat):
+        print("   (ja el tenia guardat)", flush=True)
+        return desat, a
     millor = None
     for k, client in enumerate(CLIENTS):   # si YouTube nomes dona baixa qualitat, prova altres clients i es queda el millor
         f = f"{base}_{k}.mkv"
@@ -352,6 +398,9 @@ def baixar_tram(url, a, b, base):
         return None
     QUALITAT[url] = millor[0]              # els altres clips del mateix video ja no insisteixen
     print(f"   {millor[0]}p", flush=True)
+    if max(sonda(millor[1])[:2]) > 640:    # nomes es guarden els bons
+        shutil.copy(millor[1], desat + '.tmp')
+        os.replace(desat + '.tmp', desat)
     return millor[1], a
 
 
@@ -457,6 +506,7 @@ def mesurar_bpm(drop, bpm, ample=False):
     return (float(round(q)) if abs(q - round(q)) < 0.06 else round(q, 2)), True
 
 
+comprovar_youtube()
 print("Baixant la musica...", flush=True)
 for k, (nom, tm) in enumerate(TEMES.items()):
     if nom not in {tr['tema'] for tr in TRAMS}:
@@ -1199,6 +1249,7 @@ def preparar_clip(p, k):
     p['cara'] = buscar_cara(np.ascontiguousarray(retall))
     p['video'] = dict(fitxer=fitxer, ss=ss, v=v, x=x0 // 2 * 2, y=y0 // 2 * 2, w=cw, h=ch, estira=float(c.get('estira') or 1.0))
     p['mida'] = (cw, ch * p['video']['estira'])
+    p['original'] = max(w, h)
     p['cx'] = c.get('cx') if c.get('cx') is not None else (p['cara'][0] if p['cara'] else 0.5)
     p['cx2'] = c.get('cx2') if c.get('cx2') is not None else p['cx']
     p['cy'] = c.get('cy') if c.get('cy') is not None else (p['cara'][1] if p['cara'] else 0.5)
@@ -1483,6 +1534,10 @@ for k, p in enumerate(PLANS):
     if amp > 2.2 and p['epoca'] != 'arxiu':
         avis(f"pla {p['n']}: l'original es petit ({p['mida'][0]:.0f}x{p['mida'][1]:.0f}) i es veura tou; busca'l en mes qualitat o posa-hi epoca arxiu")
 bons = [p for p in PLANS if 'mida' in p and not p.get('mapa')]
+fluixos = [p['n'] for p in bons if p['epoca'] != 'arxiu' and p.get('original', 9999) <= 640 and p['clip']['url'].startswith('http')]
+if len(fluixos) > max(3, .15 * len(PLANS)) and not CFG.get('permet_baixa'):
+    fatal(f"YouTube ha donat {len(fluixos)} plans a 360p i sortiria borros: NO el munto. Els clips bons ja estan guardats; "
+          "torna-ho a executar d'aqui a unes hores i nomes baixara els que falten")
 if not bons:
     fatal("no s'ha pogut baixar cap clip. Segurament cal renovar cookies.txt al Drive. " + ERROR_YT[0])
 for k, p in enumerate(PLANS):              # un clip que falla no deixa mai la pantalla en negre
