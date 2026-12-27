@@ -9,7 +9,7 @@
 "aiming": {"url": "https://www.youtube.com/watch?v=F_JbkV4_URc", "drop": "3:13.2", "bpm": 150, "titol": "Aiming For Ur Brain"},
 "rock": {"url": "https://www.youtube.com/watch?v=kjUTXkeTANc", "drop": "3:17.4", "bpm": 150, "titol": "Rock Civilization"},
 "dragon": {"url": "https://www.youtube.com/watch?v=VaiHTvifGt0", "drop": "2:40.9", "bpm": 150, "titol": "Dragonborn"},
-"destiny": {"url": "https://www.youtube.com/watch?v=EPf8u7ZpxRI", "drop": "1:52.1", "bpm": 150, "titol": "Destiny", "reserva": {"url": "https://www.youtube.com/watch?v=dv2NtTtwVVY", "drop": "1:47.2"}}
+"church": {"url": "https://www.youtube.com/watch?v=rqVDx2zRSyg", "drop": "auto", "bpm": 150, "titol": "Our Church", "reserva": {"url": "https://www.youtube.com/watch?v=OcDsi6QpFW4", "drop": "auto"}}
 }},
 "plans": [
 {"tema": "power", "entra": "drop", "presa": ["veu_cb755741180215.wav", 0, 36.3], "text": "**One free ticket.**", "diu": "One free ticket.", "mode": "impacte", "enquadrament": "ple", "lletra": 130, "source": "Q-dance", "clip": {"url": "https://www.youtube.com/watch?v=QaN55A4yWYI", "t": "0:05.5", "tall": false}},
@@ -48,7 +48,7 @@
 {"drop": true, "dur": 1.6, "text": "**Dragonborn**", "mode": "impacte", "enquadrament": "ample", "lloc": "2012 · Defqon.1", "lletra": 140, "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=t5c-gOSHPT8", "t": "20:44.9", "cx": 0.34}},
 {"dur": 0.8, "clip": {"url": "https://www.youtube.com/watch?v=t5c-gOSHPT8", "t": "47:59.9", "cx": 0.44, "alt": [{"url": "https://www.youtube.com/watch?v=t5c-gOSHPT8", "t": "44:14.9", "cx": 0.3}, {"url": "https://www.youtube.com/watch?v=t5c-gOSHPT8", "t": "45:59.9", "cx": 0.4}]}},
 {"dur": 2.4, "clip": {"url": "https://www.youtube.com/watch?v=t5c-gOSHPT8", "t": "21:44.8", "cx": 0.47}},
-{"text": "**#11** DJ Mag Top 100", "diu": "That same year, he's **number [11|eleven]** in the DJ~Mag Top~100,", "pos": "baix", "source": "DJ Mag", "clip": {"url": "https://www.youtube.com/watch?v=LRopyMEjd9I", "t": "0:49.0", "cx": 0.55}},
+{"text": "**#11** DJ Mag Top 100", "presa": ["veu_b8568732e2c5eb.wav", 0, 26.35], "diu": "That same year, he's **number [11|eleven]** in the DJ~Mag Top~100,", "pos": "baix", "source": "DJ Mag", "clip": {"url": "https://www.youtube.com/watch?v=LRopyMEjd9I", "t": "0:49.0", "cx": 0.55}},
 {"diu": "just above Swedish House~Mafia.", "epoca": "passat", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "0:59.25", "cx": 0.5}},
 {"diu": "In **2013,** he signs with **Ultra Music,** the New York dance label,", "lloc": "2013", "source": "CMU", "clip": {"url": "https://www.youtube.com/watch?v=k3EhUjHXknM", "t": "0:04.1", "cx": 0.43, "alt": [{"url": "https://www.youtube.com/watch?v=k3EhUjHXknM", "t": "0:47.4", "cx": 0.48}]}},
 {"text": "**Colors**", "diu": "and releases **Colors.**", "lloc": "2013 · Mysteryland", "pos": "baix", "source": "headhunterz.com", "clip": {"url": "https://www.youtube.com/watch?v=hfAD6fwKUFo", "t": "0:33.85", "cx": 0.48}},
@@ -56,12 +56,12 @@
 {"text": "**Hardwell**", "diu": "Hardwell,", "mode": "impacte", "lletra": 130, "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=ifdyYbTcVbE", "t": "1:07.9", "cx": 0.42}},
 {"text": "**Steve Aoki**", "diu": "Steve Aoki,", "mode": "impacte", "lletra": 130, "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=amLi06dhx5w", "t": "2:13.25", "cx": 0.55}},
 {"text": "**KSHMR**", "diu": "KSHMR.", "mode": "impacte", "lletra": 130, "pos": "baix", "clip": {"url": "https://www.youtube.com/watch?v=2elXGIPhAfc", "t": "0:02.0", "cx": 0.5}},
-{"tema": "destiny", "diu": "But **hardstyle** is still home.", "epoca": "passat", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "0:29.15", "cx": 0.52}},
+{"tema": "church", "diu": "But **hardstyle** is still home.", "epoca": "passat", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "0:29.15", "cx": 0.52}},
 {"diu": "In **2017** he comes back,", "lloc": "2017", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "1:58.85", "cx": 0.5}},
 {"text": "Sold out in **30 minutes**", "diu": "and the **Ziggo Dome** sells out in **[30|thirty] minutes.**", "lloc": "2017 · Amsterdam", "enquadrament": "ple", "pos": "baix", "source": "headhunterz.com", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "1:28.6", "cx": 0.5}},
-{"diu": "This is the track that marks **his return.**", "pausa": 0.2, "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "2:02.9", "cx": 0.5}},
+{"dur": 1.6, "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "2:02.9", "cx": 0.5}},
 {"dur": 0.4, "negre": true},
-{"drop": true, "dur": 1.6, "text": "**Destiny**", "mode": "impacte", "pos": "centre", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "1:51.3", "cx": 0.5}},
+{"drop": true, "dur": 1.6, "text": "**Our Church**", "mode": "impacte", "pos": "centre", "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "1:51.3", "cx": 0.5}},
 {"dur": 0.8, "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "1:36.6", "cx": 0.45}},
 {"dur": 0.8, "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "2:28.6", "cx": 0.35}},
 {"dur": 0.8, "clip": {"url": "https://www.youtube.com/watch?v=bZkK1DgipzQ", "t": "3:50.1", "cx": 0.6}},
