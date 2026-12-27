@@ -39,7 +39,7 @@ jobs:
 
       - name: Instal·lar dependencies
         run: |
-          pip install -U yt-dlp requests Pillow numpy "opencv-python-headless==4.11.0.86" scenedetect-headless google-auth google-api-python-client faster-whisper
+          pip install -U "yt-dlp[default]" requests Pillow numpy "opencv-python-headless==4.11.0.86" scenedetect-headless google-auth google-api-python-client faster-whisper
           sudo apt-get update
           sudo apt-get install -y --fix-missing ffmpeg
 
@@ -89,6 +89,14 @@ jobs:
           print("Cookies OK")
           PYEOF
 
+      - name: Recuperar els clips ja baixats
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/clips_guardats
+          key: clips-${{ github.event.inputs.projecte }}-${{ github.run_id }}
+          restore-keys: |
+            clips-${{ github.event.inputs.projecte }}-
+
       - name: Muntar el video
         env:
           PROJECTE: ${{ github.event.inputs.projecte }}
@@ -111,6 +119,14 @@ jobs:
             fi
           fi
           exit $fallat
+
+      - name: Guardar els clips bons per a la propera
+        if: always()
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/clips_guardats
+          key: clips-${{ github.event.inputs.projecte }}-${{ github.run_id }}
 
       - name: Pujar a GitHub Releases
         if: always()
