@@ -39,6 +39,8 @@
 #  Tots els talls cauen al pols de la musica que sona.
 #
 #    "drop": "auto"  -> el motor busca sol el drop gran del tema i t'ho diu als avisos.
+#  BASES (v5): "tema": "base_calma" | "base_tensio" | "base_pujada" -> musica propia sota el narrador, sense etiqueta (els .mp3, a l'arrel).
+#    La pujada s'acaba just a l'entrada de la canco seguent. "musica": {"base_db": -2} la fa mes fluixa.
 #  NARRADOR (v3): el projecte porta  "narrador": {"veu": "Charon", "estil": "...", "pronuncia": {"Qlimax": "Climax"}, "audicio": [...]}
 #    i cada pla narrat porta  "diu": "el tros de narracio que sona mentre es veu".  No cal "dur": la marca la veu.
 #    Els plans seguits amb "diu" es diuen d'una tirada, com un paragraf, i la imatge canvia quan arriba la seva primera paraula.
@@ -216,7 +218,15 @@ if NOMES_VEUS:
 if not PLANS:
     fatal("el projecte no te cap pla")
 TEMES = {} if NOMES_VEUS else MUS.get('temes') or {'tema': {k: v for k, v in MUS.items() if k not in ('titol', 'any')}}
+BASES = {}                                 # musica propia de la serie: nomes omple forats sota el narrador
+for nom in sorted({str(p.get('tema')) for p in PLANS if str(p.get('tema') or '').startswith('base_')} - set(TEMES)) if not NOMES_VEUS else []:
+    fb = os.path.join(os.path.dirname(os.path.abspath(__file__)), nom + '.mp3')
+    if not os.path.exists(fb):
+        fatal(f"falta la base {nom}.mp3 a l'arrel del repositori")
+    BASES[nom] = TEMES[nom] = {'base': fb, 'bpm': 150}
 for nom, tm in TEMES.items():
+    if tm.get('base'):
+        continue
     if not tm.get('url') or tm.get('drop') in (None, ''):
         fatal(f"falta la musica ({nom}): cal l'enllac i el minut del drop")
 for n, p in enumerate(PLANS):
@@ -421,8 +431,8 @@ def ajustar_drop(marca):
     return a0 + j * dt, canvi > 0.6
 
 
-def mesurar_bpm(drop, bpm):
-    """Afina el BPM (+-3%) amb els bombos dels 16 s de despres del drop."""
+def mesurar_bpm(drop, bpm, ample=False):
+    """Afina el BPM (+-3%, o de 145 a 176 si es "auto") amb els bombos dels 16 s de despres del drop."""
     e, _ = greus(drop - 0.2, drop + 16.0)
     dt = HOP / SR
     if len(e) * dt < 6:
@@ -431,7 +441,7 @@ def mesurar_bpm(drop, bpm):
     o = np.zeros_like(e)
     o[k:] = np.maximum(0, e[k:] - e[:-k])
     o = np.convolve(o, np.hanning(15) / np.hanning(15).sum(), 'same')
-    prova, punts = np.arange(bpm * 0.97, bpm * 1.03, 0.02), []
+    prova, punts = np.arange(145, 176, 0.02) if ample else np.arange(bpm * 0.97, bpm * 1.03, 0.02), []
     for q in prova:
         per = 60.0 / q
         cops = np.arange(0, int((len(o) * dt - per) / per)) * per
@@ -448,6 +458,17 @@ print("Baixant la musica...", flush=True)
 for k, (nom, tm) in enumerate(TEMES.items()):
     if nom not in {tr['tema'] for tr in TRAMS}:
         continue
+    if tm.get('base'):                     # ja ve a 150 BPM, tallada al pols i equalitzada
+        so_ = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', tm['base'], '-ar', str(SR), '-ac', '2', '-f', 'f32le', '-'],
+                                           capture_output=True).stdout, '<f4').reshape(-1, 2)
+        if len(so_) < SR:
+            fatal(f"no s'ha pogut llegir {nom}.mp3")
+        pujada = nom.endswith('pujada')
+        if not pujada:
+            n_b = int(round(len(so_) / SR / 1.6)) * int(1.6 * SR)      # compassos sencers, perque el bucle no perdi el pols
+            so_ = np.tile(np.vstack([so_, np.zeros((max(0, n_b - len(so_)), 2), np.float32)])[:n_b], (max(1, math.ceil(300 * SR / n_b)), 1))
+        tm.update(so=so_, marca=0.0, dur=len(so_) / SR, drop_s=0.0, bpm_dit=150.0, bpm_s=150.0, pols=.4, guany=1.0, pujada=pujada, cursor=0.0)
+        continue
     de = f" ({tm.get('titol') or nom})" if MUS.get('temes') else ''
     fw = baixar_musica(tm['url'], f"tema{k}")
     if not fw and tm.get('reserva'):       # "reserva": {"url", "drop"} = una altra pujada del mateix tema
@@ -458,7 +479,8 @@ for k, (nom, tm) in enumerate(TEMES.items()):
         fatal(f"no s'ha pogut baixar la musica{de}. Prova de renovar cookies.txt al Drive o canvia l'enllac. Motiu: {ERROR_YT[0]}")
     with wave.open(fw, 'rb') as w_:
         TEMA = np.frombuffer(w_.readframes(w_.getnframes()), dtype='<i2').reshape(-1, 2).astype(np.float32) / 32768.0
-    bpm_dit, dur = float(tm.get('bpm') or 150), len(TEMA) / SR
+    auto_bpm = str(tm.get('bpm') or '').strip().lower() == 'auto'      # "bpm": "auto" -> es mesura entre 145 i 176
+    bpm_dit, dur = 160.0 if auto_bpm else float(tm.get('bpm') or 150), len(TEMA) / SR
     if str(tm['drop']).strip().lower() == 'auto':
         marca, altres = trobar_drop(dur)
         avis(f"drop trobat sol{de}: {mmss(marca)}" + (f" (altres possibles: {', '.join(mmss(q) for q in altres)})" if altres else '') + ". Escolta'l")
@@ -469,7 +491,9 @@ for k, (nom, tm) in enumerate(TEMES.items()):
     drop, clar = ajustar_drop(marca) if tm.get('ajust', True) else (marca, True)
     if not clar:
         avis(f"el drop de {mmss(marca)}{de} no es gaire clar: escolta'l i, si cal, corregeix el minut")
-    bpm, mesurat = mesurar_bpm(drop, bpm_dit)
+    bpm, mesurat = mesurar_bpm(drop, bpm_dit, auto_bpm)
+    if auto_bpm and mesurat:
+        bpm_dit = bpm
     if not mesurat:
         avis(f"no s'ha pogut mesurar el BPM{de}: faig servir {bpm_dit:g}")
     fort = float(np.sqrt((TEMA[int(drop * SR):int((drop + 8) * SR)] ** 2).mean()))
@@ -838,7 +862,14 @@ for tr in TRAMS:                           # cada pla dura un nombre enter de po
     t_ += n_ * tm['pols']
     tr['t1'] = t_
     ent = PLANS[tr['a']].get('entra')
-    if tr['drop'] is not None:             # segon del tema on comenca el tram
+    if tm.get('base'):                     # la pujada acaba just quan entra la canco; les altres segueixen on s'havien quedat
+        if tr['drop'] is not None:
+            fatal(f"el pla {tr['drop'] + 1} es un drop, pero hi sona una base: el drop ha de ser una canco de l'artista")
+        tr['m0'] = max(0.0, tm['dur'] - (tr['t1'] - tr['t0'])) if tm['pujada'] else tm['cursor']
+        if tm['pujada'] and tr['t1'] - tr['t0'] > tm['dur'] + .05:
+            fatal(f"la pujada del pla {tr['a'] + 1} dura {tr['t1'] - tr['t0']:.1f} s i la base nomes en te {tm['dur']:.1f}")
+        tm['cursor'] = (tm['cursor'] + tr['t1'] - tr['t0'] + 1.5) // 1.6 * 1.6 % 150
+    elif tr['drop'] is not None:           # segon del tema on comenca el tram
         tr['m0'] = tm['drop_s'] - (PLANS[tr['drop']]['t0'] - tr['t0'])
     elif ent in (None, '', 'drop'):
         tr['m0'] = tm['drop_s']
@@ -911,6 +942,10 @@ MIX = np.zeros((int(TOTAL * SR), 2), np.float32)
 FLUIX = 0.2 * 10 ** (-5.5 / 20)            # les parts tranquil-les queden uns 5 dB per sota del drop, siguin del tema que siguin
 
 
+VEU_RMS = rms(np.concatenate([b['so'] for b in BLOCS_VEU])) if NARRAT and BLOCS_VEU else 0.12
+NIVELL_BASE = VEU_RMS * 10 ** (-(10.3 - 3) / 20) * 10 ** (float(MUS.get('base_db') or 0) / 20)      # 10 dB per sota de la veu (3 els posa la baixada)
+
+
 def posar(x, at):
     i = int(at * SR)
     n = min(len(x), len(MIX) - i)
@@ -934,6 +969,8 @@ for k, tr in enumerate(TRAMS):
         m0, entra = tr['m0'] + t0 - tr['t0'], 0.02
         if a in I_DROPS or (a == tr['a'] and abs(m0 - tm['drop_s']) < 0.01):
             entra = 0.003
+        if tm.get('base'):
+            entra = 0.25
         if a == tr['a'] and PLANS[a].get('fade') is not None:
             entra = float(PLANS[a]['fade'])
         if m0 < 0:
@@ -942,6 +979,9 @@ for k, tr in enumerate(TRAMS):
         if m0 + t1 - t0 > tm['dur'] + 0.05:
             avis(f"el tema{nom_t} s'acaba abans que el seu tram")
         tros = so[int(m0 * SR):int((m0 + t1 - t0) * SR)].copy()
+        if tm.get('base'):
+            posar(rampa(tros * (NIVELL_BASE / max(1e-4, rms(tros))), entra, 0.6 if b == len(PLANS) else 0.02), t0)
+            continue
         fi_f = max(0, min(len(tros), int((tm['drop_s'] - m0) * SR))) if m0 < tm['drop_s'] - .01 else (0 if tr['drop'] is not None or abs(tr['m0'] - tm['drop_s']) < .01 else len(tros))
         if fi_f > SR // 2:                     # tot el que sona abans del drop es puja fins al mateix nivell
             tros[:fi_f] *= min(2.2, max(1.0, FLUIX / max(1e-4, rms(tros[:fi_f]))))
@@ -1814,9 +1854,22 @@ def acabar(mescla, sortida):
 acabar(f"{WORK}/mix.wav", FINAL)
 info = [f"{TOTAL:.1f} s, {len(PLANS)} plans, {W}x{H}, {os.path.getsize(FINAL) / 1048576:.0f} MB",
         *([f"Narrador {NAR.get('veu') or 'Charon'}: {sum(len(b['so']) for b in BLOCS_VEU) / SR:.0f} s de veu ({US_VEU[0]:.0f} s gravats ara, {PAUSES[0]:.1f} s de pauses tretes)"] if NARRAT else []),
-        *(f"{TEMES[tr['tema']].get('titol') or 'Tema'}: del segon {tr['t0']:.1f} al {tr['t1']:.1f}, {TEMES[tr['tema']]['bpm_s']:g} BPM" +
+        *(f"{TEMES[tr['tema']].get('titol') or (tr['tema'] if TEMES[tr['tema']].get('base') else 'Tema')}: del segon {tr['t0']:.1f} al {tr['t1']:.1f}, {TEMES[tr['tema']]['bpm_s']:g} BPM" +
           (f", drop al {PLANS[tr['drop']]['t0']:.2f} = {mmss(TEMES[tr['tema']]['drop_s'])} del tema (marcat {mmss(TEMES[tr['tema']]['marca'])})"
            if tr['drop'] is not None else f", comenca pel {mmss(tr['m0'])} del tema") for tr in TRAMS)]
+SEGONS = {}                                # quant sona cada canco: TikTok pot silenciar el video si una passa d'1 minut
+for tr in TRAMS:
+    tm = TEMES[tr['tema']]
+    if not tm.get('base'):
+        q = tm.get('titol') or tr['tema']
+        SEGONS[q] = SEGONS.get(q, 0) + sum(p['t1'] - p['t0'] for p in PLANS[tr['a']:tr['b']] if not p.get('negre'))
+if SEGONS:
+    info.append("Segons per canco: " + ', '.join(f"{q} {v:.0f}" for q, v in SEGONS.items()) + f" | total {sum(SEGONS.values()):.0f} de {TOTAL:.0f}")
+for q, v in SEGONS.items():
+    if v > 50:
+        avis(f"DRETS: {q} sona {v:.0f} s. TikTok nomes en deixa 60: escurca-la abans de publicar")
+    elif BASES and v > 20:
+        avis(f"{q} sona {v:.0f} s: l'objectiu es de 8 a 15 per canco")
 print("\nVIDEO FET:", ' | '.join(info))
 for a in AVISOS:
     print(" - AVIS:", a)
