@@ -1,4 +1,4 @@
-# odov_clips.py - v2.5 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.6 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
 # Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops i quines parts sonen fluixes. No fa servir Gemini: no costa res.
@@ -64,7 +64,20 @@ PROJECTES = {'headhunterz': {
                'Neophyte Promo TD Is You Thunderdome 2012 anthem', 'Guerrillas Our Legacy Thunderdome 2017 anthem',
                'Dither To The Death Thunderdome 2019 anthem', 'N-Vitral Enter The Dome Thunderdome 2022 anthem',
                'Nosferatu Tha Playah Move As One Thunderdome 2025 anthem', 'https://www.youtube.com/watch?v=q1ApUfPRj8Q',
-               'https://www.youtube.com/watch?v=c_UEoeV-cno']}}
+               'https://www.youtube.com/watch?v=c_UEoeV-cno']},
+    'elstak': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('luvumore', 'kw7XgtHHWmw', ''), ('luvumore_b', 'laE6qR2F2ds', ''), ('rainbow', 'MolsOCIuYgc', ''), ('rainbow_b', 'Xn92EWsfzFc', ''),
+        ('parkzicht1', '4Ixt8WorQKk', ''), ('rijnmond1', 'GhahZv5tEMs', ''), ('uitgelachen', '7x3Bitc6rSc', '0:00-20:00'),
+        ('biografia', 'gUvIkiXOV2w', ''), ('partypeople', 'FlJdovSD6Xc', '0:00-15:00'), ('historia', 'dHufAVHaF64', '0:00-20:00'), ('interviu13', 'Am7X3VyjCkc', '0:00-10:00'),
+        ('turbo', 'R9Xa_7oV9i4', ''), ('europapa_live', 'IiHFnmI8pxg', ''), ('europapa_afas', 'rUZCJhvysZs', ''),
+        ('dekuip26', 'e29Fl_X58m8', ''), ('defqon25', 'hZGlaW0a8k8', '0:00-20:00'), ('defqon25_public', 'dynk6wncbBg', ''),
+        ('dyen26', 'wCDNsyK7ptM', '0:00-15:00'), ('alldaylong26', 'wKWTBTBKqw4', '0:00-15:00'))],
+    'cerques': ['Feyenoord Inter lichtshow Luv U More De Kuip', 'Feyenoord Ajax 4-2 Luv U More De Kuip 2012', 'Paul Elstak De Kuip Luv U More publiek',
+                'Paul Elstak 1995 TMF happy hardcore', 'Joost Klein Europapa official video', 'De Kuip drone Rotterdam', 'Delft markt drone'],
+    'musica': ['https://www.youtube.com/watch?v=kw7XgtHHWmw', 'https://www.youtube.com/watch?v=MolsOCIuYgc', 'https://www.youtube.com/watch?v=He1G8_O-rQY',
+               'Joost Klein Europapa official audio', 'Paul Elstak The Promised Land', 'Euromasters Alles Naar De Klote', 'Rotterdam Termination Source Poing',
+               'Paul Elstak Scooter Joost Klein Luv U More 2025', 'Paul Elstak Psycho 2026', 'Paul Elstak Right Now 2026']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
