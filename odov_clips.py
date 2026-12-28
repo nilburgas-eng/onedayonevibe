@@ -1,4 +1,4 @@
-# odov_clips.py - v2.4 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.5 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
 # Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops i quines parts sonen fluixes. No fa servir Gemini: no costa res.
@@ -47,7 +47,24 @@ PROJECTES = {'headhunterz': {
                 'Als Alles Duister Is Sefa Jaarbeurs Utrecht 2026', 'Sefa piano live frenchcore', 'Defqon.1 2026 cancelled heat'],
     'musica': ['https://www.youtube.com/watch?v=J-aRN8kjE2k', 'https://www.youtube.com/watch?v=MnH03XLqeRs', 'Sefa One Tribe Defqon.1 2019 Anthem',
                'Sefa Leven Is Lijden', 'Sefa Klaagzang', 'D-Block & S-te-Fan Sefa Symphony Of Life', 'https://www.youtube.com/watch?v=BklJWftca_M',
-               'Sefa Dr. Peacock Journey Through Time']}}
+               'Sefa Dr. Peacock Journey Through Time']},
+    'thunderdome': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('td93_thialf', 'n6L_uBxmZy4', ''), ('td93_recull', 'E9pdUBwufIY', '0:00-30:00'), ('decada', 'MEk8E0qNcvw', '0:00-40:00'),
+        ('tmf96', 'eg1tLhB2f9Q', ''), ('hakken96', 'ZWk0aDKSHqc', ''), ('at5_1997', 'n-dzVML2wdU', ''), ('hakken90', 'alaFZZkHoWA', ''),
+        ('docu_trailer', 'ukM26d7tzHg', ''), ('docu_trailer2', '64bEhadPBAY', ''),
+        ('tattoo_a', 'EJ77Ug6gEgc', ''), ('tattoo_b', 'xQBUU3-RJ0w', ''),
+        ('final12_at5', 'MPqpuULpJNs', ''), ('final12_show', 'XV13C-qWKR4', ''), ('final12_trailer', 'xxyVawoD8zo', ''),
+        ('after17', 'n-TpHGP_YCA', ''), ('after19', 'BGO6tIA_Qg0', ''), ('torna21', '6rHc92w0SX4', ''), ('after22', '9Poq2zhGt4A', ''),
+        ('after23', 'dQp0i7lvUAw', ''), ('after24', '24KuEoo66yU', ''), ('after25', 'aFt575ahiJE', ''),
+        ('order26', 'IGdKa6zArXs', '0:00-10:00'), ('obertura26', 'Q2owIXqwKcw', '0:00-8:00'))],
+    'cerques': ['Thunderdome plane banner Dominator 2016 See you in 2017', 'Dominator 2016 aftermovie', 'Thunderdome 2026 aftermovie',
+                'Thunderdome 1992 Heerenveen', 'Duncan Stutterheim Irfan van Ewijk ID&T 1992 interview', 'Jaarbeurs Utrecht drone'],
+    'musica': ['DJ Dano Welcome To The Thunderdome', 'Bass-D King Matthew The Thunder Anthem 1996', 'DJ Delirium Dance Or Die Thunderdome 1996',
+               'Neophyte Promo TD Is You Thunderdome 2012 anthem', 'Guerrillas Our Legacy Thunderdome 2017 anthem',
+               'Dither To The Death Thunderdome 2019 anthem', 'N-Vitral Enter The Dome Thunderdome 2022 anthem',
+               'Nosferatu Tha Playah Move As One Thunderdome 2025 anthem', 'https://www.youtube.com/watch?v=q1ApUfPRj8Q',
+               'https://www.youtube.com/watch?v=c_UEoeV-cno']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
