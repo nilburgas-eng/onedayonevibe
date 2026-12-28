@@ -553,6 +553,123 @@
      "artista": "Vieze Asbak"
     }
    ]
+  },
+  {
+   "data": "2026-12-28T17:44:03+00:00",
+   "setmana": "Week of December 28, 2026",
+   "genere": "hardstyle",
+   "tracks": [
+    {
+     "pos": 1,
+     "nom": "WHERE HAVE YOU BEEN",
+     "artista": "4444 OF A KIND"
+    },
+    {
+     "pos": 2,
+     "nom": "Losing Gravity",
+     "artista": "Da Tweekaz"
+    },
+    {
+     "pos": 3,
+     "nom": "Ambulance",
+     "artista": "SLVL"
+    },
+    {
+     "pos": 4,
+     "nom": "Love Is Not Enough",
+     "artista": "Project One"
+    },
+    {
+     "pos": 5,
+     "nom": "Linge Culum",
+     "artista": "Serzo"
+    },
+    {
+     "pos": 6,
+     "nom": "Pump The Horn",
+     "artista": "Fraw"
+    },
+    {
+     "pos": 7,
+     "nom": "Promises",
+     "artista": "Avi8"
+    },
+    {
+     "pos": 8,
+     "nom": "Last December",
+     "artista": "Phuture Noize"
+    },
+    {
+     "pos": 9,
+     "nom": "Always Us",
+     "artista": "Noiseshock & Sylence"
+    },
+    {
+     "pos": 10,
+     "nom": "OLDSCHOOL FLOW",
+     "artista": "Warface"
+    },
+    {
+     "pos": 11,
+     "nom": "Linge Culum",
+     "artista": "Serzo, Cryex & D-Charged"
+    },
+    {
+     "pos": 12,
+     "nom": "HARD MUSIC",
+     "artista": "Cardination"
+    },
+    {
+     "pos": 13,
+     "nom": "The Third Tale",
+     "artista": "Mortis"
+    },
+    {
+     "pos": 14,
+     "nom": "Fireman",
+     "artista": "The Straikerz"
+    },
+    {
+     "pos": 15,
+     "nom": "BLOW IT UP (USH Remix)",
+     "artista": "Vieze Asbak"
+    },
+    {
+     "pos": 16,
+     "nom": "Safe For Now",
+     "artista": "Damaxy"
+    },
+    {
+     "pos": 17,
+     "nom": "BLACK_OUT",
+     "artista": "Vasto"
+    },
+    {
+     "pos": 18,
+     "nom": "THE_INFECTION",
+     "artista": "Vasto"
+    },
+    {
+     "pos": 19,
+     "nom": "BREAK_THE_MACHINE",
+     "artista": "Vasto"
+    },
+    {
+     "pos": 20,
+     "nom": "Thunder",
+     "artista": "Unresolved"
+    },
+    {
+     "pos": 21,
+     "nom": "SLEEP LESS",
+     "artista": "Rebelion"
+    },
+    {
+     "pos": 22,
+     "nom": "In The Deep",
+     "artista": "Keltek"
+    }
+   ]
   }
  ]
 }
