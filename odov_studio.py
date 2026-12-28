@@ -13,6 +13,7 @@
 #      {"dur": 3.2, "text": "Una **altra** frase.", "clip": "https://youtu.be/YYYY?t=95"},       <- imatge alternativa
 #      {"dur": 3.2, "text": "...", "foto": "nen.jpg"},                                           <- foto (repo o enllac)
 #      {"diu": "...", "mapa": {"de": ["Barcelona", 41.39, 2.17], "a": ["Amsterdam", 52.37, 4.90]}},   <- ruta animada (latitud, longitud)
+#      {"diu": "...", "pancarta": "25 YEARS OF THUNDERDOME - SEE YOU IN 2017 !"},   <- avioneta animada amb pancarta
 #      {"dur": 0.4, "negre": true},
 #      {"dur": 1.6, "drop": true, "clip": {"t": "0:10", "url": "...", "v": 0.6, "cx": 0.4}}
 #    ]
@@ -246,7 +247,7 @@ for n, p in enumerate(PLANS):
         p['foto'] = p['captura']
     if p.get('mapa') and not all(isinstance(p['mapa'].get(q), list) and len(p['mapa'][q]) == 3 for q in ('de', 'a')):
         fatal(f"pla {n + 1}: el mapa vol  \"de\": [\"Barcelona\", 41.39, 2.17], \"a\": [\"Amsterdam\", 52.37, 4.90]")
-    if not p.get('negre') and not p.get('foto') and not p.get('mapa'):
+    if not p.get('negre') and not p.get('foto') and not p.get('mapa') and not p.get('pancarta'):
         if p.get('clip') in (None, ''):
             fatal(f"el pla {n + 1} no te ni clip ni foto")
         p['clip'] = llegir_clip(p['clip'], CFG.get('font'))
@@ -1519,12 +1520,164 @@ def quadre_mapa(p, a, f, nf):
     return im
 
 
+# ----------------------------------------------------------------------------------------
+#  AVIONETA:  {"diu": "...", "pancarta": "25 YEARS OF THUNDERDOME - SEE YOU IN 2017 !"}
+#  Una avioneta creua el cel damunt del public arrossegant la pancarta. L'ultima part (despres del guio) queda llegible al mig.
+# ----------------------------------------------------------------------------------------
+def preparar_pancarta(p, k):
+    p['imatge'], p['mida'] = np.zeros((16, 9, 3), np.uint8), (W, H)        # es dibuixa al primer fotograma
+    p['cara'], p['cx'], p['cx2'], p['cy'], p['enquadrament'] = None, .5, .5, .5, 'ple'
+
+
+def dibuixar_avio(ample_):
+    """Avioneta d'ala alta mirant a l'esquerra, dibuixada al triple i reduida. Torna BGRA."""
+    e = 3 * ample_ / 400
+    im = np.zeros((int(200 * e), int(400 * e), 4), np.uint8)
+    pt = lambda q: np.round(np.array(q, float) * e * 16).astype(np.int32)
+    pol = lambda q, c: cv2.fillPoly(im, [pt(q)], c + (255,), cv2.LINE_AA, 4)
+    lin = lambda a, b, c, g: cv2.line(im, tuple(int(v) for v in pt(a)), tuple(int(v) for v in pt(b)), c + (255,), max(1, int(g * e)), cv2.LINE_AA, 4)
+    blanc, ombra_, blau, fosc, vidre = (246, 240, 234), (176, 160, 146), BLAU[::-1], (52, 38, 28), (112, 84, 56)
+    pol([(316, 92), (352, 34), (376, 34), (380, 96)], blau)                                  # timo
+    pol([(306, 98), (330, 90), (392, 92), (392, 100), (330, 104)], ombra_)                   # estabilitzador
+    lin((128, 124), (106, 162), ombra_, 6)
+    lin((150, 124), (150, 160), ombra_, 5)
+    lin((344, 108), (354, 124), ombra_, 4)
+    pol([(34, 92), (48, 80), (92, 76), (122, 50), (196, 50), (232, 76), (384, 90), (384, 100), (240, 124), (150, 130), (72, 126), (40, 116)], blanc)
+    pol([(36, 108), (60, 104), (240, 104), (384, 95), (384, 100), (240, 124), (150, 130), (72, 126), (40, 116)], ombra_)
+    pol([(38, 101), (70, 97), (240, 97), (384, 92), (384, 96), (240, 105), (70, 105), (38, 108)], blau)
+    pol([(98, 78), (125, 55), (142, 55), (142, 80)], vidre)
+    pol([(148, 55), (178, 55), (186, 80), (148, 80)], vidre)
+    pol([(184, 56), (196, 56), (222, 80), (193, 80)], vidre)
+    lin((160, 112), (178, 50), ombra_, 4)                                                    # puntal
+    pol([(100, 42), (112, 34), (222, 38), (232, 46), (222, 52), (108, 52)], blanc)           # ala
+    pol([(100, 44), (232, 46), (222, 52), (108, 52)], ombra_)
+    for x, y, r in ((104, 164, 15), (150, 162, 13), (356, 127, 6)):
+        cv2.circle(im, tuple(int(v) for v in pt((x, y))), int(r * e * 16), fosc + (255,), -1, cv2.LINE_AA, 4)
+        cv2.circle(im, tuple(int(v) for v in pt((x, y))), int(r * .4 * e * 16), ombra_ + (255,), -1, cv2.LINE_AA, 4)
+    pol([(24, 96), (36, 88), (36, 112), (24, 104)], fosc)
+    return cv2.resize(im, (ample_, ample_ // 2), interpolation=cv2.INTER_AREA)
+
+
+def dibuixar_pancarta(p):
+    r = np.random.default_rng(7)
+    # cel de capvespre amb nuvols (gran, per poder-lo moure)
+    w = W + 500
+    y = np.linspace(0, 1, H)
+    cel = np.stack([np.interp(y, (0, .32, .62, .78, 1), v) for v in ((44, 92, 176, 196, 60), (24, 54, 112, 132, 34), (12, 28, 62, 92, 20))], 1)
+    n = np.zeros((H // 4, w // 4), np.float32)
+    for m, f in ((5, .5), (10, .28), (22, .14), (46, .08)):
+        n += f * cv2.resize(r.random((m * 3, m), np.float32), (w // 4, H // 4), interpolation=cv2.INTER_CUBIC)
+    n = cv2.GaussianBlur(n, (0, 0), 2)
+    n = np.clip((n - np.percentile(n, 45)) / (np.percentile(n, 98) - np.percentile(n, 45)), 0, 1)
+    n = cv2.resize(n * n * (3 - 2 * n), (w, H), interpolation=cv2.INTER_CUBIC)[..., None] * np.interp(y, (0, .15, .6, .75), (.5, .8, .55, 0))[:, None, None]
+    im = cel[:, None, :] * (1 - n * .55) + np.array([226, 178, 142]) * n * .55
+    im += r.normal(0, 1.2, (H, w, 1))                         # trenca les franges del degradat
+    p['cel'] = np.clip(im, 0, 255).astype(np.uint8)
+    # public: tres files de siluetes amb bracos amunt
+    p['gent'] = []
+    for base, mida, color, dens in ((1395, 30, (112, 70, 34), 34), (1470, 46, (62, 36, 18), 24), (1600, 78, (22, 13, 8), 15)):
+        L = np.zeros((H - 1100, W + 120, 4), np.uint8)
+        c = color + (255,)
+        for x in np.linspace(-20, W + 140, dens) + r.normal(0, mida * .3, dens):
+            h = base - 1100 + r.normal(0, mida * .35)
+            q = lambda a, b: (int((x + a * mida) * 16), int((h + b * mida) * 16))
+            cv2.circle(L, q(0, 0), int(mida * .5 * 16), c, -1, cv2.LINE_AA, 4)
+            cv2.ellipse(L, (int(x), int(h + mida * 1.75)), (int(mida * 1.08), int(mida * 1.15)), 0, 180, 360, c, -1, cv2.LINE_AA)
+            cv2.rectangle(L, (int(x - mida * 1.08), int(h + mida * 1.74)), (int(x + mida * 1.08), H), c, -1)
+            for s in (-1, 1):
+                if r.random() < .42:                           # brac: espatlla, colze, ma
+                    ox, my = s * (1.15 + r.random() * .3), -1.5 - r.random() * .8
+                    g = max(2, int(mida * .34))
+                    cv2.line(L, q(s * .85, 1.15), q(ox, .1), c, g, cv2.LINE_AA, 4)
+                    cv2.line(L, q(ox, .1), q(ox - s * .25, my), c, max(2, int(g * .82)), cv2.LINE_AA, 4)
+                    cv2.circle(L, q(ox - s * .25, my), int(mida * .23 * 16), c, -1, cv2.LINE_AA, 4)
+        cv2.rectangle(L, (0, int(base - 1100 + mida * 2.9)), (W + 120, H), c, -1)
+        p['gent'].append(L)
+    # tira: avio + corda + lletres + manega de la cua
+    text = p['pancarta'].upper()
+    tros = text.split(' - ')[-1]
+    mida = 150
+    while lletra('Titol', mida).getlength(tros) + 7 * len(tros) > 900:
+        mida -= 2
+    fo, h, x = lletra('Titol', mida), 420, 640
+    pos = []
+    for i, ch in enumerate(text):
+        if i == len(text) - len(tros):
+            ini = x
+        pos.append((x, ch))
+        x += fo.getlength(ch) + 7
+    fi = x
+    L = Image.new('RGBA', (int(fi) + 260, h))
+    d = ImageDraw.Draw(L)
+    a0, a1 = h // 2 - int(mida * .40), h // 2 + int(mida * .40)
+    d.line((350, h // 2, 560, h // 2), fill=(214, 226, 240, 255), width=3)
+    d.line((560, h // 2, 625, a0), fill=(214, 226, 240, 255), width=3)
+    d.line((560, h // 2, 625, a1), fill=(214, 226, 240, 255), width=3)
+    d.line((625, a0 - 4, 625, a1 + 4), fill=(214, 226, 240, 255), width=7)
+    for yy in (a0 + 10, h // 2, a1 - 10):                      # cintes que uneixen les lletres
+        d.line((625, yy, fi + 6, yy), fill=(190, 206, 226, 120), width=3)
+    for xx, ch in pos:
+        d.text((xx, h // 2), ch, font=fo, fill=BLANC + (255,), anchor='lm')
+    d.line((fi + 6, a0 - 4, fi + 6, a1 + 4), fill=(214, 226, 240, 255), width=7)
+    d.polygon([(fi + 10, a0), (fi + 150, h // 2 - 34), (fi + 205, h // 2 - 30), (fi + 205, h // 2 + 22), (fi + 150, h // 2 + 30), (fi + 10, a1)], fill=BLAU + (255,))
+    d.polygon([(fi + 62, a0 + 9), (fi + 96, a0 + 17), (fi + 96, a1 - 13), (fi + 62, a1 - 8)], fill=BLANC + (255,))
+    t = np.array(L)[..., [2, 1, 0, 3]]
+    av = dibuixar_avio(360)
+    y0 = h // 2 - 88
+    zona = t[y0:y0 + 180, 0:360]
+    m = av[..., 3:] / 255
+    zona[:] = np.where(av[..., 3:] > 0, np.concatenate([av[..., :3] * m + zona[..., :3] * (1 - m), np.maximum(av[..., 3:], zona[..., 3:])], 2), zona).astype(np.uint8)
+    t[..., :3] = (t[..., :3] * (t[..., 3:] / 255)).astype(np.uint8)        # premultiplicat: vores netes en deformar
+    p['tira'], p['final'] = t, (ini + fi) / 2
+
+
+def barrejar(im, L):
+    """Posa una capa BGRA premultiplicada damunt la imatge."""
+    return cv2.add(cv2.multiply(im, 255 - tres(np.ascontiguousarray(L[..., 3])), scale=1 / 255), np.ascontiguousarray(L[..., :3]))
+
+
+def quadre_pancarta(p, a, f, nf):
+    if 'tira' not in p:
+        dibuixar_pancarta(p)
+    s, u = f / FPS, f / nf
+    dx = 60 + 330 * u                                          # el cel es mou poc: dona profunditat
+    im = p['cel'][:, int(dx):int(dx) + W + 1]
+    im = cv2.warpAffine(im, np.float32([[1, 0, -(dx % 1)], [0, 1, 0]]), (W, H))
+    T, t0 = p['tira'], .70                                      # al 70% del pla ja es llegeix sencera l'ultima part
+    v = min(1.0, u / t0)
+    v = 1.16 * v if v < .7 else 1.16 * .7 + .188 * (1 - ((1 - v) / .3) ** 1.85)     # velocitat constant i frenada suau
+    ini, fi = -430.0, p['final'] - W / 2
+    cam = ini + (fi - ini) * v + 26 * max(0.0, u - t0) / (1 - t0)
+    y0, h = 440, 520
+    X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(h, dtype=np.float32))
+    q = X[0] + cam
+    ona = np.clip((q - 380) / 900, 0, 1) * (15 * np.sin(q / 118 - s * 7.5) + 6 * np.sin(q / 53 - s * 11)) + 5 * np.sin(s * 2.1)
+    pend = -.045 * (X[0] - W / 2)
+    capa_ = cv2.remap(T, X + cam, (Y - h / 2 - ona - pend + T.shape[0] / 2).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+    llum = 1 + .10 * np.clip((q - 600) / 300, 0, 1) * (np.cos(q / 118 - s * 7.5) - 1)          # plecs de la tela
+    capa_[..., :3] = (capa_[..., :3] * llum[None, :, None]).astype(np.uint8)
+    om = cv2.GaussianBlur(cv2.resize(capa_[..., 3], (W // 4, h // 4)), (0, 0), 5)              # ombra suau per separar-la del cel
+    om = cv2.convertScaleAbs(cv2.resize(om, (W, h)), alpha=.5)
+    zona = cv2.multiply(im[y0:y0 + h], 255 - tres(om), scale=1 / 255)
+    im[y0:y0 + h] = barrejar(zona, capa_)
+    px = 23 - cam                                              # helice
+    if -60 < px < W + 60:
+        c = im.copy()
+        cv2.ellipse(c, (int(px), int(y0 + h / 2 + 2 + 5 * np.sin(s * 2.1) - .045 * (px - W / 2))), (6, 46), 0, 0, 360, (236, 226, 214), -1, cv2.LINE_AA)
+        im = cv2.addWeighted(c, .38 + .14 * (f % 2), im, .62 - .14 * (f % 2), 0)
+    for j, L in enumerate(p['gent']):                          # el public salta, cada fila al seu ritme
+        b = abs(np.sin(s * np.pi * 2.6 + j * 1.1)) * (5, 8, 13)[j]
+        M = np.float32([[1, 0, -30 - (6, 14, 28)[j] * u], [0, 1, -b]])
+        im[1100:] = barrejar(im[1100:], cv2.warpAffine(L, M, (W, H - 1100), borderMode=cv2.BORDER_REPLICATE))
+    return cv2.multiply(im, VINYETA, scale=1 / 255)
+
+
 print("Preparant clips...", flush=True)
 for k, p in enumerate(PLANS):
     if p.get('negre'):
         continue
     print(f" - pla {p['n']}", flush=True)
-    (preparar_mapa if p.get('mapa') else preparar_foto if p.get('foto') else preparar_clip)(p, k)
+    (preparar_mapa if p.get('mapa') else preparar_pancarta if p.get('pancarta') else preparar_foto if p.get('foto') else preparar_clip)(p, k)
     if 'mida' not in p:
         continue
     vertical = p['mida'][0] / p['mida'][1] < 0.7
@@ -1534,7 +1687,7 @@ for k, p in enumerate(PLANS):
     amp = max(W / p['mida'][0], (H if p['ple'] else AMPLE_H) / p['mida'][1])
     if amp > 2.2 and p['epoca'] != 'arxiu':
         avis(f"pla {p['n']}: l'original es petit ({p['mida'][0]:.0f}x{p['mida'][1]:.0f}) i es veura tou; busca'l en mes qualitat o posa-hi epoca arxiu")
-bons = [p for p in PLANS if 'mida' in p and not p.get('mapa')]
+bons = [p for p in PLANS if 'mida' in p and not p.get('mapa') and not p.get('pancarta')]
 fluixos = [p['n'] for p in bons if p['epoca'] != 'arxiu' and p.get('original', 9999) <= 640 and p['clip']['url'].startswith('http')]
 if len(fluixos) > max(3, .15 * len(PLANS)) and not CFG.get('permet_baixa'):
     fatal(f"YouTube ha donat {len(fluixos)} plans a 360p i sortiria borros: NO el munto. Els clips bons ja estan guardats; "
@@ -1822,6 +1975,8 @@ def quadre(p, a, f, nf):
         return quadre_captura(p, a, f, nf)
     if p.get('mapa'):
         return quadre_mapa(p, a, f, nf)
+    if p.get('pancarta'):
+        return quadre_pancarta(p, a, f, nf)
     u = f / nf
     z = 1.02 + (0.12 if p.get('drop') else 0.06) * u
     if p['epoca'] == 'present':
