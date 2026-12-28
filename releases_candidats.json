@@ -1,6 +1,6 @@
 {
  "data": "2026-12-28",
- "generat": "2026-12-28T16:53:13+00:00",
+ "generat": "2026-12-28T22:22:15+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
@@ -118,7 +118,7 @@
   "del_dia": 3,
   "despres_filtre": 3,
   "artistes_top100": 138,
-  "temes_chart_propi": 16
+  "temes_chart_propi": 22
  },
  "avisos": []
 }
