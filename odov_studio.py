@@ -484,7 +484,7 @@ def ajustar_drop(marca):
 
 
 def mesurar_bpm(drop, bpm, ample=False):
-    """Afina el BPM (+-3%, o de 145 a 176 si es "auto") amb els bombos dels 16 s de despres del drop."""
+    """Afina el BPM (+-3%, o dins de "ample" = (minim, maxim)) amb els bombos dels 16 s de despres del drop."""
     e, _ = greus(drop - 0.2, drop + 16.0)
     dt = HOP / SR
     if len(e) * dt < 6:
@@ -493,7 +493,7 @@ def mesurar_bpm(drop, bpm, ample=False):
     o = np.zeros_like(e)
     o[k:] = np.maximum(0, e[k:] - e[:-k])
     o = np.convolve(o, np.hanning(15) / np.hanning(15).sum(), 'same')
-    prova, punts = np.arange(145, 176, 0.02) if ample else np.arange(bpm * 0.97, bpm * 1.03, 0.02), []
+    prova, punts = np.arange(ample[0], ample[1], 0.02) if ample else np.arange(bpm * 0.97, bpm * 1.03, 0.02), []
     for q in prova:
         per = 60.0 / q
         cops = np.arange(0, int((len(o) * dt - per) / per)) * per
@@ -532,8 +532,9 @@ for k, (nom, tm) in enumerate(TEMES.items()):
         fatal(f"no s'ha pogut baixar la musica{de}. Prova de renovar cookies.txt al Drive o canvia l'enllac. Motiu: {ERROR_YT[0]}")
     with wave.open(fw, 'rb') as w_:
         TEMA = np.frombuffer(w_.readframes(w_.getnframes()), dtype='<i2').reshape(-1, 2).astype(np.float32) / 32768.0
-    auto_bpm = str(tm.get('bpm') or '').strip().lower() == 'auto'      # "bpm": "auto" -> es mesura entre 145 i 176
-    bpm_dit, dur = 160.0 if auto_bpm else float(tm.get('bpm') or 150), len(TEMA) / SR
+    bp = tm.get('bpm')                      # 160 | "auto" (de 145 a 176) | [150, 215] (frenchcore, uptempo...)
+    auto_bpm = (float(bp[0]), float(bp[1])) if isinstance(bp, list) else (145.0, 176.0) if str(bp or '').strip().lower() == 'auto' else None
+    bpm_dit, dur = (190.0 if auto_bpm[1] > 180 else 160.0) if auto_bpm else float(bp or 150), len(TEMA) / SR
     if str(tm['drop']).strip().lower() == 'auto':
         marca, altres = trobar_drop(dur)
         avis(f"drop trobat sol{de}: {mmss(marca)}" + (f" (altres possibles: {', '.join(mmss(q) for q in altres)})" if altres else '') + ". Escolta'l")
