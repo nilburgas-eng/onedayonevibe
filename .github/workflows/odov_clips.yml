@@ -38,7 +38,7 @@ jobs:
 
       - name: Instal·lar dependencies
         run: |
-          pip install -U yt-dlp requests Pillow numpy google-auth google-api-python-client
+          pip install -U "yt-dlp[default]" requests Pillow numpy google-auth google-api-python-client
           sudo apt-get update
           sudo apt-get install -y --fix-missing ffmpeg
 
