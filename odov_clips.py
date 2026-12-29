@@ -77,7 +77,17 @@ PROJECTES = {'headhunterz': {
                 'Paul Elstak 1995 TMF happy hardcore', 'Joost Klein Europapa official video', 'De Kuip drone Rotterdam', 'Delft markt drone'],
     'musica': ['https://www.youtube.com/watch?v=kw7XgtHHWmw', 'https://www.youtube.com/watch?v=MolsOCIuYgc', 'https://www.youtube.com/watch?v=He1G8_O-rQY',
                'Joost Klein Europapa official audio', 'Paul Elstak The Promised Land', 'Euromasters Alles Naar De Klote', 'Rotterdam Termination Source Poing',
-               'Paul Elstak Scooter Joost Klein Luv U More 2025', 'Paul Elstak Psycho 2026', 'Paul Elstak Right Now 2026']}}
+               'Paul Elstak Scooter Joost Klein Luv U More 2025', 'Paul Elstak Psycho 2026', 'Paul Elstak Right Now 2026']},
+    'hippy': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('totp_feb96', 'A9Xn35HbM2M', ''), ('totp_live', 'Qk9Q7wPibRs', ''), ('totp_hq', 'X6Jk5wp5zBA', ''), ('viva_96', 'Tbv84Q4ec4I', ''))],
+    'cerques': ['Technohead I Wanna Be A Hippy official video', 'Technohead 1995 TMF hippy', 'Technohead live 1995', 'GTO Lee Newman Michael Wells interview',
+                'Greater Than One Michael Wells Lee Newman', 'Tricky Disco official video 1990', 'GTO Pure 1990 video', 'GTO Elevation 1992 video',
+                'Michael Wells Technohead live hippy festival', 'Technohead I Wanna Be A Hippy Thunderdome crowd', 'hakken gabber 1995 party',
+                'London 1985 street footage', 'Royal College of Art London', 'Amsterdam 1995 street footage', 'Vondelpark Amsterdam drone'],
+    'musica': ['Technohead I Wanna Be A Hippy Flamman Abraxas Radio Mix', 'Technohead I Wanna Be A Hippy Original Mix Mokum Records',
+               'Technohead I Wanna Be a Hippy Mokum Classixxx 2024 remaster', 'Tricky Disco Tricky Disco Warp 1990', 'GTO Pure 1990 Go Bang', 'GTO Listen To The Rhythm Flow',
+               'Technohead Headsex', 'Technohead The Passion']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
