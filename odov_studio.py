@@ -43,6 +43,7 @@
 #
 #    "drop": "auto"  -> el motor busca sol el drop gran del tema i t'ho diu als avisos.
 #  BASES (v5): "tema": "base_calma" | "base_tensio" | "base_pujada" -> musica propia sota el narrador, sense etiqueta (els .mp3, a l'arrel).
+#    "tema": "base_silenci" -> cap musica: per a una frase que ha d'anar sola.
 #    La pujada s'acaba just a l'entrada de la canco seguent. "musica": {"base_db": -2} la fa mes fluixa.
 #  NARRADOR (v3): el projecte porta  "narrador": {"veu": "Charon", "estil": "...", "pronuncia": {"Qlimax": "Climax"}, "audicio": [...]}
 #    i cada pla narrat porta  "diu": "el tros de narracio que sona mentre es veu".  No cal "dur": la marca la veu.
@@ -223,7 +224,8 @@ if not PLANS:
 TEMES = {} if NOMES_VEUS else MUS.get('temes') or {'tema': {k: v for k, v in MUS.items() if k not in ('titol', 'any')}}
 BASES = {}                                 # musica propia de la serie: nomes omple forats sota el narrador
 for nom in sorted({str(p.get('tema')) for p in PLANS if str(p.get('tema') or '').startswith('base_')} - set(TEMES)) if not NOMES_VEUS else []:
-    fb = os.path.join(os.path.dirname(os.path.abspath(__file__)), nom + '.mp3')
+    # "base_silenci": la musica s'atura de debo. No te mp3: nomes agafa la durada de base_calma
+    fb = os.path.join(os.path.dirname(os.path.abspath(__file__)), ('base_calma' if nom == 'base_silenci' else nom) + '.mp3')
     if not os.path.exists(fb):
         fatal(f"falta la base {nom}.mp3 a l'arrel del repositori")
     BASES[nom] = TEMES[nom] = {'base': fb, 'bpm': 150}
@@ -1035,6 +1037,8 @@ for k, tr in enumerate(TRAMS):
         if m0 + t1 - t0 > tm['dur'] + 0.05:
             avis(f"el tema{nom_t} s'acaba abans que el seu tram")
         tros = so[int(m0 * SR):int((m0 + t1 - t0) * SR)].copy()
+        if tr['tema'] == 'base_silenci':
+            continue
         if tm.get('base'):
             posar(rampa(tros * (NIVELL_BASE / max(1e-4, rms(tros))), entra, 0.6 if b == len(PLANS) else 0.02), t0)
             continue
@@ -1049,6 +1053,8 @@ for k, tr in enumerate(TRAMS):
             if PLANS[b].get('negre'):
                 d, abans = PLANS[b]['t1'] - PLANS[b]['t0'], b + 1 in I_DROPS
                 posar(cua(so, m0 + t1 - t0, d if abans else max(d, 1.0), 0.35 if abans else 0.5), t1)
+            elif PLANS[b].get('tema') == 'base_silenci':      # s'apaga amb una cua neta, sense eco de DJ
+                posar(cua(so, m0 + t1 - t0, 2.0, 0.3), t1)
             else:                              # canvi de tema: la ressonancia del vell lliga amb l'entrada del nou
                 posar(eco(so, m0 + t1 - t0, tm['pols']), t1)
 nivell = np.sqrt((MIX[:len(MIX) // 4800 * 4800].reshape(-1, 9600) ** 2).mean(axis=1))      # un valor cada 0,1 s
