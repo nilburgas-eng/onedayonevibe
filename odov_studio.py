@@ -14,6 +14,7 @@
 #      {"dur": 3.2, "text": "...", "foto": "nen.jpg"},                                           <- foto (repo o enllac)
 #      {"diu": "...", "mapa": {"de": ["Barcelona", 41.39, 2.17], "a": ["Amsterdam", 52.37, 4.90]}},   <- ruta animada (latitud, longitud)
 #      {"diu": "...", "pancarta": "25 YEARS OF THUNDERDOME - SEE YOU IN 2017 !"},   <- avioneta animada amb pancarta
+#      {"diu": "...", "clip": {...}, "ous": 4},   <- quatre ous s'esclafen contra la camera, damunt del clip
 #      {"dur": 0.4, "negre": true},
 #      {"dur": 1.6, "drop": true, "clip": {"t": "0:10", "url": "...", "v": 0.6, "cx": 0.4}}
 #    ]
@@ -1672,6 +1673,116 @@ def quadre_pancarta(p, a, f, nf):
     return cv2.multiply(im, VINYETA, scale=1 / 255)
 
 
+# ----------------------------------------------------------------------------------------
+#  OUS:  {"diu": "...", "clip": {...}, "ous": 4}      -> uns quants ous volen cap a la camera i s'hi esclafen, damunt del clip
+# ----------------------------------------------------------------------------------------
+def dibuixar_ous(p):
+    r = np.random.default_rng(11 + p['n'])
+    N, S = max(1, min(8, int(p['ous']))), 900
+    # ou sencer, amb volum
+    e = np.zeros((420, 420, 4), np.uint8)
+    y, x = np.mgrid[0:420, 0:420].astype(np.float32)
+    ry = np.where(y < 230, 175, 140)
+    d = ((x - 210) / 128) ** 2 + ((y - 230) / ry) ** 2
+    llum = np.clip(1.06 - .5 * (((x - 160) / 260) ** 2 + ((y - 150) / 300) ** 2), .45, 1.03)[..., None]
+    e[..., :3] = np.clip(np.array([196, 222, 240]) * llum, 0, 255)
+    e[..., 3] = np.clip((1 - d) * 60, 0, 1) * 255
+    p['ou'] = e
+    llocs = [(300, 520), (790, 760), (520, 1010), (820, 380), (230, 900), (600, 640), (900, 1060), (420, 330)]
+    p['taques'] = []
+    for k in range(N):
+        def forma(R, puntes, lluny, fi=.17):
+            t = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+            q = R * (1 + sum(fi / j * np.sin(j * t + r.uniform(0, 6.3)) for j in (2, 3, 5, 7)))
+            for c in r.uniform(0, 2 * np.pi, puntes):
+                a = np.abs((t - c + np.pi) % (2 * np.pi) - np.pi)
+                q += R * r.uniform(.25, lluny) * np.exp(-(a / r.uniform(.05, .13)) ** 2)
+            q = np.minimum(q, 425 + 12 * np.sin(t * 9))
+            return np.stack([S / 2 + q * np.cos(t), S / 2 + q * np.sin(t)], 1)
+        clara, rovell, closca = (np.zeros((S, S), np.uint8) for _ in range(3))
+        cv2.fillPoly(clara, [np.int32(forma(215, 9, .6) * 16)], 255, cv2.LINE_AA, 4)
+        for _ in range(26):
+            a, l = r.uniform(0, 6.3), r.uniform(270, 430)
+            cv2.circle(clara, (int(S / 2 + l * np.cos(a)), int(S / 2 + l * np.sin(a))), int(r.uniform(4, 17)), 255, -1, cv2.LINE_AA)
+        cv2.fillPoly(rovell, [np.int32((forma(98, 5, .6, .3) + r.uniform(-35, 35, 2)) * 16)], 255, cv2.LINE_AA, 4)
+        L = np.zeros((S, S, 4), np.float32)
+        gruix = cv2.GaussianBlur(clara, (0, 0), 16).astype(np.float32) / 255                      # relleu: la vora fa ombra i la carena brilla
+        rel = np.clip((np.roll(gruix, 7, 0) - np.roll(gruix, -7, 0) + np.roll(gruix, 7, 1) - np.roll(gruix, -7, 1)) * 1.5, -1, 1)
+        L[..., :3] = np.clip(np.array([226, 240, 244]) - 95 * np.clip(rel, 0, 1)[..., None] + 40 * np.clip(-rel, 0, 1)[..., None], 0, 255)
+        L[..., 3] = clara * (.50 + .40 * np.clip(np.abs(rel) * 1.6, 0, 1))
+        g2 = cv2.GaussianBlur(rovell, (0, 0), 12).astype(np.float32) / 255
+        re2 = np.clip((np.roll(g2, 6, 0) - np.roll(g2, -6, 0) + np.roll(g2, 6, 1) - np.roll(g2, -6, 1)) * 1.6, -1, 1)
+        col = np.clip(np.array([10, 158, 252]) + np.array([40, 60, 20]) * np.clip(-re2, 0, 1)[..., None] - np.array([5, 70, 60]) * np.clip(re2, 0, 1)[..., None], 0, 255)
+        m = (rovell / 255.)[..., None]
+        L[..., :3], L[..., 3] = L[..., :3] * (1 - m) + col * m, np.maximum(L[..., 3], rovell * .97)
+        for _ in range(9):                                       # trossos de closca
+            a, l, s = r.uniform(0, 6.3), r.uniform(90, 330), r.uniform(18, 46)
+            c = np.array([S / 2 + l * np.cos(a), S / 2 + l * np.sin(a)])
+            q = c + np.stack([np.cos(np.linspace(0, 5.2, 5)), np.sin(np.linspace(0, 5.2, 5))], 1) * s * r.uniform(.5, 1.1, (5, 1))
+            closca[:] = 0
+            cv2.fillPoly(closca, [np.int32(q * 16)], 255, cv2.LINE_AA, 4)
+            m = (closca / 255.)[..., None]
+            L[..., :3], L[..., 3] = L[..., :3] * (1 - m) + np.array([178, 206, 226]) * r.uniform(.82, 1.05) * m, np.maximum(L[..., 3], closca)
+        L[..., :3] = np.clip(L[..., :3], 0, 255) * L[..., 3:] / 255
+        x0, y0 = llocs[k]
+        regalims = [(r.uniform(-120, 120), r.uniform(9, 17), r.uniform(150, 330)) for _ in range(4)]
+        p['taques'].append(dict(im=L.astype(np.uint8), x=x0, y=y0, mida=r.uniform(.74, 1.0), gir=r.uniform(0, 360), de=r.uniform(-260, 260), t=(k + .55) / (N + .35), reg=regalims))
+
+
+def enganxar(im, L, M):
+    """Enganxa una capa premultiplicada, transformada per M, nomes a la zona on cau."""
+    h, w = L.shape[:2]
+    q = np.array([[0, 0, 1], [w, 0, 1], [0, h, 1], [w, h, 1]]) @ np.float64(M).T
+    x0, y0 = np.maximum(np.floor(q.min(0)).astype(int), 0)
+    x1, y1 = np.minimum(np.ceil(q.max(0)).astype(int) + 1, (W, H))
+    if x1 <= x0 or y1 <= y0:
+        return
+    M = np.float64(M).copy()
+    M[:, 2] -= (x0, y0)
+    c = cv2.warpAffine(L, M, (int(x1 - x0), int(y1 - y0)), flags=cv2.INTER_LINEAR)
+    im[y0:y1, x0:x1] = barrejar(np.ascontiguousarray(im[y0:y1, x0:x1]), c)
+
+
+def tirar_ous(p, im, f, nf):
+    if 'taques' not in p:
+        dibuixar_ous(p)
+    im = np.ascontiguousarray(im)
+    vol, cops = 9, [int(t['t'] * nf) for t in p['taques']]
+    for t, c in zip(p['taques'], cops):                          # cop: la camera tremola
+        if 0 <= f - c < 7:
+            a = 20 * (1 - (f - c) / 7)
+            im = cv2.warpAffine(im, np.float32([[1.02, 0, -W * .01 + a * np.sin(f * 2.4)], [0, 1.02, -H * .01 + a * np.cos(f * 3.1)]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+    for t, c in zip(p['taques'], cops):
+        if f >= c:
+            s = f - c
+            z = t['mida'] * (.62 + .38 * min(1, (s + 1) / 3)) * (1 + .03 * min(1, s / 40))
+            cau = 46 * (1 - np.exp(-s / 45))
+            for dx, g, l in t['reg']:                             # regalims que baixen a poc a poc
+                ll = l * (1 - np.exp(-max(0, s - 4) / 38))
+                if ll > 12:
+                    X, Y0 = int(t['x'] + dx), int(t['y'] + 120 * z)
+                    a, b, q0, q1 = max(0, X - 40), min(W, X + 40), Y0, min(H, int(Y0 + ll + cau + 40))
+                    zona = im[q0:q1, a:b]
+                    m = np.zeros(zona.shape[:2], np.uint8)
+                    cv2.line(m, (X - a, 0), (X - a, int(ll + cau)), 150, int(g), cv2.LINE_AA)
+                    cv2.circle(m, (X - a, int(ll + cau)), int(g * .95), 205, -1, cv2.LINE_AA)
+                    zona[:] = cv2.add(cv2.multiply(zona, 255 - tres(m), scale=1 / 255), cv2.multiply(np.full_like(zona, (222, 238, 242)), tres(m), scale=1 / 255))
+            M = cv2.getRotationMatrix2D((450, 450), t['gir'], z)
+            M[:, 2] += (t['x'] - 450, t['y'] + cau - 450)
+            enganxar(im, t['im'], M)
+        elif f >= c - vol:                                       # l'ou ve volant
+            u = (f - (c - vol)) / vol
+            z = .10 + .95 * u ** 2.2
+            M = cv2.getRotationMatrix2D((210, 210), 40 * f, z)
+            X = t['x'] + t['de'] * (1 - u)
+            Y = t['y'] + 420 * (1 - u) - 330 * np.sin(np.pi * u) * (1 - u * .4)
+            M[:, 2] += (X - 210, Y - 210)
+            e = p['ou'].copy()
+            e[..., :3] = (e[..., :3] * (e[..., 3:] / 255)).astype(np.uint8)
+            enganxar(im, cv2.GaussianBlur(e, (0, 0), 3 + 5 * u), M)
+    return im
+
+
 print("Preparant clips...", flush=True)
 for k, p in enumerate(PLANS):
     if p.get('negre'):
@@ -1998,7 +2109,10 @@ def quadre(p, a, f, nf):
         im = cv2.addWeighted(im, SAT[ep], g, 1 - SAT[ep], 0)
     if ep == 'arxiu':
         im = cv2.multiply(im, np.array([.9, 1.0, 1.06, 0]))
-    return cv2.multiply(cv2.LUT(im, LUT[ep]), VINYETA, scale=1 / 255)
+    im = cv2.LUT(im, LUT[ep])
+    if p.get('ous'):
+        im = tirar_ous(p, im, f, nf)
+    return cv2.multiply(im, VINYETA, scale=1 / 255)
 
 
 def amb_gra(a, i, ep):
