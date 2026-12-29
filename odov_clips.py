@@ -87,7 +87,18 @@ PROJECTES = {'headhunterz': {
                 'London 1985 street footage', 'Royal College of Art London', 'Amsterdam 1995 street footage', 'Vondelpark Amsterdam drone'],
     'musica': ['Technohead I Wanna Be A Hippy Flamman Abraxas Radio Mix', 'Technohead I Wanna Be A Hippy Original Mix Mokum Records',
                'Technohead I Wanna Be a Hippy Mokum Classixxx 2024 remaster', 'Tricky Disco Tricky Disco Warp 1990', 'GTO Pure 1990 Go Bang', 'GTO Listen To The Rhythm Flow',
-               'Technohead Headsex', 'Technohead The Passion']}}
+               'Technohead Headsex', 'Technohead The Passion']},
+    'hakken': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('hakke_show_sonar', 'S0vhKyf7ly8', ''), ('hakke_show_short', 'nKEl9Z8DOiQ', ''), ('tmf_thunderdome96', 'eg1tLhB2f9Q', ''),
+        ('tmf_peppermill', 'IGBbbGpADD0', ''), ('gabbertje_clip', 'Qz4HfJHxMk4', ''), ('gabbertje_tmf_awards', 'VzuogpzOkCw', ''),
+        ('oldschool_hakken', 'G4L1pUg8b_k', ''), ('defqon_hakken', '__SvOzydIEw', ''), ('defqon_hakken2', '2B2sRVB23Ac', ''),
+        ('darkraver_doosch', '5W8Qx70je9g', ''))],
+    'cerques': ['Thunderdome 1996 Leeuwarden hakken', 'hakken gabber 1993 1994 party', 'hakken voeten Air Max close up', 'Gabber Eleganza Hakke Show Hangar Bicocca Milano',
+                'Gabber Eleganza Hakke Show Volksbuhne Berlin', 'Gabber Eleganza Alberto Guerrini interview', 'Darkraver 1994 Thunderdome', 'Darkraver interview hakkuh',
+                'Pirelli HangarBicocca Milano drone', 'Den Haag 1993 beelden', 'Masters of Hardcore crowd hakken', 'hakken hardstyle festival crew', 'frenchcore hakken dance'],
+    'musica': ['Ech Heftag De Haag Hakke', 'Gizmo Darkraver De Haag Hakke remix 1994', 'Hakkuhbar Gabbertje Hakkuh Mix', 'Hans Glock Darkraver Gizmo Den Haag Hakkuh 2023',
+               'Rotterdam Termination Source Poing', 'Neophyte Braincracking', 'Dyewitness Observing The Earth', 'Darkraver DJ Vince Thunderground']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
