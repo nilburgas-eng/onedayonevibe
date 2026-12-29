@@ -98,7 +98,18 @@ PROJECTES = {'headhunterz': {
                 'Gabber Eleganza Hakke Show Volksbuhne Berlin', 'Gabber Eleganza Alberto Guerrini interview', 'Darkraver 1994 Thunderdome', 'Darkraver interview hakkuh',
                 'Pirelli HangarBicocca Milano drone', 'Den Haag 1993 beelden', 'Masters of Hardcore crowd hakken', 'hakken hardstyle festival crew', 'frenchcore hakken dance'],
     'musica': ['Ech Heftag De Haag Hakke', 'Gizmo Darkraver De Haag Hakke remix 1994', 'Hakkuhbar Gabbertje Hakkuh Mix', 'Hans Glock Darkraver Gizmo Den Haag Hakkuh 2023',
-               'Rotterdam Termination Source Poing', 'Neophyte Braincracking', 'Dyewitness Observing The Earth', 'Darkraver DJ Vince Thunderground']}}
+               'Rotterdam Termination Source Poing', 'Neophyte Braincracking', 'Dyewitness Observing The Earth', 'Darkraver DJ Vince Thunderground']},
+    'zombie': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('rand_clip_2017', '8ga_tSyiRvQ', ''), ('rand_clip_armada', 'RcT5mrGnYrg', ''), ('qlimax16_a', 'kH_SEIBFTjo', ''), ('qlimax16_b', 'TmhibQ28GKE', ''),
+        ('qlimax16_public', 'LEr-P5GyBZo', ''), ('qlimax16_public2', 'GRdhWNnEqf4', ''), ('defqon17_powerhour', 'fPOenPr7sHc', ''),
+        ('defqon17_powerhour2', 'KwBSIlIQeO8', ''), ('defqon17', '1-qeUM22pm0', ''), ('defqon_au17', 'gy2efmxGulc', ''))],
+    'cerques': ['Ran-D Qlimax 2016 official live set', 'Qlimax 2016 Rise of the Celestials official aftermovie', 'Ran-D studio interview hardstyle', 'Ran-D interview Zombie',
+                'X-Qlusive Ran-D 2017 Zombie opening', 'Ran-D Zombie Tomorrowland crowd', 'Ran-D Zombie gold record gouden plaat', 'The Cranberries Zombie live Astoria London 1994',
+                'The Cranberries live 1995 Dolores ORiordan', 'Dolores ORiordan interview Cranberries 2017', 'The Cranberries Something Else 2017 live', 'GelreDome Arnhem drone',
+                'River of Life Warrington Bridge Street'],
+    'musica': ['Ran-D Zombie extended Roughstate', 'The Cranberries Zombie official audio', 'The Cranberries Zombie acoustic version Something Else 2017', 'Ran-D Living For The Moment',
+               'Ran-D We Rule The Night', 'Coone Rise of the Celestials Qlimax 2016 anthem']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
