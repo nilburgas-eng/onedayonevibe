@@ -7,6 +7,7 @@
 #  CERQUES  separades per ;                  es queda els 2 primers resultats de YouTube de cada una
 #  MUSICA   separats per ;                   enllac o nom del tema
 #  Si es deixa tot buit, fa servir la llista del projecte de sota.
+import urllib.parse
 import os, re, sys, glob, json, math, wave, shutil, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -129,14 +130,16 @@ PROJECTES = {'headhunterz': {
     'musica': []},
     'project': {
     'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
-        ('p1_teaser_2008', 'sJUXs_SvImk', ''), ('p1_qlimax_2008', 'wKa0fqh4Zt0', ''), ('p1_xqlusive_2013', 'Y70YFoon66M', ''), ('p1_qlimax_2016', 'iAdcV9ZQ0ZU', '0:00-14:00'),
-        ('p1_vwab_trailer', '6kBFAHGQEsM', ''), ('p1_vwab_2026', 'Ne6U91eXigg', ''))],
-    'cerques': ['Project One The Documentary Vroeger Was Alles Beter Headhunterz Wildstylez', 'VWAB presents Project One 2026 official aftermovie', 'Project One Headhunterz Wildstylez Defqon.1 2008 Blue live',
-                'Headhunterz Wildstylez studio 2008 Project One making of', 'Qlimax 2016 Project One release crowd intro', 'Project One Fabrik Madrid 2026 Headhunterz Wildstylez',
-                'Musical Madness Project One 27 March 2027', 'Defqon.1 2008 official aftermovie',
-                'Reflections Of The Eternal Ziggo Dome 2018 Project One aftermovie', 'Project One Maximum Force Defqon.1 2018 anthem official video', 'Headhunterz stop performing 2023 Tilburg final show'],
-    'musica': ['Project One Life Beyond Earth Scantraxx', 'Project One The Art of Creation Scantraxx', 'Project One The Story Unfolds Scantraxx', 'Project One Fantasy Or Reality Scantraxx',
-               'Project One Luminosity official audio', 'Project One Resurrection official audio', 'Project One Maximum Force official audio', 'Project One Move With The One official audio']}}
+        ('doc_a', 'CC9ULLIbIS8', '0:00-4:40'), ('doc_b', 'CC9ULLIbIS8', '4:20-9:20'), ('doc_c', 'CC9ULLIbIS8', '9:10-14:10'), ('doc_d', 'CC9ULLIbIS8', '14:00-18:20'),
+        ('upside_video', 'Eh9QMSJLItU', ''), ('resurrection_video', 'Q3XYeaWc1L0', ''), ('p1_defqon_2008_lbe', 'pRZC93h_3Ww', ''), ('p1_defqon_2008_aoc', 'L0uN6WcsMKs', ''),
+        ('p1_defqon_2018', 'Hcm_xEGZhYU', ''), ('p1_qlimax_2008_a', 'wKa0fqh4Zt0', '0:00-6:40'), ('p1_qlimax_2008_b', 'wKa0fqh4Zt0', '6:40-13:10'),
+        ('p1_qlimax_2016', 'iAdcV9ZQ0ZU', ''), ('p1_aftermovie_2026', '0IIjOpc7S2Y', ''), ('p1_vwab_trailer', '6kBFAHGQEsM', ''))],
+    'cerques': ['Qlimax 2016 Project One full set Q-dance', 'Project One EPIK 2026 Headhunterz Wildstylez', 'Q-dance presents Project One 2018 liveset Headhunterz Wildstylez',
+                'Headhunterz vlog From Within Wildstylez Project One 2017', 'Headhunterz Colors official music video Ultra', 'Headhunterz Tomorrowland 2014 mainstage live',
+                'Headhunterz I am going to stop performing 2023 announcement', 'Headhunterz 013 Tilburg last show 2023 aftermovie', 'Wildstylez Timeless podcast Headhunterz Project One album',
+                'Headhunterz Wildstylez interview 2008 Partyflock', 'Headhunterz Wildstylez Art of Creation label announcement 2018', 'Defqon.1 2018 endshow closing Project One official',
+                'hospital corridor cinematic stock footage', 'Project One masks 2026 festival official aftermovie'],
+    'musica': []}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
@@ -195,15 +198,24 @@ def info(url):
 
 
 def buscar(q, n=2):
-    r = yt(['--flat-playlist', '-J', f'ytsearch6:{q}'], 180)
-    try:
-        ee = json.loads(r.stdout).get('entries') or []
-    except (ValueError, AttributeError):
-        avis(f"la cerca '{q}' ha fallat: {r.stderr.strip()[-150:]}")
-        return []
-    ee = [e for e in ee if e and 8 <= (e.get('duration') or 0) <= MAX_DUR]
-    ee.sort(key=lambda e: e['duration'] > 900)         # primer els curts: aftermovies i videoclips, no sets sencers
-    return [(f"https://www.youtube.com/watch?v={e['id']}", e.get('title') or '') for e in ee[:n]]
+    """Un resultat en 4K (filtre de YouTube) i la resta per rellevancia: aixi sempre hi ha una opcio nitida per triar."""
+    def llista(que):
+        r = yt(['--flat-playlist', '--playlist-end', '6', '-J', que], 180)
+        try:
+            ee = json.loads(r.stdout).get('entries') or []
+        except (ValueError, AttributeError):
+            avis(f"la cerca '{q}' ha fallat: {r.stderr.strip()[-150:]}")
+            return []
+        ee = [e for e in ee if e and e.get('id') and 8 <= (e.get('duration') or 0) <= MAX_DUR]
+        ee.sort(key=lambda e: e['duration'] > 900)     # primer els curts: aftermovies i videoclips, no sets sencers
+        return ee
+    normal = llista(f'ytsearch6:{q}')
+    uhd = llista('https://www.youtube.com/results?search_query=' + urllib.parse.quote_plus(q) + '&sp=EgJwAQ%253D%253D')
+    tria = []
+    for e in uhd[:1] + normal + uhd[1:]:
+        if e['id'] not in [x['id'] for x in tria]:
+            tria.append(e)
+    return [(f"https://www.youtube.com/watch?v={e['id']}", e.get('title') or '') for e in tria[:n]]
 
 
 def baixar(url, f, fmt, extra=()):
@@ -254,7 +266,7 @@ def escenes(nom, fitxer, a, b, titol):
     tros = f"{WORK}/{nom}_tros.mp4"
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{a:.2f}', '-t', f'{b - a:.2f}', '-i', fitxer, '-an', '-c:v', 'libx264',
                     '-preset', 'ultrafast', '-crf', '20', tros], check=True)
-    ll = detect(tros, ContentDetector(threshold=24.0, min_scene_len=6))
+    ll = detect(tros, ContentDetector(threshold=16.0, min_scene_len=6))
     seg = lambda x: x.seconds if hasattr(x, 'seconds') else x.get_seconds()
     esc = [(seg(x), seg(y)) for x, y in ll] or [(0.0, b - a)]
     out = []
@@ -276,6 +288,11 @@ def escenes(nom, fitxer, a, b, titol):
             if os.path.exists(f):
                 im.paste(Image.open(f), (px, py))
                 os.remove(f)
+            for q, tt in ((0, x + .08), (1, y - .12)):
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{tt:.2f}', '-i', tros, '-frames:v', '1', '-vf', 'scale=100:56', '-q:v', '3', f])
+                if os.path.exists(f):
+                    im.paste(Image.open(f), (px + q * (CW - 100), py + CH - 56))
+                    os.remove(f)
             s_ = a + x
             t = f"{int(s_ // 60)}:{s_ % 60:04.1f} +{y - x:.1f}" + (f" ({part + 1})" if tot > 6 else '')
             dr.rectangle((px, py, px + 12 + 10 * len(t), py + 23), fill='black')
@@ -360,7 +377,7 @@ def explorar(nom, url, tram):
     if not f:
         avis(f"{nom}: no s'ha pogut baixar ({err})")
         return
-    noms, pas = (escenes if tram or b - a <= 480 else lamines)(nom, f, a, b, d['titol'])
+    noms, pas = (escenes if tram or b - a <= 480 else lamines)(nom, f, a, b, f"[{d['qualitat']}p] {d['titol']}")
     BAIXATS[url] = f                                   # un altre tram del mateix video no el torna a baixar
     if not noms:
         avis(f"{nom}: s'ha baixat pero no se n'ha pogut treure cap fotograma")
