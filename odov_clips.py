@@ -121,12 +121,12 @@ PROJECTES = {'headhunterz': {
     'musica': ['Hardwell Make The World Ours extended', 'Hardwell 4444 OF A KIND RE4SON official audio', 'Hardwell Sound Rush Iris official audio', 'Hardwell Spaceman original mix',
                'Hardwell Spaceman Sub Zero Project remix', 'Hardwell Headhunterz Nothing Can Hold Us Down', 'Hardwell Sub Zero Project Judgement Day']},
     'cyber': {
-    'videos': [],
-    'cerques': ['Cyber hardstyle Defqon.1 2015 live', 'Cyber hardstyle Defqon.1 2016 live set', 'Cyber hardstyle Defqon.1 Australia 2016', 'Cyber hardstyle Reverze 2017', 'Cyber Freaqshow 2016 Freak Out live',
-                'Cyber Dirty Workz hardstyle interview', 'Cyber hardstyle last set December 2018', 'Cyber Melodic Madness 2024 Tilburg comeback', 'Jay Reeve presents Melodic Madness 2024 aftermovie',
-                'Return Of The Returns Cyber Noiseshock Sylence 2026', 'Bern Switzerland drone 4k'],
-    'musica': ['Cyber Sylence Each Other hardstyle', 'Cyber Freak Out Freaqshow 2016 anthem', 'Cyber Everything Is God hardstyle', 'Cyber No Escape Dirty Workz', 'Cyber Different World Dirty Workz 2020',
-               'Cyber We Fall hardstyle 2023', 'Cyber A State Of Peace hardstyle 2024', 'Cyber Into Your Arms hardstyle 2024']}}
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('highway_2025', 'QVioTvw45Zw', ''), ('in_time_2025', 'gti6AaatHpw', ''), ('paranoid_2025', '7GKzn4USUls', ''), ('different_world_2020', 'M0ejezZY1RU', ''),
+        ('a_state_of_peace_2024', 'ljmseVjh7rM', ''), ('freakout_2016', '6JeHhTSWWD0', ''), ('cyber_special_2024', 'vKvRggyAY-A', ''))],
+    'cerques': ['DJ Cyber hardstyle Defqon.1 2017 RED stage', 'Cyber Intents Festival 2016 mainstage hardstyle', 'Cyber Decibel Outdoor 2017 Euphoria hardstyle', 'Cyber Wasted Penguinz The Lights hardstyle live',
+                'DJ Cyber hardstyle Seraja vlog tour Australia', 'Cyber hardstyle Melodic Madness November 2024 live', 'Melodic Madness 2026 We Are The Melody recap', 'Cyber Sylence hardstyle studio'],
+    'musica': []}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
