@@ -12,10 +12,10 @@ on:
         required: false
         type: choice
         options:
-          - 'totes dues'
           - 'nomes amb narrador'
           - 'nomes sense narrador'
-        default: 'totes dues'
+          - 'totes dues'
+        default: 'nomes amb narrador'
       projecte_json:
         description: "Projecte sencer en JSON (l'omple l'app; deixa-ho buit si ho fas a ma)"
         required: false
@@ -46,9 +46,11 @@ jobs:
       - name: Descarregar fonts
         run: |
           mkdir -p ~/fonts
-          wget -q "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-SemiBold.ttf" -O ~/fonts/Montserrat-SemiBold.ttf
+          # si GitHub falla un moment, ho torna a provar en comptes d'aturar-ho tot
+          baixa() { curl -fsSL --retry 8 --retry-delay 5 --retry-all-errors "$1" -o "$2"; }
+          baixa "https://raw.githubusercontent.com/JulietaUla/Montserrat/master/fonts/ttf/Montserrat-SemiBold.ttf" ~/fonts/Montserrat-SemiBold.ttf
           for f in Bold SemiBold ExtraBoldItalic; do
-            wget -q "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-$f.ttf" -O ~/fonts/BarlowCondensed-$f.ttf
+            baixa "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-$f.ttf" ~/fonts/BarlowCondensed-$f.ttf
           done
 
       - name: Descarregar cookies des del Drive
