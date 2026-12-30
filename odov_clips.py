@@ -109,7 +109,17 @@ PROJECTES = {'headhunterz': {
                 'The Cranberries live 1995 Dolores ORiordan', 'Dolores ORiordan interview Cranberries 2017', 'The Cranberries Something Else 2017 live', 'GelreDome Arnhem drone',
                 'River of Life Warrington Bridge Street'],
     'musica': ['Ran-D Zombie extended Roughstate', 'The Cranberries Zombie official audio', 'The Cranberries Zombie acoustic version Something Else 2017', 'Ran-D Living For The Moment',
-               'Ran-D We Rule The Night', 'Coone Rise of the Celestials Qlimax 2016 anthem']}}
+               'Ran-D We Rule The Night', 'Coone Rise of the Celestials Qlimax 2016 anthem']},
+    'hardwell': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('endshow17_oficial', 'u0H_vB6J7lw', ''), ('endshow17_sencer', '5xi4IKvRUy8', ''), ('re4son_clip', 'aTnYehg_JPk', ''),
+        ('re4son_library', 'E1u5xtq3MCY', ''), ('re4son_freedom', 'Mif1B0tfOls', ''))],
+    'cerques': ['Hardwell Fabrik Madrid 150 septiembre 2026', 'Hardwell 150 by Fabrik The Opening 2026 hardstyle', '150 by Fabrik aftermovie 2026', 'Fabrik Madrid 150 hardstyle publico',
+                'Hardwell NAC Breda promotie 2024 hardstyle set', 'NAC Breda huldiging Grote Markt 2024', 'Hardwell Ultra Miami 2026 live', 'Hardwell Tomorrowland 2026 mainstage',
+                'Hardwell DJ Mag number one 2013 2014', 'Hardwell interview hardstyle', 'Hardwell Sound Rush Iris', 'Defqon.1 2025 official aftermovie',
+                'Defqon.1 2027 The Deepening', 'Defqon.1 2025 RED mainstage crowd drone'],
+    'musica': ['Hardwell Make The World Ours extended', 'Hardwell 4444 OF A KIND RE4SON official audio', 'Hardwell Sound Rush Iris official audio', 'Hardwell Spaceman original mix',
+               'Hardwell Spaceman Sub Zero Project remix', 'Hardwell Headhunterz Nothing Can Hold Us Down', 'Hardwell Sub Zero Project Judgement Day']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
