@@ -126,7 +126,17 @@ PROJECTES = {'headhunterz': {
         ('a_state_of_peace_2024', 'ljmseVjh7rM', ''), ('freakout_2016', '6JeHhTSWWD0', ''), ('cyber_special_2024', 'vKvRggyAY-A', ''))],
     'cerques': ['DJ Cyber hardstyle Defqon.1 2017 RED stage', 'Cyber Intents Festival 2016 mainstage hardstyle', 'Cyber Decibel Outdoor 2017 Euphoria hardstyle', 'Cyber Wasted Penguinz The Lights hardstyle live',
                 'DJ Cyber hardstyle Seraja vlog tour Australia', 'Cyber hardstyle Melodic Madness November 2024 live', 'Melodic Madness 2026 We Are The Melody recap', 'Cyber Sylence hardstyle studio'],
-    'musica': []}}
+    'musica': []},
+    'project': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('p1_teaser_2008', 'sJUXs_SvImk', ''), ('p1_qlimax_2008', 'wKa0fqh4Zt0', ''), ('p1_xqlusive_2013', 'Y70YFoon66M', ''), ('p1_qlimax_2016', 'iAdcV9ZQ0ZU', '0:00-14:00'),
+        ('p1_vwab_trailer', '6kBFAHGQEsM', ''), ('p1_vwab_2026', 'Ne6U91eXigg', ''))],
+    'cerques': ['Project One The Documentary Vroeger Was Alles Beter Headhunterz Wildstylez', 'VWAB presents Project One 2026 official aftermovie', 'Project One Headhunterz Wildstylez Defqon.1 2008 Blue live',
+                'Headhunterz Wildstylez studio 2008 Project One making of', 'Qlimax 2016 Project One release crowd intro', 'Project One Fabrik Madrid 2026 Headhunterz Wildstylez',
+                'Musical Madness Project One 27 March 2027', 'Defqon.1 2008 official aftermovie',
+                'Reflections Of The Eternal Ziggo Dome 2018 Project One aftermovie', 'Project One Maximum Force Defqon.1 2018 anthem official video', 'Headhunterz stop performing 2023 Tilburg final show'],
+    'musica': ['Project One Life Beyond Earth Scantraxx', 'Project One The Art of Creation Scantraxx', 'Project One The Story Unfolds Scantraxx', 'Project One Fantasy Or Reality Scantraxx',
+               'Project One Luminosity official audio', 'Project One Resurrection official audio', 'Project One Maximum Force official audio', 'Project One Move With The One official audio']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
@@ -317,7 +327,7 @@ for l in trossos(os.environ.get('VIDEOS')):
     videos.append((p[0], p[1], p[2] if len(p) > 2 else ''))
 cerques, temes = trossos(os.environ.get('CERQUES')), trossos(os.environ.get('MUSICA'))
 if not (videos or cerques or temes):
-    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower()))
+    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower())) or (PROJECTES['project'] if ARTISTA.lower().startswith('project') else None)
     if not pr:
         sys.exit(f"ERROR: no tinc cap llista per a {ARTISTA}. Escriu videos o cerques.")
     videos, cerques, temes = list(pr['videos']), pr['cerques'], pr['musica']
