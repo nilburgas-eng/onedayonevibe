@@ -215,6 +215,8 @@ else:
     CFG = PROVA
 
 PLANS = CFG.get('plans') or []
+if CFG.get('color'):                       # "color": "#FF8A00" = color d'accent d'una altra serie (HARD TALK); sense res, el blau de sempre
+    BLAU = tuple(int(str(CFG['color']).lstrip('#')[k:k + 2], 16) for k in (0, 2, 4))
 MUS = CFG.get('musica') or {}
 NOMES_VEUS = bool(CFG.get('nomes_veus'))   # "nomes_veus": true = nomes l'audicio de veus (studio_veus.mp3), sense musica ni video
 if NOMES_VEUS:
@@ -2238,9 +2240,10 @@ if any(p.get('follow') for p in PLANS):
         while y0 < st.height - 1 and mig[y0:y0 + 6].any():                # salta l'emblema: el logo ja surt a sota
             y0 += 1
         st = st.crop((0, int(y0), st.width, int(np.where(al.any(1))[0][-1]) + 1))
-        st = st.resize((980, round(st.height * 980 / st.width)), Image.LANCZOS)
+        amp = 640 if any(p.get('follow') == 'petit' for p in PLANS) else 980          # "follow": "petit" = el protagonista es la pregunta
+        st = st.resize((amp, round(st.height * amp / st.width)), Image.LANCZOS)
         FOLLOW = Image.new('RGBA', (W, H))
-        FOLLOW.alpha_composite(st, ((W - 980) // 2, 1275 - st.height // 2))
+        FOLLOW.alpha_composite(st, ((W - amp) // 2, 1275 - st.height // 2))
         FOLLOW = np.array(FOLLOW)
         FOLLOW[..., 3][FOLLOW[..., 3] < 24] = 0
     else:
