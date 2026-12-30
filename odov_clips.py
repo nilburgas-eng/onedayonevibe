@@ -114,12 +114,19 @@ PROJECTES = {'headhunterz': {
     'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
         ('endshow17_oficial', 'u0H_vB6J7lw', ''), ('endshow17_sencer', '5xi4IKvRUy8', ''), ('re4son_clip', 'aTnYehg_JPk', ''),
         ('re4son_library', 'E1u5xtq3MCY', ''), ('re4son_freedom', 'Mif1B0tfOls', ''))],
-    'cerques': ['Hardwell Fabrik Madrid 150 septiembre 2026', 'Hardwell 150 by Fabrik The Opening 2026 hardstyle', '150 by Fabrik aftermovie 2026', 'Fabrik Madrid 150 hardstyle publico',
-                'Hardwell NAC Breda promotie 2024 hardstyle set', 'NAC Breda huldiging Grote Markt 2024', 'Hardwell Ultra Miami 2026 live', 'Hardwell Tomorrowland 2026 mainstage',
+    'cerques': ['Hardwell Fabrik Madrid 150 septiembre 2026', 'Hardwell 150 by Fabrik The Opening 2026 hardstyle', '150 by Fabrik aftermovie 2026',
+                'Hardwell NAC Breda promotie 2024 hardstyle set', 'Hardwell Ultra Miami 2026 live',
                 'Hardwell DJ Mag number one 2013 2014', 'Hardwell interview hardstyle', 'Hardwell Sound Rush Iris', 'Defqon.1 2025 official aftermovie',
-                'Defqon.1 2027 The Deepening', 'Defqon.1 2025 RED mainstage crowd drone'],
+                'Defqon.1 2027 The Deepening'],
     'musica': ['Hardwell Make The World Ours extended', 'Hardwell 4444 OF A KIND RE4SON official audio', 'Hardwell Sound Rush Iris official audio', 'Hardwell Spaceman original mix',
-               'Hardwell Spaceman Sub Zero Project remix', 'Hardwell Headhunterz Nothing Can Hold Us Down', 'Hardwell Sub Zero Project Judgement Day']}}
+               'Hardwell Spaceman Sub Zero Project remix', 'Hardwell Headhunterz Nothing Can Hold Us Down', 'Hardwell Sub Zero Project Judgement Day']},
+    'cyber': {
+    'videos': [],
+    'cerques': ['Cyber hardstyle Defqon.1 2015 live', 'Cyber hardstyle Defqon.1 2016 live set', 'Cyber hardstyle Defqon.1 Australia 2016', 'Cyber hardstyle Reverze 2017', 'Cyber Freaqshow 2016 Freak Out live',
+                'Cyber Dirty Workz hardstyle interview', 'Cyber hardstyle last set December 2018', 'Cyber Melodic Madness 2024 Tilburg comeback', 'Jay Reeve presents Melodic Madness 2024 aftermovie',
+                'Return Of The Returns Cyber Noiseshock Sylence 2026', 'Bern Switzerland drone 4k'],
+    'musica': ['Cyber Sylence Each Other hardstyle', 'Cyber Freak Out Freaqshow 2016 anthem', 'Cyber Everything Is God hardstyle', 'Cyber No Escape Dirty Workz', 'Cyber Different World Dirty Workz 2020',
+               'Cyber We Fall hardstyle 2023', 'Cyber A State Of Peace hardstyle 2024', 'Cyber Into Your Arms hardstyle 2024']}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
@@ -154,7 +161,7 @@ def trossos(v):
 
 
 def yt(args, timeout=1500):
-    c = ['yt-dlp', '--js-runtime', 'node', '--remote-components', 'ejs:github', '--no-playlist', '-q', '--no-warnings']
+    c = ['yt-dlp', '--js-runtime', 'node', '--remote-components', 'ejs:github', '--no-playlist', '-q', '--no-warnings', '--sleep-requests', '1']
     if os.path.exists('cookies.txt'):
         c += ['--cookies', 'cookies.txt']
     try:
@@ -365,6 +372,9 @@ def escoltar(t):
 
 
 for feina, args in [(explorar, x) for x in videos] + [(escoltar, (t,)) for t in temes]:
+    if not INDEX and not MUSICA and len(AVISOS) >= 5:  # YouTube ens frena: insistir nomes ho empitjora
+        avis("cinc errors seguits i res baixat: m'aturo aqui")
+        break
     try:
         feina(*args)
     except Exception as e:                             # un video que falla no atura la resta
@@ -383,4 +393,6 @@ if os.environ.get('GITHUB_STEP_SUMMARY'):
         fh.write('\n'.join(md) + '\n')
 print('\n'.join(md))
 if not INDEX and not MUSICA:
+    motiu = ' || '.join(AVISOS[:5])                    # el motiu real surt a la portada de l'execucio
+    print('::error::' + ('YouTube ens frena (massa peticions): torna-ho a provar d\'aqui a unes hores. ' if '429' in motiu or 'rate' in motiu.lower() else '') + motiu, flush=True)
     sys.exit("ERROR: no s'ha pogut baixar res. Segurament cal renovar cookies.txt al Drive.")
