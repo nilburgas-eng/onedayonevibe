@@ -1,46 +1,104 @@
 {
- "data": "2026-12-29",
- "generat": "2026-12-29T19:54:19+00:00",
+ "data": "2026-12-30",
+ "generat": "2026-12-30T14:29:27+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
-   "titol": "BOOM",
+   "titol": "HATE ME!",
    "artistes": [
-    "Outlined"
+    "KNST"
    ],
-   "genere": "Hardstyle",
-   "data": "2026-12-29",
+   "genere": "Rawstyle",
+   "data": "2026-12-30",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/boom-23",
-   "spotify_id": "70H2DwzGZYwNApYvUbBval",
-   "spotify_url": "https://open.spotify.com/track/70H2DwzGZYwNApYvUbBval",
+   "hdrr_url": "https://www.hdrr.info/tracks/hate-me-14",
+   "spotify_id": "0T7EpcZrT428hLB1S8qhcj",
+   "spotify_url": "https://open.spotify.com/track/0T7EpcZrT428hLB1S8qhcj",
    "popularitat_hdrr": 0,
-   "isrc": "QTAJK2647824",
-   "portada": "https://www.hdrr.info/media/img/covers/480/outlined-boom-cover-art-c02d497c.webp"
+   "isrc": "SE62M2694345",
+   "portada": "https://www.hdrr.info/media/img/covers/480/knst-hate-me-cover-art-77667791.webp"
   },
   {
-   "titol": "It's You And Me",
+   "titol": "LOUDER",
    "artistes": [
-    "Simon Gravity"
+    "Required",
+    "Synapze",
+    "Judgement Day"
    ],
-   "genere": "Hardstyle",
-   "data": "2026-12-29",
+   "genere": "Rawstyle",
+   "data": "2026-12-30",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/it-s-you-and-me",
-   "spotify_id": "0WORKEzfmrDgeTSYYBlnzI",
-   "spotify_url": "https://open.spotify.com/track/0WORKEzfmrDgeTSYYBlnzI",
+   "hdrr_url": "https://www.hdrr.info/tracks/louder-36",
+   "spotify_id": "6kYFGN5jeZaCVjmKvKRHaQ",
+   "spotify_url": "https://open.spotify.com/track/6kYFGN5jeZaCVjmKvKRHaQ",
    "popularitat_hdrr": 0,
-   "isrc": "QTAJJ2619943",
-   "portada": "https://www.hdrr.info/media/img/covers/480/simon-gravity-it-s-you-and-me-cover-art-5c27c6da.webp"
+   "isrc": "QTAJN2641564",
+   "portada": "https://www.hdrr.info/media/img/covers/480/required-louder-cover-art-af46ce00.webp"
+  },
+  {
+   "titol": "Never Say Never",
+   "artistes": [
+    "KoNaTix"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-30",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/never-say-never-3",
+   "spotify_id": "3pmvuTgH8v7Lyyg36ckObG",
+   "spotify_url": "https://open.spotify.com/track/3pmvuTgH8v7Lyyg36ckObG",
+   "popularitat_hdrr": 0,
+   "isrc": "DEZC62618312",
+   "portada": "https://www.hdrr.info/media/img/covers/480/konatix-never-say-never-cover-art-cfea4e36.webp"
   }
  ],
  "tots": [
+  {
+   "titol": "LOUDER",
+   "artistes": [
+    "Required",
+    "Synapze",
+    "Judgement Day"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-30",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "6kYFGN5jeZaCVjmKvKRHaQ",
+   "hdrr_url": "https://www.hdrr.info/tracks/louder-36"
+  },
+  {
+   "titol": "HATE ME!",
+   "artistes": [
+    "KNST"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-30",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0T7EpcZrT428hLB1S8qhcj",
+   "hdrr_url": "https://www.hdrr.info/tracks/hate-me-14"
+  },
+  {
+   "titol": "Never Say Never",
+   "artistes": [
+    "KoNaTix"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-30",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "3pmvuTgH8v7Lyyg36ckObG",
+   "hdrr_url": "https://www.hdrr.info/tracks/never-say-never-3"
+  },
   {
    "titol": "It's You And Me",
    "artistes": [
@@ -76,75 +134,14 @@
    "versio": true,
    "spotify_id": "7mtJ1DiGXlu9Bli8vRvT2H",
    "hdrr_url": "https://www.hdrr.info/tracks/again-again-extended-version"
-  },
-  {
-   "titol": "Oh Maria",
-   "artistes": [
-    "Marnage",
-    "Benster"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-28",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5zTgzlrqHCepBo5Di6U3ZK",
-   "hdrr_url": "https://www.hdrr.info/tracks/oh-maria"
-  },
-  {
-   "titol": "ELIMINATION",
-   "artistes": [
-    "Vazooka"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-28",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "1gKyxrVlQb8sns4zMinhQh",
-   "hdrr_url": "https://www.hdrr.info/tracks/elimination-3"
-  },
-  {
-   "titol": "DEAD SIGNAL (THE BLACKOUT)",
-   "artistes": [
-    "Vazooka"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-28",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5m8Yzs4j5PtXYrsfsAOR0x",
-   "hdrr_url": "https://www.hdrr.info/tracks/dead-signal-the-blackout"
-  },
-  {
-   "titol": "Brizzy",
-   "artistes": [
-    "Karpe-DM"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-28",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "68VIqV96bgeSxQaASZu3ey",
-   "hdrr_url": "https://www.hdrr.info/tracks/brizzy"
-  },
-  {
-   "titol": "This Is Love - Slowed",
-   "artistes": [
-    "Vaskan"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-28",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "71vjwkYkKB6JZDMeLzmsmg",
-   "hdrr_url": "https://www.hdrr.info/tracks/this-is-love-slowed"
   }
  ],
  "resta": [],
  "estadistiques": {
   "llegits": 40,
-  "del_dia": 4,
-  "despres_filtre": 2,
-  "artistes_top100": 139,
+  "del_dia": 3,
+  "despres_filtre": 3,
+  "artistes_top100": 138,
   "temes_chart_propi": 22
  },
  "avisos": []
