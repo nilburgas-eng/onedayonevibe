@@ -95,43 +95,68 @@ jobs:
         run: |
           python3 << 'PYEOF'
           import os
+          import time
           import requests
 
           tag = "clips_generat"
-          api = "https://api.github.com/repos/" + os.environ["REPO"] + "/releases"
+          api = os.environ.get("API", "https://api.github.com") + "/repos/" + os.environ["REPO"] + "/releases"
           headers = {
               "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
               "Accept": "application/vnd.github+json"
           }
+          ESPERA = float(os.environ.get("ESPERA", "5"))
 
-          r = requests.get(api + "/tags/" + tag, headers=headers, timeout=60)
+          def demana(metode, url, be=(), **k):
+              """Si GitHub s'encalla, hi torna fins a 6 vegades abans de donar-ho per perdut."""
+              k["headers"] = {**headers, **k.get("headers", {})}
+              motiu = ""
+              for i in range(6):
+                  try:
+                      r = requests.request(metode, url, timeout=300, **k)
+                      if r.ok or r.status_code in be:
+                          return r
+                      motiu = str(r.status_code) + " " + r.text[:200]
+                  except requests.RequestException as e:
+                      motiu = type(e).__name__
+                  print("GitHub no respon be (" + motiu + "), hi torno", flush=True)
+                  time.sleep(ESPERA * 2 ** i)
+              print("::error::GitHub no ha deixat pujar els resultats: " + motiu.replace("\n", " "), flush=True)
+              raise SystemExit(1)
 
+          r = demana("GET", api + "/tags/" + tag, be=(404,))
           if r.status_code == 404:
-              r = requests.post(
-                  api,
-                  headers=headers,
-                  json={"tag_name": tag, "name": "ODOV Clips"},
-                  timeout=60
-              )
-
-          r.raise_for_status()
+              r = demana("POST", api, json={"tag_name": tag, "name": "ODOV Clips"})
           release = r.json()
           upload_url = release["upload_url"].split("{")[0]
 
-          for asset in release.get("assets", []):
-              requests.delete(asset["url"], headers=headers, timeout=60).raise_for_status()
+          def fitxers():
+              tots, pag = [], 1
+              while True:
+                  x = demana("GET", release["url"] + "/assets?per_page=100&page=" + str(pag)).json()
+                  tots += x
+                  if len(x) < 100:
+                      return tots
+                  pag += 1
+
+          for asset in fitxers():
+              demana("DELETE", asset["url"], be=(404,))      # 404: ja no hi era
 
           carpeta = os.path.expanduser("~/output/")
           for nom in sorted(os.listdir(carpeta)):
               tipus = "application/json" if nom.endswith(".json") else "image/jpeg"
               with open(carpeta + nom, "rb") as f:
-                  r = requests.post(
-                      upload_url + "?name=" + nom,
-                      headers={**headers, "Content-Type": tipus},
-                      data=f,
-                      timeout=300
-                  )
-
-              r.raise_for_status()
-              print("Pujat:", nom)
+                  dades = f.read()
+              for volta in range(3):
+                  r = demana("POST", upload_url + "?name=" + nom, be=(422,), headers={"Content-Type": tipus}, data=dades)
+                  if r.status_code != 422:
+                      break
+                  ja = [x for x in fitxers() if x["name"] == nom]
+                  if ja and ja[0].get("state") == "uploaded" and ja[0].get("size") == len(dades):
+                      break                                  # havia arribat sencer encara que GitHub digues que no
+                  for asset in ja:                           # ha quedat a mitges: s'esborra i es torna a pujar
+                      demana("DELETE", asset["url"], be=(404,))
+              else:
+                  print("::error::No s'ha pogut pujar " + nom, flush=True)
+                  raise SystemExit(1)
+              print("Pujat:", nom, flush=True)
           PYEOF
