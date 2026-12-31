@@ -1841,6 +1841,24 @@ def lletra(nom, mida):
     return _f[(nom, mida)]
 
 
+# emojis que es poden posar al text gran (Noto Color Emoji): la lletra del titol no en porta
+EMOJIS = {
+    '🦄': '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',
+    '🤡': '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',
+}
+
+
+def emoji(c, mida):
+    import base64
+    import io
+    im = Image.open(io.BytesIO(base64.b64decode(EMOJIS[c]))).convert('RGBA')
+    return im.resize((int(mida * .82), int(mida * .82)), Image.LANCZOS)
+
+
+def llarg_de(f, t):
+    return f.size * .88 if t in EMOJIS else f.getlength(t)
+
+
 def paraules(linia):
     ws, cur = [], []
     for i, part in enumerate(linia.split('**')):
@@ -1855,7 +1873,7 @@ def paraules(linia):
 
 
 def ample(f, l):
-    return sum(f.getlength(t.replace('~', ' ')) for w in l for t, _ in w) + f.getlength(' ') * (len(l) - 1)
+    return sum(llarg_de(f, t.replace('~', ' ')) for w in l for t, _ in w) + f.getlength(' ') * (len(l) - 1)
 
 
 def partir(ws, n):
@@ -1914,6 +1932,10 @@ def capa(items, gruix=0):
     im = Image.new('RGBA', (W, H))
     d = ImageDraw.Draw(im)
     for t, f, x, y, c, a in items:
+        if t in EMOJIS:
+            e = emoji(t, f.size)
+            im.alpha_composite(e, (int(x), int(y - e.height / 2)))
+            continue
         d.text((x, y), t, font=f, fill=c + (255,), anchor=a, stroke_width=gruix, stroke_fill=c + (255,))
     return ombra(im)
 
@@ -1953,7 +1975,7 @@ def fer_text(p, cy):
                 it = []
                 for t, blau in w:
                     it.append((t, f, x, y + m * salt / 2, BLAU if blau else BLANC, 'lm'))
-                    x += f.getlength(t)
+                    x += llarg_de(f, t)
                 x += f.getlength(' ')
                 items.append((0.06 + 0.06 * k, it))
                 k += 1
