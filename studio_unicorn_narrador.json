@@ -6,7 +6,7 @@
  "etiquetes": "#HardTalk #UnicornOnK #Hardcore #Uptempo #Gabber",
  "fonts": ["Partyflock", "Q-dance", "Guinness World Records", "VICE", "Clashfinder"],
  "narrador": {"veu": "Achird", "estil": "curious and lively, like opening a debate with friends about the scene; neutral, never mocking, confident, natural pauses, connected sentences, never dramatic", "pronuncia": {"Defqon.1": "Defcon One", "BPM": "B P M", "Unicorn On K": "Unicorn on Kay", "Gabber Piet": "Gabber Peet", "DJ": "D J"}, "audicio": [], "pausa_max": 0.75, "velocitat": 1.08},
- "musica": {"temes": {"hz": {"url": "https://www.youtube.com/watch?v=tP4Gc4ZRwoY", "drop": "auto", "bpm": [150, 200], "titol": "Gabber Piet - Hakke & Zage", "reserva": {"url": "https://www.youtube.com/watch?v=P6RvIlREoE0", "drop": "auto"}}, "gu": {"url": "https://www.youtube.com/watch?v=A4NYSCvFeO8", "drop": "0:34.5", "bpm": [170, 240], "titol": "Greazy Unicorn"}, "nf": {"url": "https://www.youtube.com/watch?v=DhNhgxwWVZE", "drop": "1:04.8", "bpm": [170, 240], "titol": "Not For Me"}, "h2": {"url": "https://www.youtube.com/watch?v=tP4Gc4ZRwoY", "drop": "auto", "bpm": [150, 200], "titol": "Gabber Piet - Hakke & Zage", "reserva": {"url": "https://www.youtube.com/watch?v=P6RvIlREoE0", "drop": "auto"}}, "hs": {"url": "https://www.youtube.com/watch?v=9TahpXNJw3Y", "drop": "2:55.3", "bpm": [170, 240], "titol": "Horsestyle"}}},
+ "musica": {"temes": {"hz": {"url": "https://www.youtube.com/watch?v=tP4Gc4ZRwoY", "drop": "auto", "bpm": [150, 200], "titol": "Gabber Piet - Hakke & Zage", "reserva": {"url": "https://www.youtube.com/watch?v=P6RvIlREoE0", "drop": "auto"}}, "gu": {"url": "https://www.youtube.com/watch?v=A4NYSCvFeO8", "drop": "0:34.5", "bpm": [170, 240], "titol": "Greazy Unicorn"}, "h1": {"url": "https://www.youtube.com/watch?v=9TahpXNJw3Y", "drop": "2:55.3", "bpm": [170, 240], "titol": "Horsestyle"}, "h2": {"url": "https://www.youtube.com/watch?v=tP4Gc4ZRwoY", "drop": "auto", "bpm": [150, 200], "titol": "Gabber Piet - Hakke & Zage", "reserva": {"url": "https://www.youtube.com/watch?v=P6RvIlREoE0", "drop": "auto"}}, "sb": {"url": "https://www.youtube.com/watch?v=9VyNBqg-3KA", "drop": "auto", "bpm": [190, 340], "titol": "Speedcore Babe", "reserva": {"url": "https://www.youtube.com/watch?v=DhNhgxwWVZE", "drop": "1:04.8"}}}},
  "plans": [
   {"tema": "hz", "drop": true, "diu": "In **1996,**", "epoca": "arxiu", "clip": {"url": "https://www.youtube.com/watch?v=tz1aZq3axgg", "t": "0:12.2", "cx": 0.46}},
   {"diu": "turning hardcore into a **joke**", "amb_titol": true, "epoca": "arxiu", "clip": {"url": "https://www.youtube.com/watch?v=tz1aZq3axgg", "t": "0:19.1", "cx": 0.46}},
@@ -21,7 +21,7 @@
   {"tema": "base_pujada", "diu": "**Millions** of plays.", "clip": {"url": "https://www.youtube.com/watch?v=tq8lHxXQOsU", "t": "5:58.6", "cx": 0.5}},
   {"diu": "Shows around the **world.**", "lloc": "Grenoble · 2026", "clip": {"url": "https://www.youtube.com/watch?v=Bk6JN6VVVY4", "t": "6:09.0", "cx": 0.5}},
   {"diu": "**Defqon.1.**", "pausa": 0.1, "lloc": "Defqon.1 · 2025", "clip": {"url": "https://www.youtube.com/watch?v=IMlSIpNju_8", "t": "1:35.9", "cx": 0.46}},
-  {"tema": "nf", "drop": true, "dur": 1.6, "lloc": "Defqon.1 · 2025", "clip": {"url": "https://www.youtube.com/watch?v=IMlSIpNju_8", "t": "1:43.9", "cx": 0.46}},
+  {"tema": "h1", "drop": true, "dur": 1.6, "lloc": "Defqon.1 · 2025", "clip": {"url": "https://www.youtube.com/watch?v=IMlSIpNju_8", "t": "1:43.9", "cx": 0.46}},
   {"dur": 1.6, "clip": {"url": "https://www.youtube.com/watch?v=Bk6JN6VVVY4", "t": "5:35.0", "cx": 0.48}},
   {"tema": "base_tensio", "diu": "In **2026,** he releases", "clip": {"url": "https://www.youtube.com/watch?v=tq8lHxXQOsU", "t": "3:55.5", "cx": 0.5}},
   {"diu": "The [1000|one thousand] BPM Track.", "text": "**1000**\nBPM", "mode": "impacte", "pos": "centre", "lletra": 230, "pausa": 0.3, "clip": {"url": "https://www.youtube.com/watch?v=tq8lHxXQOsU", "t": "2:25.0", "cx": 0.5}},
@@ -41,6 +41,6 @@
   {"diu": "when the **show** matters more", "clip": {"url": "https://www.youtube.com/watch?v=Bk6JN6VVVY4", "t": "5:24.5", "cx": 0.5}},
   {"diu": "than the **music?**", "pausa": 0.2, "clip": {"url": "https://www.youtube.com/watch?v=Bk6JN6VVVY4", "t": "4:01.1", "cx": 0.4}},
   {"diu": "**Innovation** or **meme?** You decide.", "pausa": 0.1, "clip": {"url": "https://www.youtube.com/watch?v=tq8lHxXQOsU", "t": "4:52.3", "cx": 0.42}},
-  {"tema": "hs", "drop": true, "dur": 3.8, "text": "🦄 **Innovation**\n🤡 Meme", "mode": "impacte", "lletra": 190, "pos": "centre", "follow": "petit", "enquadrament": "ple", "clip": {"url": "https://www.youtube.com/watch?v=Bk6JN6VVVY4", "t": "2:02.3", "cx": 0.44, "v": 0.8}}
+  {"tema": "sb", "drop": true, "dur": 3.8, "text": "🦄 **Innovation**\n🤡 Meme", "mode": "impacte", "lletra": 190, "pos": "centre", "follow": "petit", "enquadrament": "ple", "clip": {"url": "https://www.youtube.com/watch?v=Bk6JN6VVVY4", "t": "2:02.3", "cx": 0.44, "v": 0.8}}
  ]
 }
