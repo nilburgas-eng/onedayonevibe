@@ -1,4 +1,4 @@
-# odov_clips.py - v2.6 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.7 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
 # Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops i quines parts sonen fluixes. No fa servir Gemini: no costa res.
@@ -128,6 +128,14 @@ PROJECTES = {'headhunterz': {
     'cerques': ['DJ Cyber hardstyle Defqon.1 2017 RED stage', 'Cyber Intents Festival 2016 mainstage hardstyle', 'Cyber Decibel Outdoor 2017 Euphoria hardstyle', 'Cyber Wasted Penguinz The Lights hardstyle live',
                 'DJ Cyber hardstyle Seraja vlog tour Australia', 'Cyber hardstyle Melodic Madness November 2024 live', 'Melodic Madness 2026 We Are The Melody recap', 'Cyber Sylence hardstyle studio'],
     'musica': []},
+    'unicorn': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('greazy_clip', 'A4NYSCvFeO8', ''), ('lucky_clip', 'GYOVd3fpfJs', ''), ('reallyhot_4k', 'GFKjSgGxlVI', ''), ('illusion26', 'Bk6JN6VVVY4', '0:00-8:00'),
+        ('rainbow_live', 'Fy3Hq-uLuV8', '0:00-8:00'), ('gpf_defqon25', 'vmyleB2IaFA', '42:30-46:00'), ('defqon25_obertura', 'IMlSIpNju_8', ''),
+        ('krach26', 'tq8lHxXQOsU', '0:00-8:00'), ('hoh22', 'nG1N6UiWi-4', '0:00-6:00'), ('tomorrowland23', 'dNEeCSw0DX8', ''))],
+    'cerques': ['Unicorn On K ZAAG Maker tutorial kick', 'Gabber Piet Hakke Zage videoclip 1996', 'Unicorn On Ketamine PIPIPIPI live Defqon.1 2024 Yellow', 'Moby Thousand live 1993', 'Gabber Piet 1996 Thunderdome gabbers', 'uptempo hardcore festival crowd 2026'],
+    'musica': ['https://www.youtube.com/watch?v=A4NYSCvFeO8', 'https://www.youtube.com/watch?v=9TahpXNJw3Y', 'https://www.youtube.com/watch?v=DhNhgxwWVZE',
+               'Unicorn On K THE 1000 BPM TRACK', 'Gabber Piet Hakke Zage', 'Moby Thousand original 1993']},
     'project': {
     'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
         ('vlog_a', 'RlrVxYvgnzc', '0:00-6:50'), ('vlog_b', 'RlrVxYvgnzc', '6:50-13:36'),
@@ -338,7 +346,7 @@ for l in trossos(os.environ.get('VIDEOS')):
     videos.append((p[0], p[1], p[2] if len(p) > 2 else ''))
 cerques, temes = trossos(os.environ.get('CERQUES')), trossos(os.environ.get('MUSICA'))
 if not (videos or cerques or temes):
-    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower())) or (PROJECTES['project'] if ARTISTA.lower().startswith('project') else None)
+    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower())) or next((PROJECTES[k] for k in ('project', 'unicorn') if ARTISTA.lower().startswith(k)), None)
     if not pr:
         sys.exit(f"ERROR: no tinc cap llista per a {ARTISTA}. Escriu videos o cerques.")
     videos, cerques, temes = list(pr['videos']), pr['cerques'], pr['musica']
