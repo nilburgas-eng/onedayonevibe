@@ -130,16 +130,10 @@ PROJECTES = {'headhunterz': {
     'musica': []},
     'project': {
     'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
-        ('doc_a', 'CC9ULLIbIS8', '0:00-4:40'), ('doc_b', 'CC9ULLIbIS8', '4:20-9:20'), ('doc_c', 'CC9ULLIbIS8', '9:10-14:10'), ('doc_d', 'CC9ULLIbIS8', '14:00-18:20'),
-        ('upside_video', 'Eh9QMSJLItU', ''), ('resurrection_video', 'Q3XYeaWc1L0', ''), ('p1_defqon_2008_lbe', 'pRZC93h_3Ww', ''), ('p1_defqon_2008_aoc', 'L0uN6WcsMKs', ''),
-        ('p1_defqon_2018', 'Hcm_xEGZhYU', ''), ('p1_qlimax_2008_a', 'wKa0fqh4Zt0', '0:00-6:40'), ('p1_qlimax_2008_b', 'wKa0fqh4Zt0', '6:40-13:10'),
-        ('p1_qlimax_2016', 'iAdcV9ZQ0ZU', ''), ('p1_aftermovie_2026', '0IIjOpc7S2Y', ''), ('p1_vwab_trailer', '6kBFAHGQEsM', ''))],
-    'cerques': ['Qlimax 2016 Project One full set Q-dance', 'Project One EPIK 2026 Headhunterz Wildstylez', 'Q-dance presents Project One 2018 liveset Headhunterz Wildstylez',
-                'Headhunterz vlog From Within Wildstylez Project One 2017', 'Headhunterz Colors official music video Ultra', 'Headhunterz Tomorrowland 2014 mainstage live',
-                'Headhunterz I am going to stop performing 2023 announcement', 'Headhunterz 013 Tilburg last show 2023 aftermovie', 'Wildstylez Timeless podcast Headhunterz Project One album',
-                'Headhunterz Wildstylez interview 2008 Partyflock', 'Headhunterz Wildstylez Art of Creation label announcement 2018', 'Defqon.1 2018 endshow closing Project One official',
-                'hospital corridor cinematic stock footage', 'Project One masks 2026 festival official aftermovie'],
-    'musica': []}}
+        ('vlog_a', 'RlrVxYvgnzc', '0:00-6:50'), ('vlog_b', 'RlrVxYvgnzc', '6:50-13:36'),
+        ('ql16_a', 'R5sQx_UwYnk', '1:20-6:20'), ('ql16_b', 'R5sQx_UwYnk', '26:00-31:00'), ('ql16_c', 'R5sQx_UwYnk', '43:30-49:00'),
+        ('dq18', 'UxOji-xpR1k', '1:00-5:00'), ('tilburg23', 'y0jyN4p8JjM', '0:00-5:00'))],
+    'cerques': [], 'musica': []}}
 
 ARTISTA = (os.environ.get('ARTISTA') or 'Headhunterz').strip()
 OUT, WORK = os.path.expanduser('~/output'), os.path.expanduser('~/clips_tmp')
