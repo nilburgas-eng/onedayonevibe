@@ -1,66 +1,146 @@
 {
- "data": "2026-12-30",
- "generat": "2026-12-30T19:27:22+00:00",
+ "data": "2026-12-31",
+ "generat": "2026-12-31T14:41:41+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
-   "titol": "HATE ME!",
+   "titol": "Astral",
    "artistes": [
-    "KNST"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-30",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/hate-me-14",
-   "spotify_id": "0T7EpcZrT428hLB1S8qhcj",
-   "spotify_url": "https://open.spotify.com/track/0T7EpcZrT428hLB1S8qhcj",
-   "popularitat_hdrr": 0,
-   "isrc": "SE62M2694345",
-   "portada": "https://www.hdrr.info/media/img/covers/480/knst-hate-me-cover-art-77667791.webp"
-  },
-  {
-   "titol": "LOUDER",
-   "artistes": [
-    "Required",
-    "Synapze",
-    "Judgement Day"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-30",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/louder-36",
-   "spotify_id": "6kYFGN5jeZaCVjmKvKRHaQ",
-   "spotify_url": "https://open.spotify.com/track/6kYFGN5jeZaCVjmKvKRHaQ",
-   "popularitat_hdrr": 0,
-   "isrc": "QTAJN2641564",
-   "portada": "https://www.hdrr.info/media/img/covers/480/required-louder-cover-art-af46ce00.webp"
-  },
-  {
-   "titol": "Never Say Never",
-   "artistes": [
-    "KoNaTix"
+    "BAQ"
    ],
    "genere": "Hardstyle",
-   "data": "2026-12-30",
+   "data": "2026-12-31",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/never-say-never-3",
-   "spotify_id": "3pmvuTgH8v7Lyyg36ckObG",
-   "spotify_url": "https://open.spotify.com/track/3pmvuTgH8v7Lyyg36ckObG",
+   "hdrr_url": "https://www.hdrr.info/tracks/astral-6",
+   "spotify_id": "0xh9dG5VS19ONybcoXe9H4",
+   "spotify_url": "https://open.spotify.com/track/0xh9dG5VS19ONybcoXe9H4",
    "popularitat_hdrr": 0,
-   "isrc": "DEZC62618312",
-   "portada": "https://www.hdrr.info/media/img/covers/480/konatix-never-say-never-cover-art-cfea4e36.webp"
+   "isrc": "QTAJP2698706",
+   "portada": "https://www.hdrr.info/media/img/covers/480/baq-astral-cover-art-8bd9249d.webp"
+  },
+  {
+   "titol": "BASS TAKE CONTROL",
+   "artistes": [
+    "K-bron"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-31",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/bass-take-control",
+   "spotify_id": "1hpVltfWLdeEhY5D46UnB8",
+   "spotify_url": "https://open.spotify.com/track/1hpVltfWLdeEhY5D46UnB8",
+   "popularitat_hdrr": 0,
+   "isrc": "QTAJJ2679741",
+   "portada": "https://www.hdrr.info/media/img/covers/480/k-bron-bass-take-control-cover-art-323076aa.webp"
+  },
+  {
+   "titol": "Cap'tain",
+   "artistes": [
+    "Loic D",
+    "The Un4given",
+    "Coly"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-31",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": false,
+   "hdrr_url": "https://www.hdrr.info/tracks/cap-tain",
+   "spotify_id": "2GbGBXjLQ6ZSfjHJj9b1hX",
+   "spotify_url": "https://open.spotify.com/track/2GbGBXjLQ6ZSfjHJj9b1hX",
+   "popularitat_hdrr": 0,
+   "isrc": "GXMDC2604223",
+   "portada": "https://www.hdrr.info/media/img/covers/480/loic-d-cap-tain-cover-art-302c15f4.webp"
+  },
+  {
+   "titol": "MIRAGE",
+   "artistes": [
+    "43"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-31",
+   "punts": 0.0,
+   "motius": [],
+   "versio": false,
+   "comodi": true,
+   "hdrr_url": "https://www.hdrr.info/tracks/mirage-11",
+   "spotify_id": "5YrBXhu514hxTPzUcegnOF",
+   "spotify_url": "https://open.spotify.com/track/5YrBXhu514hxTPzUcegnOF",
+   "popularitat_hdrr": 0,
+   "isrc": "SE62M2668264",
+   "portada": "https://www.hdrr.info/media/img/covers/480/43-mirage-cover-art-b4e04c5e.webp"
   }
  ],
  "tots": [
+  {
+   "titol": "Cap'tain",
+   "artistes": [
+    "Loic D",
+    "The Un4given",
+    "Coly"
+   ],
+   "genere": "Euphoric Hardstyle",
+   "data": "2026-12-31",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2GbGBXjLQ6ZSfjHJj9b1hX",
+   "hdrr_url": "https://www.hdrr.info/tracks/cap-tain"
+  },
+  {
+   "titol": "Astral",
+   "artistes": [
+    "BAQ"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-31",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "0xh9dG5VS19ONybcoXe9H4",
+   "hdrr_url": "https://www.hdrr.info/tracks/astral-6"
+  },
+  {
+   "titol": "Time Will Tell",
+   "artistes": [
+    "Tolite"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-31",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "2HKvTb9nKC0e4GWzEiN2a6",
+   "hdrr_url": "https://www.hdrr.info/tracks/time-will-tell-3"
+  },
+  {
+   "titol": "BASS TAKE CONTROL",
+   "artistes": [
+    "K-bron"
+   ],
+   "genere": "Rawstyle",
+   "data": "2026-12-31",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1hpVltfWLdeEhY5D46UnB8",
+   "hdrr_url": "https://www.hdrr.info/tracks/bass-take-control"
+  },
+  {
+   "titol": "MIRAGE",
+   "artistes": [
+    "43"
+   ],
+   "genere": "Hardstyle",
+   "data": "2026-12-31",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "5YrBXhu514hxTPzUcegnOF",
+   "hdrr_url": "https://www.hdrr.info/tracks/mirage-11"
+  },
   {
    "titol": "LOUDER",
    "artistes": [
@@ -98,50 +178,31 @@
    "versio": false,
    "spotify_id": "3pmvuTgH8v7Lyyg36ckObG",
    "hdrr_url": "https://www.hdrr.info/tracks/never-say-never-3"
-  },
-  {
-   "titol": "It's You And Me",
-   "artistes": [
-    "Simon Gravity"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-29",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0WORKEzfmrDgeTSYYBlnzI",
-   "hdrr_url": "https://www.hdrr.info/tracks/it-s-you-and-me"
-  },
-  {
-   "titol": "BOOM",
-   "artistes": [
-    "Outlined"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-29",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "70H2DwzGZYwNApYvUbBval",
-   "hdrr_url": "https://www.hdrr.info/tracks/boom-23"
-  },
-  {
-   "titol": "Again & Again - Extended Version",
-   "artistes": [
-    "DAAUZD"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "data": "2026-12-29",
-   "punts": -20.0,
-   "versio": true,
-   "spotify_id": "7mtJ1DiGXlu9Bli8vRvT2H",
-   "hdrr_url": "https://www.hdrr.info/tracks/again-again-extended-version"
   }
  ],
- "resta": [],
+ "resta": [
+  {
+   "titol": "MIRAGE",
+   "artistes": [
+    "43"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  },
+  {
+   "titol": "Time Will Tell",
+   "artistes": [
+    "Tolite"
+   ],
+   "genere": "Hardstyle",
+   "punts": 0.0
+  }
+ ],
  "estadistiques": {
   "llegits": 40,
-  "del_dia": 3,
-  "despres_filtre": 3,
-  "artistes_top100": 138,
+  "del_dia": 5,
+  "despres_filtre": 5,
+  "artistes_top100": 139,
   "temes_chart_propi": 22
  },
  "avisos": []
