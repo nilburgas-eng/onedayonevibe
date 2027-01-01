@@ -1,0 +1,735 @@
+/* global_base.js — ODOV Global · base comuna (v1)
+ *
+ * Tot el que comparteixen els formats es fa aquí una sola vegada:
+ * token, quadre d'estat a baix, desat automàtic amb recuperació, còpia de seguretat,
+ * validació de temps (mm:ss i h:mm:ss), omplir des d'una llista, cerca YouTube,
+ * proposta de vídeo/imatge alternatiu (exacte → mateix DJ → festival), generar,
+ * consultar estat, descarregar i esborrar la Release.
+ *
+ * Cada fitxer global_<familia>.js només registra els seus formats amb G.registrar({...}).
+ */
+(function () {
+'use strict';
+
+const REPO = 'nilburgas-eng/onedayonevibe';
+const TRES_DIES = 3 * 24 * 3600 * 1000;
+const G = window.G = {};
+
+let TOKEN = localStorage.getItem('github_token') || '';
+const formats = {};
+const ordre = [];
+let F = null;                              // format actual
+let estat = { cfg: {}, tracks: [] };       // dades del format actual
+let propostes = {};                        // pos -> proposta d'imatge
+let desatsMostrats = [];
+let ultimAutodesat = '';
+const SESSIO = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+
+const ETIQUETES = {
+    exacte:   '🎯 Moment exacte del tema',
+    dj:       '🎤 El DJ en directe',
+    festival: '🎆 Festival / aftermovie'
+};
+
+// ------------------------------------------------------------------ utilitats
+function esc(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+G.esc = esc;
+
+function $(id) { return document.getElementById(id); }
+
+function normNom(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+// Retorna els segons, null si el camp és buit i undefined si el format no és vàlid.
+function parseTimestamp(ts) {
+    if (ts === null || ts === undefined) return null;
+    ts = String(ts).trim();
+    if (ts === '') return null;
+    let m = ts.match(/^(\d{1,3}):([0-5]?\d)$/);
+    if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    m = ts.match(/^(\d{1,2}):([0-5]?\d):([0-5]?\d)$/);
+    if (m) return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10);
+    return undefined;
+}
+G.parseTimestamp = parseTimestamp;
+
+function segonsAStr(s) {
+    if (s === null || s === undefined) return '';
+    s = Math.floor(Number(s));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const seg = s % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+    return `${m}:${String(seg).padStart(2, '0')}`;
+}
+G.segonsAStr = segonsAStr;
+
+function obrirEnllac(url) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+// ------------------------------------------------------------------ quadre d'estat (a baix de la pantalla)
+function ajustarMargeStatus() {
+    const el = $('status');
+    document.body.style.paddingBottom = el.classList.contains('visible') ? (el.offsetHeight + 24) + 'px' : '20px';
+}
+
+function mostrarStatus(text, tipus) {
+    const el = $('status');
+    el.classList.add('visible');
+    $('status-text').innerHTML = `<div class="status-${tipus}">${text}</div>`;
+    ajustarMargeStatus();
+}
+G.mostrarStatus = mostrarStatus;
+
+G.tancarStatus = function () {
+    $('status').classList.remove('visible');
+    ajustarMargeStatus();
+};
+
+// ------------------------------------------------------------------ GitHub
+G.canviarToken = function () {
+    const nou = prompt('Introdueix el nou GitHub Token:');
+    if (nou) {
+        TOKEN = nou;
+        localStorage.setItem('github_token', nou);
+        mostrarStatus('✅ Token actualitzat!', 'ok');
+    }
+};
+
+async function dispararWorkflow(workflow, inputs) {
+    const r = await fetch(
+        `https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/dispatches`,
+        {
+            method: 'POST',
+            headers: { 'Authorization': `token ${TOKEN}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ref: 'main', inputs })
+        }
+    );
+    let detall = '';
+    if (r.status !== 204) {
+        try { detall = (await r.json()).message || ''; } catch (e) {}
+    }
+    return { status: r.status, detall };
+}
+G.dispararWorkflow = dispararWorkflow;
+
+G.veureEstat = async function () {
+    mostrarStatus('⏳ Consultant estat...', 'info');
+    try {
+        const r = await fetch(`https://api.github.com/repos/${REPO}/actions/runs?per_page=5`,
+            { headers: { 'Authorization': `token ${TOKEN}` } });
+        const data = await r.json();
+        const runs = data.workflow_runs;
+        if (!runs || runs.length === 0) { mostrarStatus('❌ No hi ha workflows recents', 'error'); return; }
+        let html = '<b>Últims workflows:</b><br><br>';
+        for (const run of runs) {
+            const icon = run.status === 'completed' ? (run.conclusion === 'success' ? '✅' : '❌') : '⏳';
+            html += `${icon} <b>${esc(run.name)}</b> — ${esc(run.conclusion || run.status)}<br>`;
+            html += `&nbsp;&nbsp;&nbsp;${esc(new Date(run.created_at).toLocaleString())}<br><br>`;
+        }
+        mostrarStatus(html, 'info');
+    } catch (e) {
+        mostrarStatus('❌ No s\'ha pogut consultar: ' + esc(e.message), 'error');
+    }
+};
+
+async function releasePerTag(tag) {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${tag}`,
+        { headers: { 'Authorization': `token ${TOKEN}` } });
+    if (r.status !== 200) return null;
+    return r.json();
+}
+
+G.descarregar = async function (tipus) {
+    const s = F && F.sortida;
+    const nomAsset = s && s[tipus];
+    if (!nomAsset) return;
+    const release = await releasePerTag(s.tag);
+    if (!release) { mostrarStatus('❌ Release no trobat', 'error'); return; }
+    const asset = (release.assets || []).find(a => a.name === nomAsset);
+    if (asset) window.open(asset.browser_download_url, '_blank');
+    else mostrarStatus(tipus === 'portada'
+        ? '❌ Portada no trobada (potser no s\'ha pogut generar)'
+        : '❌ Vídeo final no trobat encara', 'error');
+};
+
+G.esborrarRelease = async function () {
+    if (!F || !F.sortida) return;
+    mostrarStatus('⏳ Esborrant...', 'info');
+    const release = await releasePerTag(F.sortida.tag);
+    if (!release) { mostrarStatus('❌ Release no trobat', 'error'); return; }
+    await fetch(`https://api.github.com/repos/${REPO}/releases/${release.id}`,
+        { method: 'DELETE', headers: { 'Authorization': `token ${TOKEN}` } });
+    await fetch(`https://api.github.com/repos/${REPO}/git/refs/tags/${F.sortida.tag}`,
+        { method: 'DELETE', headers: { 'Authorization': `token ${TOKEN}` } });
+    mostrarStatus('✅ Release esborrat!', 'ok');
+};
+
+// ------------------------------------------------------------------ registre de formats
+G.registrar = function (def) {
+    def.config = def.config || [];
+    def.temes = Object.assign({ titol: 'Els temes', min: 2, inicials: 5, afegir: false, checks: [], pegaEtiqueta: 'Nom - Artista' }, def.temes || {});
+    def.sortida = def.sortida || null;
+    formats[def.id] = def;
+    if (!ordre.includes(def.id)) ordre.push(def.id);
+};
+
+function clau(tipus) { return `global_${tipus}_${F.id}_v1`; }
+
+function cfgPerDefecte() {
+    const cfg = {};
+    F.config.forEach(c => {
+        if (c.valor !== undefined) cfg[c.id] = c.valor;
+        else if (c.tipus === 'select' && c.opcions && c.opcions.length) cfg[c.id] = c.opcions[0][0];
+        else cfg[c.id] = '';
+    });
+    return cfg;
+}
+
+function trackBuit(pos) {
+    return { pos, nom: '', artista: '', timestamp_manual: null, yt_url: null, visual_general: false, buscar_imatge: false };
+}
+
+// ------------------------------------------------------------------ pintar la pàgina del format
+function htmlCfg(c) {
+    const v = estat.cfg[c.id] === undefined ? '' : estat.cfg[c.id];
+    let inp;
+    if (c.tipus === 'select') {
+        inp = `<select id="cfg-${c.id}" onchange="G.canviCfg('${c.id}', this.value)">` +
+            c.opcions.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(v) ? 'selected' : ''}>${esc(o[1])}</option>`).join('') +
+            `</select>`;
+    } else {
+        inp = `<input type="text" id="cfg-${c.id}" placeholder="${esc(c.placeholder || '')}" value="${esc(v)}" oninput="G.canviCfg('${c.id}', this.value)" />`;
+    }
+    return `<label>${esc(c.etiqueta)}</label>${inp}`;
+}
+
+G.canviCfg = function (id, valor) { estat.cfg[id] = valor; };
+
+function render() {
+    const T = F.temes;
+    let h = '';
+    if (F.config.length) {
+        h += `<div class="card"><h2>✏️ Pas 1 — Configuració</h2>${F.config.map(htmlCfg).join('')}</div>`;
+    }
+    h += `<div class="card"><h2>🎵 Pas 2 — ${esc(T.titol)}</h2>
+        <label>📋 O enganxa la llista sencera (una per línia, "${esc(T.pegaEtiqueta)}")</label>
+        <textarea id="llista-paste" rows="5" placeholder="Dragonborn - Headhunterz&#10;The Vandal - Da Tweekaz"></textarea>
+        <button class="btn btn-secondary" onclick="G.omplirDesDeLlista()">📋 Omplir des de la llista</button>
+        <div id="tracks-list"></div>
+        ${T.afegir ? '<button class="btn btn-secondary" onclick="G.afegirTrack()">➕ Afegir tema</button>' : ''}
+    </div>`;
+    if (F.imatges) {
+        h += `<div class="card"><h2>🔎 Pas 3 — Imatges alternatives</h2>
+            <p class="nota">Marca «Buscar imatge» als temes que no tinguin un bon videoclip. El sistema busca, per ordre: un set on sona aquest mateix tema just en aquest tros, el mateix DJ punxant, o un festival/aftermovie, i alinea la imatge amb el drop. Triga uns 10-25 minuts. Quan acabi, carrega les propostes i tria.</p>
+            <button class="btn btn-secondary" onclick="G.buscarImatges()">🔎 Buscar imatges</button>
+            <button class="btn btn-secondary" onclick="G.carregarPropostes()">🔄 Carregar propostes</button>
+            <div class="fila-botons">
+                <button class="btn-mini btn-mini-gris" onclick="G.marcarBuscar(true)">Marcar tots</button>
+                <button class="btn-mini btn-mini-gris" onclick="G.marcarBuscar(false)">Desmarcar tots</button>
+            </div></div>`;
+    }
+    h += `<div class="card"><h2>💾 Còpia de seguretat de les dades</h2>
+        <p class="nota">La pàgina desa sola el que escrius (3 dies). Aquí pots copiar-ho tot o enganxar dades d'abans, també el camp «tracks» d'un workflow de GitHub.</p>
+        <button class="btn btn-secondary" onclick="G.copiarDades()">📋 Copiar les dades</button>
+        <button class="btn btn-secondary" onclick="G.obrirEnganxar()">📥 Carregar dades copiades</button>
+        <div id="enganxar-box" style="display:none;">
+            <textarea id="dades-paste" rows="6" placeholder="Enganxa aquí les dades copiades"></textarea>
+            <button class="btn btn-secondary" onclick="G.importarDades()">✅ Carregar</button>
+        </div></div>`;
+    h += `<button class="btn btn-green" onclick="G.generarVideo()">🎬 Generar vídeo</button>`;
+    h += `<div class="card"><h2>⬇️ Descarregar / Esborrar</h2>
+        <button class="btn btn-secondary" onclick="G.veureEstat()">📊 Consultar estat</button>
+        ${F.sortida && F.sortida.video ? '<button class="btn btn-secondary" onclick="G.descarregar(\'video\')">⬇️ Descarregar vídeo final</button>' : ''}
+        ${F.sortida && F.sortida.portada ? '<button class="btn btn-secondary" onclick="G.descarregar(\'portada\')">🖼️ Descarregar portada</button>' : ''}
+        ${F.sortida ? '<button class="btn btn-danger" onclick="G.esborrarRelease()">🗑️ Esborrar Release</button>' : ''}
+        <button class="btn btn-secondary" onclick="G.canviarToken()">🔑 Canviar token</button></div>`;
+    $('app').innerHTML = h;
+    $('subtitol').textContent = `${F.nom}${F.subtitol ? ' — ' + F.subtitol : ''}`;
+    renderTracks();
+}
+
+function renderTracks() {
+    const cont = $('tracks-list');
+    if (!cont) return;
+    const T = F.temes;
+    const checks = T.checks.slice();
+    if (F.imatges) checks.push({ id: 'buscar_imatge', text: '🔎 Buscar imatge (set, DJ o festival)' });
+    cont.innerHTML = '';
+    estat.tracks.forEach((t, i) => {
+        const div = document.createElement('div');
+        div.className = 'track';
+        div.innerHTML = `
+            <div class="track-head">
+                <span>#${t.pos}</span>
+                <span>
+                    <button class="btn-icona" onclick="G.obrirYoutube(${i})">🎬</button>
+                    ${T.afegir ? `<button class="btn-icona btn-icona-gris" onclick="G.eliminarTrack(${i})">✕</button>` : ''}
+                </span>
+            </div>
+            <div class="track-full"><input type="text" placeholder="Nom cançó" value="${esc(t.nom)}" oninput="G.actualitzar(${i}, 'nom', this.value)" /></div>
+            <div class="track-full"><input type="text" placeholder="Artista" value="${esc(t.artista)}" oninput="G.actualitzar(${i}, 'artista', this.value)" /></div>
+            <div class="track-grid">
+                <input type="text" id="ts-${i}" placeholder="Timestamp (mm:ss, opcional)" value="${esc(t.ts_invalid ? t.ts_text : segonsAStr(t.timestamp_manual))}" oninput="G.actualitzar(${i}, 'ts', this.value, false)" onchange="G.actualitzar(${i}, 'ts', this.value, true)" />
+                <input type="text" placeholder="URL YouTube (opcional)" value="${esc(t.yt_url)}" oninput="G.actualitzar(${i}, 'yt', this.value)" />
+            </div>
+            <div class="ts-hint" id="tsh-${i}"></div>
+            ${checks.map(c => `<div class="check-row"><input type="checkbox" id="ck-${c.id}-${i}" ${t[c.id] ? 'checked' : ''} onchange="G.actualitzar(${i}, '${c.id}', this.checked)" /><label for="ck-${c.id}-${i}">${esc(c.text)}</label></div>`).join('')}
+            ${F.imatges ? `<div id="prop-${i}">${htmlPropostes(i)}</div>` : ''}
+        `;
+        cont.appendChild(div);
+        pintarHintTs(i, true);
+    });
+}
+
+function pintarHintTs(i, final) {
+    const el = $('tsh-' + i);
+    const inp = $('ts-' + i);
+    if (!el || !inp) return;
+    const t = estat.tracks[i];
+    if (t.ts_invalid) {
+        el.textContent = final ? '⚠️ Format no vàlid: escriu mm:ss, per exemple 1:25. Si el deixes així, no es farà servir.' : '';
+        el.className = 'ts-hint ts-hint-bad';
+        inp.classList.toggle('ts-bad', !!final);
+    } else if (t.timestamp_manual !== null && t.timestamp_manual !== undefined) {
+        el.textContent = `✓ Començarà al segon ${t.timestamp_manual} (${segonsAStr(t.timestamp_manual)})`;
+        el.className = 'ts-hint ts-hint-ok';
+        inp.classList.remove('ts-bad');
+    } else {
+        el.textContent = '';
+        el.className = 'ts-hint';
+        inp.classList.remove('ts-bad');
+    }
+}
+
+G.actualitzar = function (i, camp, valor, final) {
+    const t = estat.tracks[i];
+    if (camp === 'ts') {
+        const p = parseTimestamp(valor);
+        if (p === undefined) { t.ts_invalid = true; t.ts_text = valor; t.timestamp_manual = null; }
+        else { t.ts_invalid = false; t.ts_text = ''; t.timestamp_manual = p; }
+        pintarHintTs(i, final !== false);
+    }
+    else if (camp === 'nom') t.nom = valor.trim();
+    else if (camp === 'artista') t.artista = valor.trim();
+    else if (camp === 'yt') t.yt_url = valor.trim() || null;
+    else t[camp] = valor;
+};
+
+G.obrirYoutube = function (i) {
+    const t = estat.tracks[i];
+    obrirEnllac(t.yt_url
+        ? t.yt_url
+        : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${t.artista} ${t.nom} official video`)}`);
+};
+
+G.afegirTrack = function () {
+    estat.tracks.push(trackBuit(estat.tracks.length + 1));
+    renderTracks();
+};
+
+G.eliminarTrack = function (i) {
+    estat.tracks.splice(i, 1);
+    estat.tracks.forEach((t, k) => { t.pos = k + 1; });
+    renderTracks();
+};
+
+G.omplirDesDeLlista = function () {
+    const raw = $('llista-paste').value;
+    const linies = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (linies.length === 0) { mostrarStatus('❌ La llista és buida', 'error'); return; }
+    let comptador = 0;
+    linies.forEach((linia, i) => {
+        const neta = linia.replace(/^\s*\d+\s*[\.\)\:]\s*/, '').trim();
+        let nom = neta, artista = '';
+        const idx = neta.indexOf(' - ');
+        if (idx !== -1) { nom = neta.slice(0, idx).trim(); artista = neta.slice(idx + 3).trim(); }
+        if (!nom) return;
+        if (estat.tracks[i]) {
+            estat.tracks[i].nom = nom;
+            estat.tracks[i].artista = artista;
+        } else {
+            const t = trackBuit(estat.tracks.length + 1);
+            t.nom = nom; t.artista = artista;
+            estat.tracks.push(t);
+        }
+        comptador++;
+    });
+    renderTracks();
+    mostrarStatus(`✅ ${comptador} temes omplerts des de la llista.`, 'ok');
+};
+
+// ------------------------------------------------------------------ generar
+function netejarTracks() {
+    return estat.tracks.map(t => {
+        const o = { pos: t.pos, nom: t.nom, artista: t.artista };
+        if (t.timestamp_manual !== null && t.timestamp_manual !== undefined) o.timestamp_manual = t.timestamp_manual;
+        if (t.yt_url) o.yt_url = t.yt_url;
+        if (t.visual_general) o.visual_general = true;
+        if (t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined) {
+            o.visual_url = t.visual_url; o.visual_inici = t.visual_inici; o.visual_tipus = t.visual_tipus || 'cerca';
+        }
+        return o;
+    });
+}
+
+G.generarVideo = async function () {
+    const valids = estat.tracks.filter(t => t.nom && t.nom.trim());
+    if (valids.length < F.temes.min) {
+        mostrarStatus(`❌ Omple com a mínim ${F.temes.min} temes (nom i artista)`, 'error');
+        return;
+    }
+    const dolents = estat.tracks.filter(t => t.ts_invalid && t.nom && t.nom.trim());
+    if (dolents.length) {
+        mostrarStatus('❌ El temps d\'aquests temes no té un format vàlid: ' +
+            dolents.map(t => '#' + t.pos + ' (' + esc(t.ts_text) + ')').join(', ') +
+            '. Escriu-lo com mm:ss, per exemple 1:25, o buida el camp.', 'error');
+        return;
+    }
+    const tracks = netejarTracks();
+    const entrades = F.entrades
+        ? F.entrades(Object.assign({}, estat.cfg), tracks)
+        : Object.assign({}, estat.cfg, { tracks: JSON.stringify(tracks) });
+    mostrarStatus('⏳ Generant vídeo...', 'info');
+    const res = await dispararWorkflow(F.workflow, entrades);
+    if (res.status === 204) {
+        mostrarStatus('✅ Generació iniciada!<br>⏳ Tarda uns minuts. Després "Descarregar vídeo final".', 'ok');
+    } else {
+        mostrarStatus(`❌ Error ${res.status}: ${esc(res.detall)}`, 'error');
+    }
+};
+
+// ------------------------------------------------------------------ imatges alternatives
+function opcioValida(o) {
+    return o && typeof o.url === 'string' && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(o.url) &&
+        isFinite(Number(o.inici)) && ETIQUETES[o.tipus];
+}
+
+function htmlPropostes(i) {
+    const t = estat.tracks[i];
+    if (!t) return '';
+    let h = '';
+    if (t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined) {
+        h += `<div class="triada-linia">✅ Imatge triada: ${esc(ETIQUETES[t.visual_tipus] || 'cerca')} · minut ${esc(segonsAStr(t.visual_inici))}` +
+             `${t.visual_titol ? ' · ' + esc(String(t.visual_titol).slice(0, 60)) : ''} ` +
+             `<button class="btn-mini btn-mini-gris" onclick="G.treureImatge(${i})">Treure</button></div>`;
+    }
+    const p = propostes[t.pos];
+    if (!p || normNom(p.nom) !== normNom(t.nom) || normNom(p.artista) !== normNom(t.artista)) return h;
+    const opcions = (p.opcions || []).filter(opcioValida);
+    if (!opcions.length) {
+        return h + `<div class="prop-buit">Cap proposta per a aquest tema${(p.avisos || []).length ? ': ' + esc(p.avisos[0]) : ''}. Pots posar un link general o una URL a mà.</div>`;
+    }
+    h += `<div class="prop-cap">Propostes d'imatge</div>`;
+    opcions.forEach((o, k) => {
+        const triada = t.visual_url === o.url && Number(t.visual_inici) === Number(o.inici);
+        const mini = (typeof o.miniatura === 'string' && o.miniatura.startsWith('data:image/jpeg;base64,')) ? o.miniatura : '';
+        h += `<div class="opc ${triada ? 'triada' : ''}">` +
+             `${mini ? `<img src="${mini}" alt="" />` : '<img alt="" />'}` +
+             `<div class="opc-info">` +
+             `<div class="opc-tipus ${esc(o.confianca || '')}">${esc(ETIQUETES[o.tipus])} · ${esc(o.confianca || '')}</div>` +
+             `<div class="opc-titol">${esc(o.titol || '')}</div>` +
+             `<div class="opc-nota">${esc(o.nota || '')}</div>` +
+             `<div class="fila-botons"><button class="btn-mini" onclick="G.triarImatge(${i}, ${k})">${triada ? '✔ Triada' : 'Triar'}</button>` +
+             `<button class="btn-mini btn-mini-gris" onclick="G.veureImatge(${i}, ${k})">▶ Veure</button></div>` +
+             `</div></div>`;
+    });
+    return h;
+}
+
+function opcionsDe(i) {
+    const t = estat.tracks[i];
+    const p = t && propostes[t.pos];
+    return p ? (p.opcions || []).filter(opcioValida) : [];
+}
+
+G.triarImatge = function (i, k) {
+    const o = opcionsDe(i)[k];
+    if (!o) return;
+    const t = estat.tracks[i];
+    t.visual_url = o.url;
+    t.visual_inici = Number(o.inici);
+    t.visual_tipus = o.tipus;
+    t.visual_titol = o.titol || '';
+    t.visual_general = false;
+    renderTracks();
+    mostrarStatus(`✅ Imatge triada per al #${t.pos}: ${esc(ETIQUETES[o.tipus])}.`, 'ok');
+};
+
+G.treureImatge = function (i) {
+    const t = estat.tracks[i];
+    delete t.visual_url; delete t.visual_inici; delete t.visual_tipus; delete t.visual_titol;
+    renderTracks();
+};
+
+G.veureImatge = function (i, k) {
+    const o = opcionsDe(i)[k];
+    if (!o) return;
+    obrirEnllac(`${o.url}&t=${Math.max(0, Math.floor(Number(o.inici)))}s`);
+};
+
+G.marcarBuscar = function (v) {
+    estat.tracks.forEach(t => { t.buscar_imatge = !!v; });
+    renderTracks();
+};
+
+G.buscarImatges = async function () {
+    const sel = estat.tracks.filter(t => t.buscar_imatge && t.nom && t.nom.trim() && t.artista && t.artista.trim());
+    if (!sel.length) {
+        mostrarStatus('❌ Marca «🔎 Buscar imatge» en algun tema (amb nom i artista)', 'error');
+        return;
+    }
+    const dolents = sel.filter(t => t.ts_invalid);
+    if (dolents.length) {
+        mostrarStatus('❌ Corregeix el temps d\'aquests temes abans de buscar: ' + dolents.map(t => '#' + t.pos).join(', '), 'error');
+        return;
+    }
+    const carrega = sel.map(t => {
+        const o = { pos: t.pos, nom: t.nom, artista: t.artista };
+        if (t.timestamp_manual !== null && t.timestamp_manual !== undefined) o.timestamp_manual = t.timestamp_manual;
+        if (t.yt_url) o.yt_url = t.yt_url;
+        return o;
+    });
+    mostrarStatus('⏳ Iniciant la cerca d\'imatges...', 'info');
+    const entrades = F.imatges.entrades
+        ? F.imatges.entrades(Object.assign({}, estat.cfg), carrega)
+        : { genere: estat.cfg.genere || '', tracks: JSON.stringify(carrega) };
+    const res = await dispararWorkflow(F.imatges.workflow, entrades);
+    if (res.status === 204) {
+        try { localStorage.setItem(clau('cerca'), JSON.stringify({ ts: Date.now(), pos: carrega.map(x => x.pos) })); } catch (e) {}
+        mostrarStatus(`✅ Cerca iniciada per a ${carrega.length} temes.<br>⏳ Triga uns 10-25 min. Pots tancar la pàgina: les dades queden desades. Quan acabi (mira «Consultar estat»), toca «Carregar propostes».`, 'ok');
+    } else {
+        mostrarStatus(`❌ Error ${res.status}: ${esc(res.detall)}`, 'error');
+    }
+};
+
+G.carregarPropostes = async function () {
+    mostrarStatus('⏳ Carregant propostes...', 'info');
+    try {
+        const r = await fetch(
+            `https://api.github.com/repos/${REPO}/contents/${F.imatges.json}?t=${Date.now()}`,
+            { headers: { 'Authorization': `token ${TOKEN}`, 'Accept': 'application/vnd.github.v3.raw' } }
+        );
+        if (r.status !== 200) { mostrarStatus('❌ Encara no hi ha propostes. Espera que acabi la cerca.', 'error'); return; }
+        const data = await r.json();
+        let cerca = null;
+        try { cerca = JSON.parse(localStorage.getItem(clau('cerca'))); } catch (e) {}
+        const generat = Date.parse(data.generat || '');
+        if (cerca && isFinite(generat) && generat < cerca.ts - 120000) {
+            mostrarStatus('⏳ Aquestes propostes són d\'una cerca anterior: la nova encara no ha acabat. Mira «Consultar estat» i torna-ho a provar.', 'info');
+            return;
+        }
+        let n = 0, opcionsTotal = 0;
+        const descartats = [];
+        (data.temes || []).forEach(x => {
+            const t = estat.tracks.find(y => y.pos === x.pos);
+            if (!t || normNom(t.nom) !== normNom(x.nom) || normNom(t.artista) !== normNom(x.artista)) {
+                descartats.push('#' + x.pos);
+                return;
+            }
+            propostes[x.pos] = { nom: x.nom, artista: x.artista, opcions: x.opcions || [], avisos: x.avisos || [] };
+            n++; opcionsTotal += (x.opcions || []).filter(opcioValida).length;
+        });
+        desarPropostes();
+        renderTracks();
+        let msg = `✅ ${opcionsTotal} propostes per a ${n} temes. Mira-les i tria la que vulguis.`;
+        if (descartats.length) msg += `<br>⚠️ He ignorat ${descartats.join(', ')}: el nom o l'artista ha canviat des de la cerca.`;
+        if ((data.avisos || []).length) msg += `<br>⚠️ ${esc(data.avisos[0])}`;
+        mostrarStatus(msg, descartats.length ? 'info' : 'ok');
+    } catch (e) {
+        mostrarStatus('❌ Error carregant: ' + esc(e.message), 'error');
+    }
+};
+
+function desarPropostes() {
+    try { localStorage.setItem(clau('propostes'), JSON.stringify({ ts: Date.now(), propostes })); } catch (e) { /* massa gran */ }
+}
+
+function llegirPropostesDesades() {
+    propostes = {};
+    try {
+        const d = JSON.parse(localStorage.getItem(clau('propostes')));
+        if (d && d.propostes && (Date.now() - d.ts) < TRES_DIES) propostes = d.propostes;
+    } catch (e) {}
+}
+
+// ------------------------------------------------------------------ desat automàtic (3 versions, 3 dies)
+function trackOmplert(t) {
+    return !!(t && ((t.nom && t.nom.trim()) || (t.artista && t.artista.trim()) ||
+        (t.timestamp_manual !== null && t.timestamp_manual !== undefined) || t.ts_text || t.yt_url));
+}
+
+function llegirDesats() {
+    try {
+        const a = JSON.parse(localStorage.getItem(clau('autodesat')));
+        return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+}
+
+function desarAra() {
+    try {
+        if (!F || !estat.tracks.some(trackOmplert)) return;      // mai no es trepitja el desat amb una pàgina buida
+        const cos = JSON.stringify(estat);
+        if (cos === ultimAutodesat) return;
+        const arr = llegirDesats();
+        const entrada = { ts: Date.now(), sessio: SESSIO, estat: JSON.parse(cos) };
+        if (arr.length && arr[0].sessio === SESSIO) arr[0] = entrada; else arr.unshift(entrada);
+        localStorage.setItem(clau('autodesat'), JSON.stringify(arr.slice(0, 3)));
+        ultimAutodesat = cos;
+    } catch (e) { /* sense espai o sense permís */ }
+}
+setInterval(desarAra, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') desarAra(); });
+window.addEventListener('pagehide', desarAra);
+
+function mostrarAutodesat() {
+    try {
+        if (estat.tracks.some(trackOmplert)) return;
+        desatsMostrats = llegirDesats().filter(d => d && d.estat && Array.isArray(d.estat.tracks) &&
+            (Date.now() - d.ts) < TRES_DIES && d.estat.tracks.some(trackOmplert));
+        if (!desatsMostrats.length) return;
+        const files = desatsMostrats.map((d, i) => {
+            const min = Math.round((Date.now() - d.ts) / 60000);
+            const fa = min < 90 ? `${min} min` : `${Math.round(min / 60)} h`;
+            const plens = d.estat.tracks.filter(trackOmplert);
+            const noms = plens.filter(t => t.nom).slice(0, 2).map(t => esc(t.nom)).join(', ');
+            return `<div class="recup"><span>Fa ${fa} · ${plens.length} temes${noms ? ' · ' + noms + '…' : ''}</span>` +
+                `<button class="btn-mini" onclick="G.recuperarAutodesat(${i})">Recuperar</button></div>`;
+        }).join('');
+        mostrarStatus(`↩️ <b>Tens dades desades d'abans.</b>${files}` +
+            `<button class="btn-mini btn-mini-gris" onclick="G.descartarAutodesat()">Descartar-ho tot</button>`, 'info');
+    } catch (e) { /* res */ }
+}
+
+function normalitzaTrack(t, k) {
+    const o = {
+        pos: k + 1,
+        nom: (t.nom || '').toString(),
+        artista: (t.artista || '').toString(),
+        timestamp_manual: (typeof t.timestamp_manual === 'number' && isFinite(t.timestamp_manual)) ? t.timestamp_manual : null,
+        yt_url: t.yt_url || null,
+        visual_general: !!t.visual_general,
+        buscar_imatge: !!t.buscar_imatge
+    };
+    if (t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined && isFinite(Number(t.visual_inici))) {
+        o.visual_url = String(t.visual_url); o.visual_inici = Number(t.visual_inici);
+        o.visual_tipus = t.visual_tipus || 'cerca'; o.visual_titol = t.visual_titol || '';
+        o.visual_general = false;
+    }
+    if (t.ts_invalid && t.ts_text) { o.ts_invalid = true; o.ts_text = String(t.ts_text); }
+    return o;
+}
+
+// obj = { <camps de configuració>, tracks: [...] }
+function aplicarDades(obj) {
+    const cfg = cfgPerDefecte();
+    F.config.forEach(c => { if (obj[c.id] !== undefined && obj[c.id] !== null) cfg[c.id] = obj[c.id]; });
+    estat = { cfg, tracks: obj.tracks.map(normalitzaTrack) };
+    render();
+}
+
+G.recuperarAutodesat = function (i) {
+    try {
+        const d = desatsMostrats[i];
+        aplicarDades(Object.assign({}, d.estat.cfg, { tracks: d.estat.tracks }));
+        mostrarStatus(`✅ Dades recuperades (${estat.tracks.filter(trackOmplert).length} temes). Revisa-les, sobretot els temps, i continua.`, 'ok');
+    } catch (err) {
+        mostrarStatus('❌ No s\'han pogut recuperar les dades: ' + esc(err.message), 'error');
+    }
+};
+
+G.descartarAutodesat = function () {
+    try { localStorage.removeItem(clau('autodesat')); } catch (e) {}
+    mostrarStatus('Dades desades descartades.', 'info');
+};
+
+// ------------------------------------------------------------------ còpia de seguretat manual
+function dadesComText() {
+    return JSON.stringify(Object.assign({}, estat.cfg, { tracks: netejarTracks() }));
+}
+
+G.copiarDades = async function () {
+    const text = dadesComText();
+    try {
+        await navigator.clipboard.writeText(text);
+        mostrarStatus('✅ Dades copiades al porta-retalls. Les pots enganxar amb «Carregar dades copiades».', 'ok');
+    } catch (e) {
+        G.obrirEnganxar();
+        const ta = $('dades-paste');
+        ta.value = text;
+        ta.focus(); ta.select();
+        mostrarStatus('Selecciona el text del requadre i copia\'l manualment (el navegador no deixa copiar sol).', 'info');
+    }
+};
+
+G.obrirEnganxar = function () { $('enganxar-box').style.display = 'block'; };
+
+G.importarDades = function () {
+    const raw = $('dades-paste').value.trim();
+    if (!raw) { mostrarStatus('❌ No hi ha res per carregar', 'error'); return; }
+    try {
+        let obj = JSON.parse(raw);
+        if (typeof obj === 'string') obj = JSON.parse(obj);
+        if (Array.isArray(obj)) obj = { tracks: obj };
+        if (!obj || !Array.isArray(obj.tracks) || !obj.tracks.length) throw new Error('no hi ha cap tema');
+        aplicarDades(obj);
+        $('enganxar-box').style.display = 'none';
+        mostrarStatus(`✅ ${obj.tracks.length} temes carregats. Revisa els temps abans de generar.`, 'ok');
+    } catch (err) {
+        mostrarStatus('❌ Aquestes dades no es poden llegir: ' + esc(err.message), 'error');
+    }
+};
+
+// ------------------------------------------------------------------ canvi de format i arrencada
+function pintarSelector() {
+    const grups = {};
+    ordre.forEach(id => { const f = formats[id]; (grups[f.familia || 'Formats'] = grups[f.familia || 'Formats'] || []).push(f); });
+    $('format-sel').innerHTML = Object.keys(grups).map(g =>
+        `<optgroup label="${esc(g)}">${grups[g].map(f => `<option value="${esc(f.id)}" ${F && F.id === f.id ? 'selected' : ''}>${esc(f.nom)}</option>`).join('')}</optgroup>`
+    ).join('');
+}
+
+G.triarFormat = function (id) {
+    if (!formats[id]) return;
+    desarAra();
+    F = formats[id];
+    try { localStorage.setItem('global_format', id); } catch (e) {}
+    ultimAutodesat = '';
+    estat = { cfg: cfgPerDefecte(), tracks: [] };
+    for (let i = 0; i < F.temes.inicials; i++) estat.tracks.push(trackBuit(i + 1));
+    llegirPropostesDesades();
+    pintarSelector();
+    render();
+    G.tancarStatus();
+    mostrarAutodesat();
+};
+
+G.iniciar = function () {
+    if (!TOKEN) {
+        TOKEN = prompt('Introdueix el teu GitHub Token:') || '';
+        if (TOKEN) localStorage.setItem('github_token', TOKEN);
+    }
+    if (!ordre.length) {
+        $('app').innerHTML = '<div class="card"><p class="nota">No s\'ha carregat cap format. Comprova que global_setmanals.js és al repositori.</p></div>';
+        return;
+    }
+    let id = null;
+    try { id = localStorage.getItem('global_format'); } catch (e) {}
+    G.triarFormat(formats[id] ? id : ordre[0]);
+};
+
+window.addEventListener('error', e => {
+    if (e && e.filename && /global_/.test(e.filename)) {
+        try { mostrarStatus('❌ Error de codi a ' + esc(e.filename.split('/').pop()) + ': ' + esc(e.message), 'error'); } catch (x) {}
+    }
+});
+
+})();
