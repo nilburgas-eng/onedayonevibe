@@ -28,5 +28,11 @@ G.registrar({
         checks: [{ id: 'visual_general', text: 'Usar imatge del link general (videoclip estàtic o no m\'agrada)' }]
     },
     imatges: { workflow: 'top5releases_visuals.yml', json: 'top5releases_visuals.json' },
+    recomanacions: {
+        workflow: 'recomanar_setmana.yml',
+        json: 'recomanacions_setmana.json',
+        actiu: cfg => cfg.genere === 'hard',
+        avisInactiu: 'Les recomanacions només funcionen amb el gènere Hard (la font és HDRR, de hardstyle).'
+    },
     sortida: { tag: 'top5releases_generat', video: 'top5releases_final.mp4', portada: 'top5releases_portada.png' }
 });
