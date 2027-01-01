@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>onedayonevibe — ODOV Global</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d0d0d; color: #fff; min-height: 100vh; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px 0; }
+    h1 { font-size: 28px; font-weight: 800; color: #00BFFF; margin-bottom: 4px; }
+    .subtitle { font-size: 14px; color: #666; margin-bottom: 16px; }
+    .selector { margin-bottom: 20px; }
+    .selector select { margin-bottom: 0; font-weight: 700; }
+    .card { background: #1a1a1a; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .card h2 { font-size: 14px; font-weight: 600; color: #00BFFF; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
+    .nota { font-size: 12px; color: #666; margin-bottom: 12px; }
+    label { display: block; font-size: 13px; color: #999; margin-bottom: 6px; }
+    input, select, textarea { width: 100%; background: #2a2a2a; border: 1px solid #333; border-radius: 8px; padding: 12px; color: #fff; font-size: 15px; margin-bottom: 14px; outline: none; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { border-color: #00BFFF; }
+    .btn { width: 100%; padding: 16px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; border: none; margin-bottom: 12px; }
+    .btn:active { opacity: 0.8; }
+    .btn-green { background: #1DB954; color: #000; }
+    .btn-secondary { background: #2a2a2a; color: #fff; border: 1px solid #444; }
+    .btn-danger { background: #ff4444; color: #fff; }
+    .status { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #1a1a1a; border-top: 2px solid #00BFFF;
+              padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); display: none; max-height: 50vh; overflow-y: auto;
+              box-shadow: 0 -8px 24px rgba(0,0,0,0.7); }
+    .status.visible { display: block; }
+    .status-inner { max-width: 600px; margin: 0 auto; position: relative; padding-right: 34px; }
+    .status-close { position: absolute; top: -4px; right: 0; width: 30px; height: 30px; border-radius: 15px; border: 1px solid #444;
+                    background: #2a2a2a; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+    .status-text { font-size: 14px; line-height: 1.6; }
+    .status-ok { color: #00ff88; }
+    .status-error { color: #ff4444; }
+    .status-info { color: #00BFFF; }
+    .btn-mini { background: #00BFFF; color: #000; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 700; cursor: pointer; margin: 4px 6px 4px 0; }
+    .btn-mini-gris { background: #2a2a2a; color: #fff; border: 1px solid #444; }
+    .btn-icona { background: #00BFFF; color: #000; border: none; border-radius: 5px; padding: 3px 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-icona-gris { background: #2a2a2a; color: #fff; border: 1px solid #444; margin-left: 6px; }
+    .recup { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #2a2a2a; color: #ddd; font-size: 13px; }
+    .ts-hint { font-size: 12px; min-height: 16px; margin-top: 4px; }
+    .ts-hint-ok { color: #00ff88; }
+    .ts-hint-bad { color: #ff6b6b; }
+    input.ts-bad { border-color: #ff4444; }
+    .prop-cap { font-size: 12px; color: #00BFFF; margin: 12px 0 6px; font-weight: 700; }
+    .prop-buit { font-size: 12px; color: #999; margin-top: 8px; }
+    .opc { display: flex; gap: 10px; background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 8px; margin-top: 8px; }
+    .opc.triada { border-color: #1DB954; background: #14261b; }
+    .opc img { width: 128px; height: 72px; object-fit: cover; border-radius: 6px; flex: none; background: #000; }
+    .opc-info { flex: 1; min-width: 0; }
+    .opc-tipus { font-size: 12px; font-weight: 700; color: #fff; }
+    .opc-tipus.alta { color: #00ff88; }
+    .opc-tipus.mitjana { color: #ffd34d; }
+    .opc-tipus.baixa { color: #ff9f5a; }
+    .opc-titol { font-size: 12px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .opc-nota { font-size: 11px; color: #888; margin: 2px 0 4px; }
+    .triada-linia { font-size: 12px; color: #00ff88; margin-top: 10px; }
+    .triada-linia .btn-mini { margin: 6px 0 0 0; }
+    .fila-botons { display: flex; gap: 8px; }
+    .fila-botons .btn-mini { flex: 1; min-width: 0; margin: 0; padding: 9px 6px; }
+    .track { background: #222; border-radius: 10px; padding: 14px; margin-bottom: 12px; border-left: 4px solid #00BFFF; }
+    .track-head { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .track-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .track-grid input { margin-bottom: 0; font-size: 13px; padding: 10px; }
+    .track-full { margin-top: 8px; }
+    .track-full input { margin-bottom: 0; font-size: 13px; padding: 10px; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+    .check-row label { margin-bottom: 0; font-size: 13px; color: #ccc; }
+    .check-row input[type="checkbox"] { width: auto; margin-bottom: 0; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>@onedayonevibe</h1>
+    <p class="subtitle">ODOV Global · <span id="subtitol"></span></p>
+    <div class="selector"><select id="format-sel" onchange="G.triarFormat(this.value)"></select></div>
+    <div id="app"></div>
+</div>
+
+<div id="status" class="status">
+    <div class="status-inner">
+        <button class="status-close" onclick="G.tancarStatus()" aria-label="Tancar">×</button>
+        <div id="status-text" class="status-text"></div>
+    </div>
+</div>
+
+<script>
+// Aquesta pàgina no canvia quan s'afegeixen formats: carrega la base i cada família, i els fitxers que encara no existeixen s'ignoren.
+const FITXERS = [
+    'global_base.js',
+    'global_setmanals.js',
+    'global_llistes.js',
+    'global_comparatives.js',
+    'global_especials.js',
+    'global_carrusels.js'
+];
+
+function carregar(src) {
+    return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = src + '?v=' + Date.now();
+        s.onload = () => resolve(true);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+    });
+}
+
+(async function () {
+    const base = await carregar(FITXERS[0]);
+    if (!base || !window.G) {
+        document.getElementById('app').innerHTML = '<div class="card"><p class="nota">No s\'ha pogut carregar global_base.js. Comprova que és al repositori, al costat d\'aquesta pàgina.</p></div>';
+        return;
+    }
+    for (const f of FITXERS.slice(1)) await carregar(f);
+    G.iniciar();
+})();
+</script>
+</body>
+</html>
