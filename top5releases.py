@@ -315,7 +315,8 @@ if not tracks:
 
 print(f"\nTracks ({len(tracks)}):")
 for t in tracks:
-    print(f"  #{t['pos']}: {t['nom']} - {t['artista']}" + (" [imatge del link general]" if t.get('visual_general') else ""))
+    print(f"  #{t['pos']}: {t['nom']} - {t['artista']}" + (" [imatge del link general]" if t.get('visual_general') else "")
+          + (f" [imatge triada: {t.get('visual_tipus') or 'cerca'}]" if t.get('visual_url') and t.get('visual_inici') not in (None, '') else ""))
 
 print("\nObtenint token de Spotify...")
 spotify_token = get_spotify_token()
@@ -478,7 +479,23 @@ for track in tracks:
 
     # ---------- VISUAL: per defecte el mateix video de la canco; si es marca, tram del link general ----------
     usar_fons_visual = False
-    if visual_general and FONS_URL and pos in offsets_fons:
+    visual_url   = track.get('visual_url')
+    visual_inici = track.get('visual_inici')
+    if visual_url and visual_inici not in (None, ''):
+        # Imatge triada a la web app (cerca d'imatges): el segon visual_inici d'aquell video cau just amb l'inici del clip
+        try:
+            offset_fons = max(0.0, float(visual_inici))
+            inici_baixada = max(0, offset_fons - PADDING_FONS)
+            durada_baixada = durada + 2 * PADDING_FONS
+            print(f"   Imatge triada ({track.get('visual_tipus') or 'cerca'}): {visual_url} a {int(offset_fons//60):02d}:{offset_fons%60:04.1f}")
+            if baixar_tros_fons(visual_url, inici_baixada, durada_baixada, fons_path):
+                usar_fons_visual = True
+                offsets_fons[pos] = offset_fons
+            else:
+                print(f"   AVIS: no s'ha pogut baixar la imatge triada, es prova el link general o la imatge propia")
+        except Exception as e:
+            print(f"   AVIS: imatge triada no valida ({e}), es prova el link general o la imatge propia")
+    if not usar_fons_visual and visual_general and FONS_URL and pos in offsets_fons:
         offset_fons = offsets_fons[pos]
         inici_baixada = max(0, offset_fons - PADDING_FONS)
         durada_baixada = durada + 2 * PADDING_FONS
