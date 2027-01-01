@@ -35,6 +35,22 @@
     .ts-hint-ok { color: #00ff88; }
     .ts-hint-bad { color: #ff6b6b; }
     input.ts-bad { border-color: #ff4444; }
+    .prop-cap { font-size: 12px; color: #00BFFF; margin: 12px 0 6px; font-weight: 700; }
+    .prop-buit { font-size: 12px; color: #999; margin-top: 8px; }
+    .opc { display: flex; gap: 10px; background: #1a1a1a; border: 1px solid #333; border-radius: 10px; padding: 8px; margin-top: 8px; }
+    .opc.triada { border-color: #1DB954; background: #14261b; }
+    .opc img { width: 128px; height: 72px; object-fit: cover; border-radius: 6px; flex: none; background: #000; }
+    .opc-info { flex: 1; min-width: 0; }
+    .opc-tipus { font-size: 12px; font-weight: 700; color: #fff; }
+    .opc-tipus.alta { color: #00ff88; }
+    .opc-tipus.mitjana { color: #ffd34d; }
+    .opc-tipus.baixa { color: #ff9f5a; }
+    .opc-titol { font-size: 12px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .opc-nota { font-size: 11px; color: #888; margin: 2px 0 4px; }
+    .triada-linia { font-size: 12px; color: #00ff88; margin-top: 10px; }
+    .fila-botons { display: flex; gap: 8px; }
+    .fila-botons .btn-mini { flex: 1; min-width: 0; margin: 0; padding: 9px 6px; }
+    .triada-linia .btn-mini { margin: 6px 0 0 0; }
     .status-ok { color: #00ff88; }
     .status-error { color: #ff4444; }
     .status-info { color: #00BFFF; }
@@ -83,6 +99,17 @@
     </div>
 
     <div class="card">
+        <h2>🔎 Pas 3 — Imatges per als temes sense videoclip</h2>
+        <p style="font-size:12px;color:#666;margin-bottom:12px;">Marca «Buscar imatge» als temes que no tinguin un bon videoclip. El sistema busca, per ordre: un set on sona aquest mateix tema just en aquest tros, el mateix DJ punxant, o un festival/aftermovie, i alinea la imatge amb el drop. Triga uns 10-25 minuts. Quan acabi, carrega les propostes i tria.</p>
+        <button class="btn btn-secondary" onclick="buscarImatges()">🔎 Buscar imatges</button>
+        <button class="btn btn-secondary" onclick="carregarPropostes()">🔄 Carregar propostes</button>
+        <div class="fila-botons">
+            <button class="btn-mini btn-mini-gris" onclick="marcarBuscar(true)">Marcar tots</button>
+            <button class="btn-mini btn-mini-gris" onclick="marcarBuscar(false)">Desmarcar tots</button>
+        </div>
+    </div>
+
+    <div class="card">
         <h2>💾 Còpia de seguretat de les dades</h2>
         <p style="font-size:12px;color:#666;margin-bottom:12px;">La pàgina desa sola el que escrius (3 dies). Aquí pots copiar-ho tot o enganxar dades d'abans, també el camp «tracks» d'un workflow de GitHub.</p>
         <button class="btn btn-secondary" onclick="copiarDades()">📋 Copiar les dades</button>
@@ -123,6 +150,7 @@ window.onload = function() {
         if (GITHUB_TOKEN) localStorage.setItem('github_token', GITHUB_TOKEN);
     }
     for (let i = 0; i < 5; i++) afegirTrack();
+    llegirPropostesDesades();
     mostrarAutodesat();
 }
 
@@ -218,6 +246,11 @@ function renderTracks() {
                 <input type="checkbox" id="vg-${i}" ${t.visual_general ? 'checked' : ''} onchange="actualitzar(${i}, 'visual_general', this.checked)" />
                 <label for="vg-${i}">Usar imatge del link general (videoclip estàtic o no m'agrada)</label>
             </div>
+            <div class="check-row">
+                <input type="checkbox" id="bi-${i}" ${t.buscar_imatge ? 'checked' : ''} onchange="actualitzar(${i}, 'buscar_imatge', this.checked)" />
+                <label for="bi-${i}">🔎 Buscar imatge (set, DJ o festival)</label>
+            </div>
+            <div id="prop-${i}">${htmlPropostes(i)}</div>
         `;
         cont.appendChild(div);
         pintarHintTs(i, true);
@@ -270,6 +303,7 @@ function actualitzar(i, camp, valor, final) {
     else if (camp === 'artista') tracksActuals[i].artista = valor.trim();
     else if (camp === 'yt') tracksActuals[i].yt_url = valor.trim() || null;
     else if (camp === 'visual_general') tracksActuals[i].visual_general = valor;
+    else if (camp === 'buscar_imatge') tracksActuals[i].buscar_imatge = valor;
 }
 
 function omplirDesDeLlista() {
@@ -321,6 +355,9 @@ function netejarTracks() {
         if (t.timestamp_manual !== null && t.timestamp_manual !== undefined) o.timestamp_manual = t.timestamp_manual;
         if (t.yt_url) o.yt_url = t.yt_url;
         if (t.visual_general) o.visual_general = true;
+        if (t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined) {
+            o.visual_url = t.visual_url; o.visual_inici = t.visual_inici; o.visual_tipus = t.visual_tipus || 'cerca';
+        }
         return o;
     });
 }
@@ -399,6 +436,178 @@ async function descarregarPortada() {
     else mostrarStatus('❌ Portada no trobada (potser no s\'ha pogut generar)', 'error');
 }
 
+// ---------------------------------------------------------------- cerca d'imatges (pas 3)
+const CLAU_PROPOSTES = 'top5releases_propostes_v1';
+const CLAU_CERCA = 'top5releases_cerca_v1';
+let propostes = {};          // pos -> { nom, artista, opcions: [...], avisos: [...] }
+const ETIQUETES = {
+    exacte:   '🎯 Moment exacte del tema',
+    dj:       '🎤 El DJ en directe',
+    festival: '🎆 Festival / aftermovie'
+};
+
+function normNom(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+function opcioValida(o) {
+    return o && typeof o.url === 'string' && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(o.url) &&
+        isFinite(Number(o.inici)) && ETIQUETES[o.tipus];
+}
+
+function htmlPropostes(i) {
+    const t = tracksActuals[i];
+    if (!t) return '';
+    let h = '';
+    if (t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined) {
+        h += `<div class="triada-linia">✅ Imatge triada: ${esc(ETIQUETES[t.visual_tipus] || 'cerca')} · minut ${esc(segonsAStr(t.visual_inici))}` +
+             `${t.visual_titol ? ' · ' + esc(String(t.visual_titol).slice(0, 60)) : ''} ` +
+             `<button class="btn-mini btn-mini-gris" onclick="treureImatge(${i})">Treure</button></div>`;
+    }
+    const p = propostes[t.pos];
+    if (!p || normNom(p.nom) !== normNom(t.nom) || normNom(p.artista) !== normNom(t.artista)) return h;
+    const opcions = (p.opcions || []).filter(opcioValida);
+    if (!opcions.length) {
+        return h + `<div class="prop-buit">Cap proposta per a aquest tema${(p.avisos || []).length ? ': ' + esc(p.avisos[0]) : ''}. Pots posar un link general o una URL a mà.</div>`;
+    }
+    h += `<div class="prop-cap">Propostes d'imatge</div>`;
+    opcions.forEach((o, k) => {
+        const triada = t.visual_url === o.url && Number(t.visual_inici) === Number(o.inici);
+        const mini = (typeof o.miniatura === 'string' && o.miniatura.startsWith('data:image/jpeg;base64,')) ? o.miniatura : '';
+        h += `<div class="opc ${triada ? 'triada' : ''}">` +
+             `${mini ? `<img src="${mini}" alt="" />` : '<img alt="" />'}` +
+             `<div class="opc-info">` +
+             `<div class="opc-tipus ${esc(o.confianca || '')}">${esc(ETIQUETES[o.tipus])} · ${esc(o.confianca || '')}</div>` +
+             `<div class="opc-titol">${esc(o.titol || '')}</div>` +
+             `<div class="opc-nota">${esc(o.nota || '')}</div>` +
+             `<div class="fila-botons"><button class="btn-mini" onclick="triarImatge(${i}, ${k})">${triada ? '✔ Triada' : 'Triar'}</button>` +
+             `<button class="btn-mini btn-mini-gris" onclick="veureImatge(${i}, ${k})">▶ Veure</button></div>` +
+             `</div></div>`;
+    });
+    return h;
+}
+
+function opcionsDe(i) {
+    const t = tracksActuals[i];
+    const p = t && propostes[t.pos];
+    return p ? (p.opcions || []).filter(opcioValida) : [];
+}
+
+function triarImatge(i, k) {
+    const o = opcionsDe(i)[k];
+    if (!o) return;
+    const t = tracksActuals[i];
+    t.visual_url = o.url;
+    t.visual_inici = Number(o.inici);
+    t.visual_tipus = o.tipus;
+    t.visual_titol = o.titol || '';
+    t.visual_general = false;
+    renderTracks();
+    mostrarStatus(`✅ Imatge triada per al #${t.pos}: ${esc(ETIQUETES[o.tipus])}.`, 'ok');
+}
+
+function treureImatge(i) {
+    const t = tracksActuals[i];
+    delete t.visual_url; delete t.visual_inici; delete t.visual_tipus; delete t.visual_titol;
+    renderTracks();
+}
+
+function veureImatge(i, k) {
+    const o = opcionsDe(i)[k];
+    if (!o) return;
+    const a = document.createElement('a');
+    a.href = `${o.url}&t=${Math.max(0, Math.floor(Number(o.inici)))}s`;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+function marcarBuscar(v) {
+    tracksActuals.forEach(t => { t.buscar_imatge = !!v; });
+    renderTracks();
+}
+
+async function buscarImatges() {
+    const sel = tracksActuals.filter(t => t.buscar_imatge && t.nom && t.nom.trim() && t.artista && t.artista.trim());
+    if (!sel.length) {
+        mostrarStatus('❌ Marca «🔎 Buscar imatge» en algun tema (amb nom i artista)', 'error');
+        return;
+    }
+    const dolents = sel.filter(t => t.ts_invalid);
+    if (dolents.length) {
+        mostrarStatus('❌ Corregeix el temps d\'aquests llançaments abans de buscar: ' + dolents.map(t => '#' + t.pos).join(', '), 'error');
+        return;
+    }
+    const carrega = sel.map(t => {
+        const o = { pos: t.pos, nom: t.nom, artista: t.artista };
+        if (t.timestamp_manual !== null && t.timestamp_manual !== undefined) o.timestamp_manual = t.timestamp_manual;
+        if (t.yt_url) o.yt_url = t.yt_url;
+        return o;
+    });
+    mostrarStatus('⏳ Iniciant la cerca d\'imatges...', 'info');
+    const res = await dispararWorkflow('top5releases_visuals.yml', {
+        genere: document.getElementById('genere').value,
+        tracks: JSON.stringify(carrega)
+    });
+    if (res.status === 204) {
+        try { localStorage.setItem(CLAU_CERCA, JSON.stringify({ ts: Date.now(), pos: carrega.map(x => x.pos) })); } catch (e) {}
+        mostrarStatus(`✅ Cerca iniciada per a ${carrega.length} temes.<br>⏳ Triga uns 10-25 min. Pots tancar la pàgina: les dades queden desades. Quan acabi (mira «Consultar estat»), toca «Carregar propostes».`, 'ok');
+    } else {
+        mostrarStatus(`❌ Error ${res.status}: ${esc(res.detall)}`, 'error');
+    }
+}
+
+async function carregarPropostes() {
+    mostrarStatus('⏳ Carregant propostes...', 'info');
+    try {
+        const r = await fetch(
+            `https://api.github.com/repos/${GITHUB_REPO}/contents/top5releases_visuals.json?t=${Date.now()}`,
+            { headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Accept': 'application/vnd.github.v3.raw' } }
+        );
+        if (r.status !== 200) {
+            mostrarStatus('❌ Encara no hi ha propostes. Espera que acabi la cerca.', 'error');
+            return;
+        }
+        const data = await r.json();
+        let cerca = null;
+        try { cerca = JSON.parse(localStorage.getItem(CLAU_CERCA)); } catch (e) {}
+        const generat = Date.parse(data.generat || '');
+        if (cerca && isFinite(generat) && generat < cerca.ts - 120000) {
+            mostrarStatus('⏳ Aquestes propostes són d\'una cerca anterior: la nova encara no ha acabat. Mira «Consultar estat» i torna-ho a provar.', 'info');
+            return;
+        }
+        let n = 0, opcionsTotal = 0, descartats = [];
+        (data.temes || []).forEach(x => {
+            const t = tracksActuals.find(y => y.pos === x.pos);
+            if (!t || normNom(t.nom) !== normNom(x.nom) || normNom(t.artista) !== normNom(x.artista)) {
+                descartats.push('#' + x.pos);
+                return;
+            }
+            propostes[x.pos] = { nom: x.nom, artista: x.artista, opcions: x.opcions || [], avisos: x.avisos || [] };
+            n++; opcionsTotal += (x.opcions || []).filter(opcioValida).length;
+        });
+        desarPropostes();
+        renderTracks();
+        let msg = `✅ ${opcionsTotal} propostes per a ${n} temes. Mira-les i tria la que vulguis.`;
+        if (descartats.length) msg += `<br>⚠️ He ignorat ${descartats.join(', ')}: el nom o l'artista ha canviat des de la cerca.`;
+        if ((data.avisos || []).length) msg += `<br>⚠️ ${esc(data.avisos[0])}`;
+        mostrarStatus(msg, descartats.length ? 'info' : 'ok');
+    } catch (e) {
+        mostrarStatus('❌ Error carregant: ' + esc(e.message), 'error');
+    }
+}
+
+function desarPropostes() {
+    try { localStorage.setItem(CLAU_PROPOSTES, JSON.stringify({ ts: Date.now(), propostes })); } catch (e) { /* massa gran: no passa res */ }
+}
+
+function llegirPropostesDesades() {
+    try {
+        const d = JSON.parse(localStorage.getItem(CLAU_PROPOSTES));
+        if (d && d.propostes && (Date.now() - d.ts) < 3 * 24 * 3600 * 1000) propostes = d.propostes;
+    } catch (e) {}
+}
+
 // ---------------------------------------------------------------- desat automàtic
 // Si la pàgina es recarrega o es tanca sense voler, el que has escrit es pot recuperar (fins a 3 dies, 3 versions).
 const CLAU_AUTODESAT = 'top5releases_autodesat_v1';
@@ -465,8 +674,14 @@ function normalitzaTrack(t, k) {
         artista: (t.artista || '').toString(),
         timestamp_manual: (typeof t.timestamp_manual === 'number' && isFinite(t.timestamp_manual)) ? t.timestamp_manual : null,
         yt_url: t.yt_url || null,
-        visual_general: !!t.visual_general
+        visual_general: !!t.visual_general,
+        buscar_imatge: !!t.buscar_imatge
     };
+    if (t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined && isFinite(Number(t.visual_inici))) {
+        o.visual_url = String(t.visual_url); o.visual_inici = Number(t.visual_inici);
+        o.visual_tipus = t.visual_tipus || 'cerca'; o.visual_titol = t.visual_titol || '';
+        o.visual_general = false;
+    }
     if (t.ts_invalid && t.ts_text) { o.ts_invalid = true; o.ts_text = String(t.ts_text); }
     return o;
 }
