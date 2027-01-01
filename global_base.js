@@ -22,6 +22,8 @@ let F = null;                              // format actual
 let estat = { cfg: {}, tracks: [] };       // dades del format actual
 let propostes = {};                        // pos -> proposta d'imatge
 let desatsMostrats = [];
+let recom = { temes: [], desde: '', fins: '', avisos: [] };   // recomanacions de la setmana
+let recomIncloure = 'hardstyle';
 let ultimAutodesat = '';
 const SESSIO = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 
@@ -212,7 +214,11 @@ function htmlCfg(c) {
     return `<label>${esc(c.etiqueta)}</label>${inp}`;
 }
 
-G.canviCfg = function (id, valor) { estat.cfg[id] = valor; };
+G.canviCfg = function (id, valor) {
+    const abans = recomActiu();
+    estat.cfg[id] = valor;
+    if (F.recomanacions && recomActiu() !== abans) pintarRecom();
+};
 
 function render() {
     const T = F.temes;
@@ -221,6 +227,7 @@ function render() {
         h += `<div class="card"><h2>✏️ Pas 1 — Configuració</h2>${F.config.map(htmlCfg).join('')}</div>`;
     }
     h += `<div class="card"><h2>🎵 Pas 2 — ${esc(T.titol)}</h2>
+        ${F.recomanacions ? '<div id="recom-box"></div>' : ''}
         <label>📋 O enganxa la llista sencera (una per línia, "${esc(T.pegaEtiqueta)}")</label>
         <textarea id="llista-paste" rows="5" placeholder="Dragonborn - Headhunterz&#10;The Vandal - Da Tweekaz"></textarea>
         <button class="btn btn-secondary" onclick="G.omplirDesDeLlista()">📋 Omplir des de la llista</button>
@@ -255,6 +262,7 @@ function render() {
     $('app').innerHTML = h;
     $('subtitol').textContent = `${F.nom}${F.subtitol ? ' — ' + F.subtitol : ''}`;
     renderTracks();
+    pintarRecom();
 }
 
 function renderTracks() {
@@ -688,6 +696,167 @@ G.importarDades = function () {
     }
 };
 
+// ------------------------------------------------------------------ recomanacions de la setmana
+// El workflow busca els llançaments dels últims dies, els puntua i en deixa una llista al repositori.
+// Aquí es carrega, es veu i es posa als temes amb un toc.
+function recomActiu() {
+    const R = F && F.recomanacions;
+    return !!R && (!R.actiu || !!R.actiu(estat.cfg));
+}
+
+function urlSegura(u, dominis) {
+    return typeof u === 'string' && dominis.some(d => u.startsWith('https://' + d + '/'));
+}
+
+function recomJaAfegit(r) {
+    return estat.tracks.some(t => normNom(t.nom) === normNom(r.nom) && normNom(t.artista) === normNom(r.artista));
+}
+
+function pintarRecom() {
+    const box = $('recom-box');
+    if (!box || !F.recomanacions) return;
+    const R = F.recomanacions;
+    if (!recomActiu()) {
+        box.innerHTML = `<div class="recom"><p class="nota">${esc(R.avisInactiu || 'Les recomanacions no estan disponibles per a aquesta opció.')}</p></div>`;
+        return;
+    }
+    let h = `<div class="recom"><div class="prop-cap" style="margin-top:0">✨ Recomanacions de la setmana</div>
+        <p class="nota">Mira els llançaments dels últims 7 dies a HDRR, els puntua (Top 100, el teu chart i popularitat) i et proposa els millors, un per artista. Triga un parell de minuts.</p>
+        <label>Què ha d'incloure</label>
+        <select id="recom-incloure" onchange="G.canviRecomIncloure(this.value)">
+            <option value="hardstyle" ${recomIncloure === 'hardstyle' ? 'selected' : ''}>Hardstyle, euphoric i rawstyle</option>
+            <option value="tot" ${recomIncloure === 'tot' ? 'selected' : ''}>Tot el que llista HDRR</option>
+        </select>
+        <button class="btn btn-accent" onclick="G.recomanar()">✨ Recomana'm els millors de la setmana</button>
+        <button class="btn btn-secondary" onclick="G.carregarRecomanacions()">🔄 Carregar recomanacions</button>`;
+    if (recom.temes.length) {
+        const n = Math.min(5, recom.temes.length);
+        h += `<div class="prop-cap">Del ${esc(recom.desde)} al ${esc(recom.fins)} · ${recom.temes.length} temes</div>
+            <button class="btn btn-secondary" onclick="G.omplirAmbRecom()">⬇️ Omplir els ${n} primers amb les recomanacions</button>`;
+        recom.temes.forEach((r, k) => {
+            const jaHi = recomJaAfegit(r);
+            const img = urlSegura(r.portada, ['www.hdrr.info', 'hdrr.info']) ? `<img class="quadrada" src="${esc(r.portada)}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" />` : '';
+            const meta = [r.genere, r.data, r.punts !== null && r.punts !== undefined ? r.punts + ' punts' : ''].filter(Boolean).map(esc).join(' · ');
+            const motius = (r.motius || []).slice(0, 2).map(esc).join(' · ');
+            h += `<div class="opc ${jaHi ? 'triada' : ''}">${img}<div class="opc-info">
+                <div class="opc-tipus">#${k + 1} ${esc(r.nom)}</div>
+                <div class="opc-titol">${esc(r.artista)}</div>
+                <div class="opc-nota">${meta}${motius ? '<br>' + motius : ''}</div>
+                <div class="fila-botons">
+                    <button class="btn-mini" onclick="G.afegirRecom(${k})">${jaHi ? '✔ Afegit' : '➕ Afegir'}</button>
+                    ${r.spotify_url ? `<button class="btn-mini btn-mini-gris" onclick="G.veureRecom(${k}, 'spotify_url')">🎧 Spotify</button>` : ''}
+                </div></div></div>`;
+        });
+        if ((recom.avisos || []).length) h += `<p class="nota">⚠️ ${esc(recom.avisos[0])}</p>`;
+    }
+    h += `</div>`;
+    box.innerHTML = h;
+}
+
+G.canviRecomIncloure = function (v) { recomIncloure = v === 'tot' ? 'tot' : 'hardstyle'; };
+
+G.recomanar = async function () {
+    const R = F.recomanacions;
+    mostrarStatus('⏳ Iniciant la recerca de recomanacions...', 'info');
+    const opcions = { incloure: recomIncloure };
+    const entrades = R.entrades ? R.entrades(Object.assign({}, estat.cfg), opcions)
+        : { dies: '7', n: '10', incloure: recomIncloure };
+    const res = await dispararWorkflow(R.workflow, entrades);
+    if (res.status === 204) {
+        try { localStorage.setItem(clau('recom_cerca'), JSON.stringify({ ts: Date.now() })); } catch (e) {}
+        mostrarStatus('✅ Recerca iniciada.<br>⏳ Triga un parell de minuts. Quan acabi (mira «Consultar estat»), toca «Carregar recomanacions».', 'ok');
+    } else {
+        mostrarStatus(`❌ Error ${res.status}: ${esc(res.detall)}`, 'error');
+    }
+};
+
+G.carregarRecomanacions = async function () {
+    const R = F.recomanacions;
+    mostrarStatus('⏳ Carregant recomanacions...', 'info');
+    try {
+        const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${R.json}?t=${Date.now()}`,
+            { headers: { 'Authorization': `token ${TOKEN}`, 'Accept': 'application/vnd.github.v3.raw' } });
+        if (r.status !== 200) { mostrarStatus('❌ Encara no hi ha recomanacions. Espera que acabi la recerca.', 'error'); return; }
+        const data = await r.json();
+        let cerca = null;
+        try { cerca = JSON.parse(localStorage.getItem(clau('recom_cerca'))); } catch (e) {}
+        const generat = Date.parse(data.generat || '');
+        if (cerca && isFinite(generat) && generat < cerca.ts - 120000) {
+            mostrarStatus('⏳ Aquestes recomanacions són d\'una recerca anterior: la nova encara no ha acabat. Mira «Consultar estat» i torna-ho a provar.', 'info');
+            return;
+        }
+        const temes = (Array.isArray(data.temes) ? data.temes : []).filter(x => x && typeof x.nom === 'string' && x.nom.trim()).map(x => ({
+            nom: x.nom, artista: String(x.artista || ''), genere: String(x.genere || ''), data: String(x.data || ''),
+            punts: (typeof x.punts === 'number') ? x.punts : null,
+            motius: Array.isArray(x.motius) ? x.motius.map(String) : [],
+            spotify_url: urlSegura(x.spotify_url, ['open.spotify.com']) ? x.spotify_url : '',
+            portada: urlSegura(x.portada, ['www.hdrr.info', 'hdrr.info']) ? x.portada : ''
+        }));
+        recom = { temes, desde: String(data.desde || ''), fins: String(data.fins || ''), avisos: Array.isArray(data.avisos) ? data.avisos.map(String) : [] };
+        desarRecom();
+        pintarRecom();
+        mostrarStatus(temes.length
+            ? `✅ ${temes.length} recomanacions carregades. Afegeix-les una a una o omple els 5 primers.`
+            : '⚠️ La recerca no ha trobat cap llançament dins d\'aquests dies.', temes.length ? 'ok' : 'info');
+    } catch (e) {
+        mostrarStatus('❌ Error carregant: ' + esc(e.message), 'error');
+    }
+};
+
+function posarTema(t, r) {
+    t.nom = r.nom; t.artista = r.artista;
+    t.timestamp_manual = null; t.ts_invalid = false; t.ts_text = ''; t.yt_url = null;
+    t.buscar_imatge = false;
+    delete t.visual_url; delete t.visual_inici; delete t.visual_tipus; delete t.visual_titol;
+}
+
+G.afegirRecom = function (k) {
+    const r = recom.temes[k];
+    if (!r) return;
+    if (recomJaAfegit(r)) { mostrarStatus('Aquest tema ja és a la llista.', 'info'); return; }
+    let t = estat.tracks.find(x => !(x.nom && x.nom.trim()));
+    if (!t) {
+        if (!F.temes.afegir) { mostrarStatus('❌ No hi ha cap lloc lliure. Buida un tema o fes servir «Omplir els primers».', 'error'); return; }
+        t = trackBuit(estat.tracks.length + 1);
+        estat.tracks.push(t);
+    }
+    posarTema(t, r);
+    renderTracks();
+    pintarRecom();
+    mostrarStatus(`✅ «${esc(r.nom)}» afegit al #${t.pos}.`, 'ok');
+};
+
+G.omplirAmbRecom = function () {
+    const n = Math.min(F.temes.inicials || 5, recom.temes.length);
+    if (!n) return;
+    const hiHaDades = estat.tracks.slice(0, n).some(t => t.nom && t.nom.trim());
+    if (hiHaDades && !confirm(`Això canvia els ${n} primers temes per les recomanacions. Continuar?`)) return;
+    for (let i = 0; i < n; i++) {
+        if (!estat.tracks[i]) estat.tracks.push(trackBuit(i + 1));
+        posarTema(estat.tracks[i], recom.temes[i]);
+    }
+    renderTracks();
+    pintarRecom();
+    mostrarStatus(`✅ ${n} temes omplerts. Revisa l'ordre, que el #1 és el millor, i els temps.`, 'ok');
+};
+
+G.veureRecom = function (k, camp) {
+    const r = recom.temes[k];
+    if (r && r[camp]) obrirEnllac(r[camp]);
+};
+
+function desarRecom() {
+    try { localStorage.setItem(clau('recom'), JSON.stringify({ ts: Date.now(), recom })); } catch (e) {}
+}
+
+function llegirRecomDesades() {
+    recom = { temes: [], desde: '', fins: '', avisos: [] };
+    try {
+        const d = JSON.parse(localStorage.getItem(clau('recom')));
+        if (d && d.recom && Array.isArray(d.recom.temes) && (Date.now() - d.ts) < TRES_DIES) recom = d.recom;
+    } catch (e) {}
+}
+
 // ------------------------------------------------------------------ canvi de format i arrencada
 function pintarSelector() {
     const grups = {};
@@ -706,6 +875,7 @@ G.triarFormat = function (id) {
     estat = { cfg: cfgPerDefecte(), tracks: [] };
     for (let i = 0; i < F.temes.inicials; i++) estat.tracks.push(trackBuit(i + 1));
     llegirPropostesDesades();
+    llegirRecomDesades();
     pintarSelector();
     render();
     G.tancarStatus();
