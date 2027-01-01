@@ -506,6 +506,10 @@ for track in tracks:
         else:
             print(f"   AVIS: no s'ha pogut baixar el tram del link general, s'usa la imatge propia")
 
+    if usar_fons_visual:
+        print(f"   VISUAL #{pos}: imatge en moviment ({'triada' if (visual_url and visual_inici not in (None, '')) else 'link general'})")
+    else:
+        print(f"   VISUAL #{pos}: ATENCIO, cap imatge triada ni link general: es fa servir el video de l'audio (normalment la portada quieta)")
     PORTADA_SRCS[pos] = ((fons_path, PADDING_FONS + 0.1 * durada, PADDING_FONS + 0.9 * durada) if usar_fons_visual
                          else (video_path, inici + 0.1 * durada, inici + 0.9 * durada))
 
