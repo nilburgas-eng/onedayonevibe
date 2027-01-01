@@ -1,4 +1,4 @@
-# odov_clips.py - v2.7 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.8 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
 # Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops i quines parts sonen fluixes. No fa servir Gemini: no costa res.
@@ -128,6 +128,13 @@ PROJECTES = {'headhunterz': {
     'cerques': ['DJ Cyber hardstyle Defqon.1 2017 RED stage', 'Cyber Intents Festival 2016 mainstage hardstyle', 'Cyber Decibel Outdoor 2017 Euphoria hardstyle', 'Cyber Wasted Penguinz The Lights hardstyle live',
                 'DJ Cyber hardstyle Seraja vlog tour Australia', 'Cyber hardstyle Melodic Madness November 2024 live', 'Melodic Madness 2026 We Are The Melody recap', 'Cyber Sylence hardstyle studio'],
     'musica': []},
+    'euphoric': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('discorecord_remix', 'eCq3EkVf2rk', ''), ('vertile_decibel26', 'U9oShJ777sE', '0:00-8:00'),
+        ('galactixx_decibel26', '4LTMXLjYmtU', ''), ('warface_rooler_dq25', 'q2vWP_ihcSw', '0:00-7:00'))],
+    'cerques': ['The Endshow Defqon.1 2026', 'Frontliner The Melodyman Decibel outdoor 2026', 'D-Sturb Universe live Decibel outdoor 2026', 'Decibel outdoor 2026 aftermovie',
+                'Defqon.1 2011 aftermovie', 'Frontliner Defqon.1 2011 live', 'Qlimax 2012 aftermovie', 'Defqon.1 2027 The Kick-Off', 'Melodic Madness 013 Tilburg aftermovie', 'Jay Reeve live Defqon.1'],
+    'musica': ['https://www.youtube.com/watch?v=eCq3EkVf2rk', 'https://www.youtube.com/watch?v=YbEHrN768Gc', 'Dual Damage Get Wrecked 2024 Tool official', 'Rooler official videoclip rawstyle']},
     'unicorn': {
     'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
         ('greazy_clip', 'A4NYSCvFeO8', ''), ('lucky_clip', 'GYOVd3fpfJs', ''), ('reallyhot_4k', 'GFKjSgGxlVI', ''), ('illusion26', 'Bk6JN6VVVY4', '0:00-8:00'),
@@ -346,7 +353,7 @@ for l in trossos(os.environ.get('VIDEOS')):
     videos.append((p[0], p[1], p[2] if len(p) > 2 else ''))
 cerques, temes = trossos(os.environ.get('CERQUES')), trossos(os.environ.get('MUSICA'))
 if not (videos or cerques or temes):
-    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower())) or next((PROJECTES[k] for k in ('project', 'unicorn') if ARTISTA.lower().startswith(k)), None)
+    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower())) or next((PROJECTES[k] for k in ('project', 'unicorn', 'euphoric') if ARTISTA.lower().startswith(k)), None)
     if not pr:
         sys.exit(f"ERROR: no tinc cap llista per a {ARTISTA}. Escriu videos o cerques.")
     videos, cerques, temes = list(pr['videos']), pr['cerques'], pr['musica']
