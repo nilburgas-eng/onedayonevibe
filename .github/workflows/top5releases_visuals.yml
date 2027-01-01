@@ -78,6 +78,7 @@ jobs:
           GENERE: ${{ github.event.inputs.genere }}
           OUT_JSON: top5releases_visuals.json
           TEMPS_MAX: '2700'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python3 -u odov_visuals.py
 
       - name: Guardar les propostes al repo
