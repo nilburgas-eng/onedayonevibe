@@ -30,6 +30,7 @@ RE_VERSIO, BASE, AVISOS, CACHE, CACHE_PATH = ns['RE_VERSIO'], ns['BASE'], ns['AV
 avis = ns['avis']
 
 PES_POPULARITAT = 0.5      # cada punt de popularitat de HDRR (0-100) suma 0.5
+PUNTS_HYPE = [60, 55, 50]  # HDRR destaca 3 temes a la introduccio de la llista ("The most hyped songs")
 MAX_ENRIQUIR = 20          # nomes es consulten les pagines dels millors segons la puntuacio previa
 
 
@@ -76,6 +77,44 @@ def artistes_text(llista):
     return ', '.join(llista[:-1]) + ' & ' + llista[-1]
 
 
+def llegir_hype(totes):
+    """Els temes que HDRR destaca com a 'most hyped' a la introduccio de la pagina. Retorna {clau_tema: posicio}."""
+    try:
+        r = ns['get'](f"{BASE}{ns['LLISTA']}")
+        h = r.text
+        i = h.lower().find('most hyped')
+        if r.status_code != 200 or i < 0:
+            avis("No he trobat la secció 'most hyped' de HDRR (potser ha canviat la pàgina)")
+            return {}
+        # nomes la introduccio: s'atura a la primera portada (img) de la llista, que ja es de les files de temes
+        fi = h.lower().find('<img', i)
+        tros = h[i:min(i + 1800, fi if fi > 0 else i + 1800)]
+        per_slug = {e['slug']: e for e in totes if e.get('slug')}
+        trobats = []      # (posicio dins el text, entrada)
+        for m in ns['RE_TRACKLINK'].finditer(tros):
+            e = per_slug.get(m.group(1))
+            if e and all(e is not x[1] for x in trobats):
+                trobats.append((m.start(), e))
+        if not trobats:      # sense enllacos: es busca el titol dins del text pla
+            txt = norm(ns['text_pla'](tros))[:500]
+            for e in totes:
+                b = base_titol(e['titol'])
+                j = txt.find(b) if len(b) >= 4 else -1
+                if j >= 0 and all(base_titol(e['titol']) != base_titol(x[1]['titol']) for x in trobats):
+                    trobats.append((j, e))
+        trobats.sort(key=lambda x: x[0])
+        res = {}
+        for pos, (_, e) in enumerate(trobats[:len(PUNTS_HYPE)]):
+            res[(base_titol(e['titol']), norm(e['artistes'][0]) if e['artistes'] else '')] = pos + 1
+            print(f"   HDRR most hyped #{pos + 1}: {e['titol']} | {', '.join(e['artistes'])}")
+        if not res:
+            avis("La secció 'most hyped' de HDRR no coincideix amb cap tema de la llista")
+        return res
+    except Exception as ex:
+        avis(f"No he pogut llegir el 'most hyped' de HDRR: {ex}")
+        return {}
+
+
 totes = llegir_llista(desde)
 rang = [e for e in totes if e['data'] and desde <= e['data'] <= avui]
 print(f"Llegits: {len(totes)} | dins la finestra: {len(rang)}")
@@ -114,8 +153,13 @@ top100 = llegir_top100()
 chart = llegir_chart()
 print(f"Artistes al Top 100: {len(top100)} | temes al chart propi: {len(chart)}")
 
+hype = llegir_hype(totes)
 for e in unics:
     e['punts'], e['motius'] = puntuar(e, top100, chart)
+    h = hype.get((base_titol(e['titol']), norm(e['artistes'][0]) if e['artistes'] else ''))
+    if h:
+        e['punts'] = round(e['punts'] + PUNTS_HYPE[h - 1], 1)
+        e['motius'].append(f"HDRR el destaca com a 'most hyped' #{h} (+{PUNTS_HYPE[h - 1]})")
 unics.sort(key=lambda e: (-e['punts'], e['titol'].lower()))
 
 # popularitat: nomes per als millors de la puntuacio previa
@@ -129,7 +173,12 @@ for e in unics[:MAX_ENRIQUIR]:
         e['motius'].append(f"popularitat {pop}/100 (+{extra:.1f})")
 for e in unics:
     e.setdefault('info', {'spotify_id': '', 'popularitat': None, 'isrc': ''})
-unics.sort(key=lambda e: (-e['punts'], e['titol'].lower()))
+    e['senyal'] = e['punts'] > 0
+# amb senyal: per puntuacio. Sense senyal (cap dada per valorar-los): mes recents primer, no per ordre alfabetic.
+unics.sort(key=lambda e: (0, -e['punts'], e['titol'].lower()) if e['senyal'] else (1, -e['data'].toordinal(), e['titol'].lower()))
+n_senyal = sum(1 for e in unics if e['senyal'])
+if n_senyal < min(N, 5):
+    avis(f"Només {n_senyal} temes tenen dades per valorar-los (Top 100, chart propi, popularitat o 'most hyped'); la resta van per data.")
 
 # diversitat: un tema per artista principal; si no n'hi ha prou, es relaxa
 triats, usats, sobrants = [], set(), []
@@ -146,7 +195,7 @@ triats = triats[:N]
 
 print("\n--- Recomanacions ---")
 for i, e in enumerate(triats, 1):
-    print(f"{i:2d}. {e['punts']:5.1f}  {e['titol']} | {', '.join(e['artistes'])} | {e['genere']} | {e['data']}  {'; '.join(e['motius'])}")
+    print(f"{i:2d}. {e['punts']:5.1f} {'' if e['senyal'] else '(sense dades)'} {e['titol']} | {', '.join(e['artistes'])} | {e['genere']} | {e['data']}  {'; '.join(e['motius'])}")
 
 temes = []
 for i, e in enumerate(triats, 1):
@@ -160,6 +209,7 @@ for i, e in enumerate(triats, 1):
         'genere': e['genere'],
         'data': str(e['data']),
         'punts': e['punts'],
+        'senyal': bool(e['senyal']),
         'motius': e['motius'],
         'versio': bool(e.get('versio')),
         'popularitat': info.get('popularitat'),
