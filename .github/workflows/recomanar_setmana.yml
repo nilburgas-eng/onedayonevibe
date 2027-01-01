@@ -1,0 +1,59 @@
+name: Recomanar Setmana
+
+on:
+  workflow_dispatch:
+    inputs:
+      dies:
+        description: 'Dies enrere a mirar (7 = la darrera setmana)'
+        required: false
+        default: '7'
+      n:
+        description: 'Quantes recomanacions'
+        required: false
+        default: '10'
+      incloure:
+        description: 'hardstyle (hardstyle, euphoric, rawstyle) o tot (tot el que llista HDRR)'
+        required: false
+        default: 'hardstyle'
+
+concurrency:
+  group: recomanar-setmana
+  cancel-in-progress: false
+
+jobs:
+  recomanar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout codi
+        uses: actions/checkout@v4
+
+      - name: Instal·lar dependencies
+        run: pip install requests
+
+      - name: Buscar i puntuar els llançaments de la setmana
+        env:
+          DIES: ${{ github.event.inputs.dies || '7' }}
+          N: ${{ github.event.inputs.n || '10' }}
+          INCLOURE: ${{ github.event.inputs.incloure || 'hardstyle' }}
+        run: python3 -u recomanar_setmana.py
+
+      - name: Guardar les recomanacions al repo
+        if: always()
+        run: |
+          [ -f recomanacions_setmana.json ] || { echo "Sense JSON: no es guarda res"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in recomanacions_setmana.json releases_cache.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet && { echo "Sense canvis"; exit 0; }
+          git commit -m "Recomanacions de la setmana"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 3
+          done
+          exit 1
