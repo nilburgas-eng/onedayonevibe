@@ -1,4 +1,4 @@
-# odov_clips.py - v2.8 - EXPLORADOR DE CLIPS D'ODOV STUDIO
+# odov_clips.py - v2.9 - EXPLORADOR DE CLIPS D'ODOV STUDIO
 # Baixa els videos candidats en petit i en fa lamines de fotogrames amb el minut a sobre, per triar el clip de cada pla.
 # Amb un tram, o si el video dura menys de 8 minuts, en lloc d'un fotograma cada tants segons, posa un fotograma per ESCENA amb l'inici i quant dura.
 # Tambe escolta els temes candidats i diu on cauen els drops i quines parts sonen fluixes. No fa servir Gemini: no costa res.
@@ -128,6 +128,18 @@ PROJECTES = {'headhunterz': {
     'cerques': ['DJ Cyber hardstyle Defqon.1 2017 RED stage', 'Cyber Intents Festival 2016 mainstage hardstyle', 'Cyber Decibel Outdoor 2017 Euphoria hardstyle', 'Cyber Wasted Penguinz The Lights hardstyle live',
                 'DJ Cyber hardstyle Seraja vlog tour Australia', 'Cyber hardstyle Melodic Madness November 2024 live', 'Melodic Madness 2026 We Are The Melody recap', 'Cyber Sylence hardstyle studio'],
     'musica': []},
+    'rewind': {
+    'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
+        ('endshow_a', 'fLWY-Sxb1bE', '0:00-4:45'), ('endshow_b', 'fLWY-Sxb1bE', '20:00-26:00'),
+        ('projectone_vwab26', 'Ne6U91eXigg', '0:00-10:00'), ('reverze26', 'QQ7jMEq8t_I', '7:00-14:00'),
+        ('bassd_tribut', 'zm0YRmzsHM8', '0:00-8:00'), ('moh26_after', 'ykqIqXWhDfA', ''),
+        ('gathering26', 'eayiED-7e6E', '0:00-9:00'), ('coone_dq26', 'fsHgYLT_FCc', '0:00-5:00'), ('dq26_cancel', 'GRoS_eL6TtQ', '0:00-8:00'),
+        ('hardbass26_blue', '5_2ugISgNbc', '0:00-9:00'), ('kick_obsession', 'zmNDaYmCSoY', ''), ('blow_it_up', 'gyD15OuNkMA', ''),
+        ('four_tml26', 'oF5IkhVZkrU', ''), ('top100_qdance', 'WW0GBuYDlro', '0:00-6:00'))],
+    'cerques': ['Galactixx Frontliner Discorecord live Decibel outdoor 2026 mainstage', 'Hard Bass 2026 GelreDome 4K', 'VWAB presents Project One 2026 4K Brabanthallen', 'Defqon.1 2026 cancelled campsite Weekend Warriors vlog',
+                'Turbo Satirized Aalst Turbo Sate Remix', '4444 OF A KIND 4 THE SCENE Official Music Video', 'Masters of Hardcore Top 100 2026', 'Kruelty official videoclip 2026'],
+    'musica': ['https://www.youtube.com/watch?v=zmNDaYmCSoY', 'https://www.youtube.com/watch?v=gyD15OuNkMA', 'New Kids Paul Elstak Turbo Satirized Aalst Turbo Sate Remix', '4444 OF A KIND 4 THE SCENE Official Music Video',
+               'Project One Life Beyond Earth', 'Bass-D King Matthew Like A Dream', 'https://www.youtube.com/watch?v=eCq3EkVf2rk']},
     'euphoric': {
     'videos': [(n, 'https://www.youtube.com/watch?v=' + i, t) for n, i, t in (
         ('discorecord_remix', 'eCq3EkVf2rk', ''), ('vertile_decibel26', 'U9oShJ777sE', '0:00-8:00'),
@@ -353,7 +365,7 @@ for l in trossos(os.environ.get('VIDEOS')):
     videos.append((p[0], p[1], p[2] if len(p) > 2 else ''))
 cerques, temes = trossos(os.environ.get('CERQUES')), trossos(os.environ.get('MUSICA'))
 if not (videos or cerques or temes):
-    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower())) or next((PROJECTES[k] for k in ('project', 'unicorn', 'euphoric') if ARTISTA.lower().startswith(k)), None)
+    pr = PROJECTES.get(re.sub(r'^the ', '', ARTISTA.lower())) or next((PROJECTES[k] for k in ('project', 'unicorn', 'euphoric', 'rewind') if ARTISTA.lower().startswith(k)), None)
     if not pr:
         sys.exit(f"ERROR: no tinc cap llista per a {ARTISTA}. Escriu videos o cerques.")
     videos, cerques, temes = list(pr['videos']), pr['cerques'], pr['musica']
