@@ -1,4 +1,4 @@
-# odov_visuals.py - v1.0 - BUSCADOR D'IMATGES PER A TEMES SENSE VIDEOCLIP
+# odov_visuals.py - v2.0 - BUSCADOR D'IMATGES PER A TEMES SENSE VIDEOCLIP
 # Per cada tema busca quina imatge posar-hi, en tres nivells (i s'atura al primer que funciona be):
 #   1. exacte   : un set on sona el MATEIX tema, aquell mateix tros. Es comprova escoltant (coincidencia d'audio),
 #                 per tant el drop de la imatge cau just amb el del teu audio.
@@ -8,8 +8,12 @@
 #
 #  TRACKS  JSON  [{pos, nom, artista, timestamp_manual?, yt_url?}]   (els mateixos que envia la web app)
 #  GENERE  hard | electronic
-import os, re, sys, json, math, time, glob, shutil, base64, subprocess, datetime
+import os, re, sys, json, math, time, glob, shutil, base64, subprocess, datetime, unicodedata
 import numpy as np
+try:
+    import requests
+except ImportError:                                   # sense 'requests' no hi ha revisio amb Gemini, pero la cerca funciona igual
+    requests = None
 
 # ------------------------------------------------------------------ configuracio
 SR, NFFT, HOP, NB, NLOW = 11025, 2048, 512, 40, 8     # analisi d'audio: un fotograma cada 46 ms, 40 bandes de 40 Hz a 5 kHz (les 8 primeres, fins ~105 Hz, son el bombo)
@@ -30,11 +34,24 @@ GENERE = os.environ.get('GENERE', 'hard').strip() or 'hard'
 T0 = time.time()
 AVISOS = []
 
+# --- revisio visual amb Gemini (mira fotogrames de cada proposta i descarta cartells, logos, text, entrevistes, plans estatics...)
+CLAU = (os.environ.get('GEMINI_API_KEY') or '').strip()
+BASE_GEMINI = os.environ.get('GEMINI_BASE') or 'https://generativelanguage.googleapis.com/v1beta'
+MODELS_GEMINI = [m for m in (os.environ.get('GEMINI_MODELS') or 'gemini-3.8-flash,gemini-3.6-flash').split(',') if m.strip()]
+VISIO_MIN = 5            # nota minima (0-10) perque una proposta dj/festival es mostri
+VISIO_BONA = 7           # a partir d'aqui la confianca es 'mitjana' (o 'alta' en el nivell exacte)
+VISIO_FALLS = [0]        # fallades seguides: a la tercera es deixa de provar
+MIN_INICI_EXACTE = 20.0  # un 'exacte' que cau als primers segons d'un set es gairebe sempre una falsa coincidencia (intro, veu, ambient)
+USATS = []               # (url, segon) ja proposats a altres temes: un mateix moment no es proposa dues vegades
+
 PENALITZA = ('reaction', 'tutorial', 'lyric', 'slowed', 'reverb', 'karaoke', 'nightcore', '8d audio', 'loop', 'mashup',
              'cover by', 'review', 'how to', 'fl studio', 'podcast', 'interview', 'unboxing', 'gameplay')
 FESTIVALS_SET = ('live', 'set', 'mainstage', 'closing', 'opening', 'defqon', 'qlimax', 'intents', 'reverze', 'decibel', 'tomorrowland',
                  'ultra', 'edc', 'awakenings', 'sunrise', 'creamfields', 'mysteryland', 'dominator', 'supremacy', 'hard bass', 'festival',
                  'q-dance', 'hardstyle.nl', 'pinkpop', 'loveland')
+
+
+FORA_GENERE = ('tech house', 'techno', 'deep house', 'melodic', 'afro house', 'progressive', 'drum and bass', 'dnb', 'trance', 'lounge', 'chill')
 
 
 def avis(t):
@@ -268,6 +285,101 @@ def puntua_visual(lum, dif, T, dr, L, tol=3):
     return {'nota': round(nota, 3), 'moviment': round(mov, 2), 'talls': int(tall.sum()), 'impacte': round(impacte, 2), 'llum': round(float(l.mean()), 1)}
 
 
+def fotos(video, t0, L, anc, n=5):
+    """Fotogrames (JPEG 384 px) d'una proposta: t0 = segon del fitxer on comenca el clip, L = durada, anc = segon del drop dins el clip."""
+    punts = sorted({round(min(L - 0.3, max(0.2, x)), 2) for x in (0.10 * L, 0.35 * L, anc + 0.4, 0.70 * L, 0.95 * L)})[:n]
+    res = []
+    for k, x in enumerate(punts):
+        f = f"{WORK}/foto_{k}.jpg"
+        if os.path.exists(f):
+            os.remove(f)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', f'{max(0.0, t0 + x):.2f}', '-i', video, '-frames:v', '1',
+                        '-vf', 'scale=384:-2', '-q:v', '4', f], capture_output=True)
+        if os.path.exists(f) and os.path.getsize(f) > 500:
+            with open(f, 'rb') as fh:
+                res.append(base64.b64encode(fh.read()).decode())
+    return res
+
+
+ESQUEMA_VISIO = {'type': 'object', 'properties': {
+    'usable': {'type': 'boolean'}, 'score': {'type': 'integer'}, 'problem': {'type': 'string'}, 'reason': {'type': 'string'}},
+    'required': ['usable', 'score', 'problem', 'reason']}
+
+
+def revisio(fts, tema, tipus):
+    """Gemini mira els fotogrames i diu si serveixen de fons per a un TikTok de hard dance. Torna {'score','usable','motiu'} o None si no es pot."""
+    if not CLAU or requests is None or len(fts) < 3 or VISIO_FALLS[0] >= 3:
+        return None
+    prompt = (f"You choose background footage for a vertical TikTok video of a hard dance / hardstyle channel. The track is "
+              f"'{tema['artista']} - {tema['nom']}'. The {len(fts)} images below are frames, in order, from ONE candidate clip of about 10 seconds "
+              f"(source type: {tipus}). The drop of the track lands at the 3rd image.\n"
+              "GOOD: festival crowd with hands up, main stage, big lights, lasers, pyro, fireworks, confetti, a DJ or MC performing on a big stage, "
+              "energetic camera movement, bright colourful visuals, a clear peak of energy around the drop.\n"
+              "BAD: title cards, logos, lineup/ticket/sponsor graphics, any big text or subtitles, interviews or people talking to camera, "
+              "static or very dark or empty shots, lyric videos, screen recordings, slideshows, a small club or bar or a DJ in a room, "
+              "a non-dance scene, very different music genre (techno club, tech house, lounge), blurry footage, watermarks covering the image.\n"
+              "Reply as JSON: usable (false if the clip has any BAD frame that would ruin it), score 0-10 (10 = perfect hard dance festival "
+              "energy with a peak at the drop), problem (one of: none, text, logo, static, dark, interview, wrong_genre, small_venue, other), "
+              "reason (max 15 words).")
+    parts = [{'text': prompt}] + [{'inline_data': {'mime_type': 'image/jpeg', 'data': b}} for b in fts]
+    cos = {'contents': [{'role': 'user', 'parts': parts}],
+           'generationConfig': {'responseMimeType': 'application/json', 'responseJsonSchema': ESQUEMA_VISIO, 'maxOutputTokens': 2000}}
+    i_model = 0
+    for intent in range(4):
+        try:
+            r = requests.post(f"{BASE_GEMINI}/models/{MODELS_GEMINI[i_model]}:generateContent", json=cos, timeout=120,
+                              headers={'x-goog-api-key': CLAU})
+        except requests.RequestException:
+            time.sleep(5)
+            continue
+        if r.status_code in (401, 403):
+            avis('Gemini no accepta la clau GEMINI_API_KEY: les propostes no es revisen visualment.')
+            VISIO_FALLS[0] = 99
+            return None
+        if r.status_code == 404 and i_model + 1 < len(MODELS_GEMINI):
+            i_model += 1
+            continue
+        if r.status_code == 400 and 'responseJsonSchema' in cos['generationConfig']:
+            cos['generationConfig'] = {'maxOutputTokens': 2000}                       # alguna combinacio no agrada: JSON nomes per escrit
+            parts[0]['text'] += "\nReturn ONLY a JSON object with keys usable, score, problem, reason."
+            continue
+        if r.status_code != 200:
+            time.sleep(min(30, 5 * 2 ** intent))
+            continue
+        try:
+            c = (r.json().get('candidates') or [{}])[0]
+            text = ''.join(p.get('text', '') for p in (c.get('content') or {}).get('parts', []) if not p.get('thought'))
+            text = re.sub(r'^\s*```(?:json)?|```\s*$', '', text.strip())
+            d = json.loads(text[text.find('{'):text.rfind('}') + 1])
+            VISIO_FALLS[0] = 0
+            return {'score': max(0, min(10, int(d.get('score', 0)))), 'usable': bool(d.get('usable')),
+                    'problema': str(d.get('problem', ''))[:20], 'motiu': str(d.get('reason', ''))[:140]}
+        except (ValueError, TypeError, KeyError):
+            continue
+    VISIO_FALLS[0] += 1
+    if VISIO_FALLS[0] == 3:
+        avis("Gemini ha fallat tres vegades seguides: la resta de propostes no s'han revisat visualment.")
+    return None
+
+
+def aplica_visio(op, rev, estricte):
+    """Posa el veredicte de la revisio a la proposta. Torna False si s'ha de descartar."""
+    if rev is None:
+        op['vista'] = None
+        return True
+    op['vista'] = rev
+    dolent = (not rev['usable']) or rev['score'] < (3 if not estricte else VISIO_MIN)
+    op['nota'] += f" Revisió visual {rev['score']}/10: {rev['motiu']}"
+    if dolent:
+        return False
+    op['puntuacio'] = round(op['puntuacio'] + 0.08 * rev['score'], 3)
+    if estricte:                                       # dj/festival: la confianca la marca la revisio
+        op['confianca'] = 'mitjana' if rev['score'] >= VISIO_BONA else 'baixa'
+    elif rev['score'] < VISIO_BONA and op['confianca'] == 'alta':
+        op['confianca'] = 'mitjana'
+    return True
+
+
 def miniatura(video, t):
     f = f"{WORK}/mini.jpg"
     if os.path.exists(f):
@@ -286,6 +398,24 @@ def artistes_de(artista):
     return [p.strip() for p in parts if p.strip()][:3]
 
 
+def norm(s):
+    s = unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower()
+    return ' ' + ' '.join(re.findall(r'[a-z0-9]+', s)) + ' '
+
+
+def nom_ok(text, artista):
+    """L'artista apareix al text com a paraula sencera (BITCRUSHER no es BITCRUSHR) i no nomes com a lloc ('Live at BAQ')."""
+    t, a = norm(text), norm(artista).strip()
+    if not a or len(a) < 2:
+        return False
+    for m in re.finditer(r'(?<= )' + re.escape(a) + r'(?= )', t):
+        abans = t[:m.start()].split()[-1:] or ['']
+        if abans[0] in ('at', 'in', 'from', 'de', 'en', 'club', 'bar'):
+            continue
+        return True
+    return False
+
+
 def paraules(s):
     return [w for w in re.findall(r"[a-z0-9']+", s.lower()) if len(w) > 2]
 
@@ -293,15 +423,19 @@ def paraules(s):
 def puntua_candidat(c, artistes, nom):
     t, ch = c['titol'].lower(), c['canal'].lower()
     s = 0.0
-    if any(a.lower() in t or a.lower() in ch for a in artistes):
+    if any(nom_ok(t, a) or nom_ok(ch, a) for a in artistes):
         s += 2
     pn = paraules(nom)
-    if pn and all(w in t for w in pn):
+    if pn and all(w in norm(t) for w in pn):
         s += 3
     if any(k in t for k in FESTIVALS_SET):
         s += 1
     if any(k in t for k in PENALITZA):
         s -= 5
+    if GENERE == 'hard' and any(k in t for k in FORA_GENERE) and not any(k in t for k in ('hard techno', 'hardtechno', 'hardstyle', 'hardcore', 'uptempo', 'rawstyle')):
+        s -= 5                                              # un set de techno o tech house no es hard dance
+    if c['data'][:4].isdigit() and datetime.date.today().year - int(c['data'][:4]) > 2:
+        s -= 5                                              # un set vell no porta el tema nou, i la imatge queda antiga
     s += min(2.0, math.log10(c['vistes'] + 10) / 3.5)
     if c['data'][:4].isdigit():
         anys = datetime.date.today().year - int(c['data'][:4])
@@ -326,18 +460,23 @@ def candidats_sets(tema, exclou_id):
                 continue
             vistos.add(c['id'])
             c['nota'] = puntua_candidat(c, artistes, nom)
-            c['artista_ok'] = any(a.lower() in (c['titol'] + ' ' + c['canal']).lower() for a in artistes)
+            c['artista_ok'] = any(nom_ok(c['titol'], a) or nom_ok(c['canal'], a) for a in artistes)
+            pn = paraules(nom)
+            c['tema_ok'] = bool(pn) and all(w in norm(c['titol']) for w in pn)
             llista.append(c)
     llista.sort(key=lambda c: -c['nota'])
-    return [c for c in llista if c['nota'] > -1][:MAX_SETS_TEMA]
+    # un set on no surt ni l'artista ni el tema no te cap motiu per ser-hi (abans entraven per coincidencia de paraules soltes)
+    return [c for c in llista if c['nota'] > -1 and (c['artista_ok'] or c['tema_ok'])][:MAX_SETS_TEMA]
 
 
 def candidats_festival(tema):
     artistes = artistes_de(tema['artista']) or [tema['nom']]
     any_ = datetime.date.today().year
     if GENERE == 'hard':
-        consultes = [f"{artistes[0]} festival aftermovie", f"Defqon.1 {any_ - 1} official aftermovie", f"Qlimax {any_ - 1} official aftermovie",
-                     'Intents Festival official aftermovie', 'Reverze official aftermovie', f"hardstyle festival aftermovie {any_ - 1}"]
+        consultes = [f"{artistes[0]} festival aftermovie", f"{artistes[0]} hardstyle mainstage live",
+                     f"Defqon.1 {any_ - 1} official aftermovie", f"Qlimax {any_ - 1} official aftermovie", f"Intents Festival {any_ - 1} official aftermovie",
+                     f"Reverze {any_ - 1} official aftermovie", f"Dominator {any_ - 1} official aftermovie", f"Hard Bass {any_ - 1} official aftermovie",
+                     f"REBiRTH Festival {any_ - 1} aftermovie", f"Decibel outdoor {any_ - 1} official aftermovie", f"hardstyle festival aftermovie {any_ - 1}"]
     else:
         consultes = [f"{artistes[0]} festival aftermovie", f"Tomorrowland {any_ - 1} official aftermovie", f"Ultra Music Festival {any_ - 1} aftermovie",
                      f"EDC Las Vegas {any_ - 1} official aftermovie", f"Creamfields {any_ - 1} official aftermovie", f"Mysteryland {any_ - 1} aftermovie"]
@@ -345,7 +484,7 @@ def candidats_festival(tema):
     for q in consultes:
         if not queda_temps():
             break
-        for c in cerca(q, 6):
+        for c in cerca(q, 5):
             t = c['titol'].lower()
             if c['id'] in vistos or not (60 <= c['dur'] <= MAX_DUR_AFTER) or not any(k in t for k in ('aftermovie', 'after movie', 'recap', 'highlights', 'official')):
                 continue
@@ -355,7 +494,7 @@ def candidats_festival(tema):
             c['nota'] = math.log10(c['vistes'] + 10) + (2 if artistes[0].lower() in t else 0) + (1 if 'official' in t else 0)
             llista.append(c)
     llista.sort(key=lambda c: -c['nota'])
-    return llista[:4]
+    return llista[:(6 if CLAU else 4)]
 
 
 # ------------------------------------------------------------------ referencia: el tros del teu tema
@@ -420,16 +559,21 @@ def escoltar_set(c):
 
 
 def opcio_visual(url, a, b, T, dr, L):
-    """Baixa un tros petit del video i el puntua; torna (nota_dict, miniatura) o (None, None)."""
+    """Baixa un tros petit del video i el puntua; torna (nota_dict, miniatura, fotogrames) o (None, None, [])."""
     a = max(0.0, a)
     f = baixar_tros(url, f"{WORK}/v", a, b, FORMAT_VIDEO_PETIT)
     if not f:
-        return None, None
+        return None, None, []
     lum, dif = fotogrames(f)
     pv = puntua_visual(lum, dif, T - a, dr, L) if len(lum) else None
     mini = miniatura(f, T - a)
+    fts = fotos(f, (T - dr) - a, L, dr) if CLAU else []
     os.remove(f)
-    return pv, mini
+    return pv, mini, fts
+
+
+def ja_usat(url, inici, marge=25.0):
+    return any(u == url and abs(i - inici) < marge for u, i in USATS)
 
 
 def nivell_exacte(tema, ref, candidats):
@@ -447,15 +591,23 @@ def nivell_exacte(tema, ref, candidats):
         print(f"      {c['titol'][:50]}: pic {pic:.2f}, 2n pic {segon:.2f}, z {z:.1f}, estirada {f}", flush=True)
         if pic < MIN_PIC or z < MIN_Z or pic - segon < MIN_MARGE:      # el que de veritat delata una coincidencia falsa es que n'hi hagi una altra igual de bona
             continue
+        alta = pic >= PIC_ALT and pic - segon >= MARGE_ALT
+        if not alta and not (c.get('artista_ok') or c.get('tema_ok')):
+            print("        descartat: coincidencia fluixa i el set no parla ni de l'artista ni del tema", flush=True)
+            continue
         T = k / FR + ref['anc_R'] * f                       # segon del set on cau l'ancora (el drop; o l'inici del clip si no n'hi ha)
         ini = T - anc                                       # segon del set que correspon a l'inici del clip
-        if ini < 0:
+        if ini < MIN_INICI_EXACTE:
+            print(f"        descartat: el clip cauria al segon {ini:.0f} del set (intro: coincidencia sospitosa)", flush=True)
             continue
-        pv, mini = opcio_visual(c['url'], ini - 1, ini + L + 1, T, anc, L)
+        pv, mini, fts = opcio_visual(c['url'], ini - 1, ini + L + 1, T, anc, L)
         res.append({'tipus': 'exacte', 'url': c['url'], 'inici': round(ini, 2), 'titol': c['titol'], 'canal': c['canal'], 'dur': c['dur'],
-                    'confianca': 'alta' if (pic >= PIC_ALT and pic - segon >= MARGE_ALT) else 'mitjana', 'puntuacio': round(pic + (pv['nota'] if pv else 0) * 0.3, 3),
+                    'confianca': 'alta' if alta else 'mitjana', 'puntuacio': round(pic + (pv['nota'] if pv else 0) * 0.3, 3),
                     'visual': pv, 'miniatura': mini, 'detall': {'pic': round(pic, 3), 'segon_pic': round(segon, 3), 'z': round(z, 1), 'estirada': f},
                     'nota': f"El tema sona al minut {mmss(T)} d'aquest set (coincidència {pic:.2f})."})
+        if not aplica_visio(res[-1], revisio(fts, tema, 'same track in a live set'), False):
+            print(f"        descartat per la revisio visual: {res[-1]['vista']['motiu']}", flush=True)
+            res.pop()
     res.sort(key=lambda o: -o['puntuacio'])
     return res[:2]
 
@@ -477,15 +629,20 @@ def nivell_dj(tema, ref):
             break
         if fets.get(url, 0) >= 2:
             continue
+        if ja_usat(url, t - anc):
+            continue
         fets[url] = fets.get(url, 0) + 1
         c = SETS_ARTISTA[tema['pos']][url]
-        pv, mini = opcio_visual(url, t - anc - 2, t - anc + L + 2, t, anc, L)
+        pv, mini, fts = opcio_visual(url, t - anc - 2, t - anc + L + 2, t, anc, L)
         if not pv:
             continue
         res.append({'tipus': 'dj', 'url': url, 'inici': round(t - anc, 2), 'titol': c['titol'], 'canal': c['canal'], 'dur': c['dur'],
                     'confianca': 'mitjana' if pv['nota'] >= 0.45 else 'baixa', 'puntuacio': round(pv['nota'] + 0.2 * min(1, v), 3),
                     'visual': pv, 'miniatura': mini,
                     'nota': f"El DJ punxa un drop al minut {mmss(t)} d'aquest set." + ('' if ref['dr'] is not None else ' (No he pogut detectar el drop del teu tros: alineació aproximada.)')})
+        if not aplica_visio(res[-1], revisio(fts, tema, 'same DJ in another set'), True):
+            print(f"        descartat per la revisio visual: {res[-1]['vista']['motiu']}", flush=True)
+            res.pop()
     res.sort(key=lambda o: -o['puntuacio'])
     return res[:2]
 
@@ -494,8 +651,9 @@ def nivell_festival(tema, ref):
     L = ref['durada']
     anc = ref['dr'] if ref['dr'] is not None else 1.0
     res = []
+    revisa = bool(CLAU) and requests is not None
     for c in candidats_festival(tema):
-        if not queda_temps():
+        if not queda_temps() or len(res) >= 6:
             break
         print(f"   aftermovie: {c['titol'][:70]} ({mmss(c['dur'])})", flush=True)
         f = baixar(c['url'], f"{WORK}/aft", FORMAT_VIDEO_PETIT)
@@ -515,13 +673,20 @@ def nivell_festival(tema, ref):
                 i = int(round(T * VFPS))                    # s'afina: el flaix arrenca just al fotograma on la llum puja mes de cop
                 salts = [(lum[k + 1] - lum[k], k) for k in range(max(0, i - 3), min(len(lum) - 1, i + 4))]
                 T2 = (max(salts)[1] + 1) / VFPS if salts and max(salts)[0] > 12 else T
-                triats.append((n_, T2, pv))
-            if len(triats) == 2:
+                if not ja_usat(c['url'], T2 - anc):
+                    triats.append((n_, T2, pv))
+            if len(triats) == (4 if revisa else 2):           # amb revisio visual es miren mes moments i es queden els bons
                 break
         for n_, T, pv in triats:
-            res.append({'tipus': 'festival', 'url': c['url'], 'inici': round(T - anc, 2), 'titol': c['titol'], 'canal': c['canal'], 'dur': c['dur'],
-                        'confianca': 'mitjana' if n_ >= 0.5 else 'baixa', 'puntuacio': round(n_, 3), 'visual': pv, 'miniatura': miniatura(f, T),
-                        'nota': f"Moment de més impacte visual, al minut {mmss(T)}." + ('' if ref['dr'] is not None else ' (Alineació aproximada.)')})
+            op = {'tipus': 'festival', 'url': c['url'], 'inici': round(T - anc, 2), 'titol': c['titol'], 'canal': c['canal'], 'dur': c['dur'],
+                  'confianca': 'mitjana' if n_ >= 0.5 else 'baixa', 'puntuacio': round(n_, 3), 'visual': pv, 'miniatura': miniatura(f, T),
+                  'nota': f"Moment de més impacte visual, al minut {mmss(T)}." + ('' if ref['dr'] is not None else ' (Alineació aproximada.)')}
+            if revisa:
+                rev = revisio(fotos(f, max(0.0, T - anc), L, anc), tema, 'festival aftermovie')
+                if not aplica_visio(op, rev, True):
+                    print(f"        descartat per la revisio visual: {op['vista']['motiu']}", flush=True)
+                    continue
+            res.append(op)
         os.remove(f)
     res.sort(key=lambda o: -o['puntuacio'])
     return res[:2]
@@ -547,10 +712,15 @@ def cerca_tema(tema):
         opcions += nivell_dj(tema, ref)
     if len(opcions) < 3 and queda_temps():
         opcions += nivell_festival(tema, ref)
+    if not CLAU:                                           # sense revisio visual, el que tenia confianca 'baixa' no es mostra (abans sortien sets sense relacio)
+        opcions = [o for o in opcions if o['confianca'] != 'baixa' or o['tipus'] == 'festival']
     ordre = {'exacte': 0, 'dj': 1, 'festival': 2}
     opcions.sort(key=lambda o: (ordre[o['tipus']], -o['puntuacio']))
+    opcions = opcions[:4]
+    for o in opcions:
+        USATS.append((o['url'], o['inici']))
     return {'pos': tema['pos'], 'nom': tema['nom'], 'artista': tema['artista'], 'inici_tema': round(ref['inici'], 2), 'durada': ref['durada'],
-            'drop_tema': None if ref['dr'] is None else round(ref['dr'], 2), 'opcions': opcions[:4], 'avisos': []}
+            'drop_tema': None if ref['dr'] is None else round(ref['dr'], 2), 'opcions': opcions, 'avisos': [] if opcions else ['No he trobat cap moment prou bo: millor posar-hi una imatge manualment.']}
 
 
 def guardar(sortida):
