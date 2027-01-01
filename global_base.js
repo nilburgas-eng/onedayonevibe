@@ -279,6 +279,8 @@ function renderTracks() {
             <div class="track-head">
                 <span>#${t.pos}</span>
                 <span>
+                    <button class="btn-icona btn-icona-gris" ${i === 0 ? 'disabled' : ''} onclick="G.moure(${i}, -1)" aria-label="Pujar">▲</button>
+                    <button class="btn-icona btn-icona-gris" ${i === estat.tracks.length - 1 ? 'disabled' : ''} onclick="G.moure(${i}, 1)" aria-label="Baixar">▼</button>
                     <button class="btn-icona" onclick="G.obrirYoutube(${i})">🎬</button>
                     ${T.afegir ? `<button class="btn-icona btn-icona-gris" onclick="G.eliminarTrack(${i})">✕</button>` : ''}
                 </span>
@@ -337,6 +339,22 @@ G.obrirYoutube = function (i) {
     obrirEnllac(t.yt_url
         ? t.yt_url
         : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${t.artista} ${t.nom} official video`)}`);
+};
+
+// Puja (-1) o baixa (+1) un tema. Les propostes d'imatge van per posició: s'intercanvien amb el tema.
+G.moure = function (i, d) {
+    const j = i + d;
+    if (j < 0 || j >= estat.tracks.length) return;
+    const a = estat.tracks[i], b = estat.tracks[j];
+    const pa = a.pos, pb = b.pos;
+    estat.tracks[i] = b; estat.tracks[j] = a;
+    a.pos = pb; b.pos = pa;
+    const xa = propostes[pa], xb = propostes[pb];
+    delete propostes[pa]; delete propostes[pb];
+    if (xa) propostes[pb] = xa;
+    if (xb) propostes[pa] = xb;
+    desarPropostes();
+    renderTracks();
 };
 
 G.afegirTrack = function () {
@@ -736,8 +754,9 @@ function pintarRecom() {
         recom.temes.forEach((r, k) => {
             const jaHi = recomJaAfegit(r);
             const img = urlSegura(r.portada, ['www.hdrr.info', 'hdrr.info']) ? `<img class="quadrada" src="${esc(r.portada)}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" />` : '';
-            const meta = [r.genere, r.data, r.punts !== null && r.punts !== undefined ? r.punts + ' punts' : ''].filter(Boolean).map(esc).join(' · ');
-            const motius = (r.motius || []).slice(0, 2).map(esc).join(' · ');
+            const punts = !r.senyal ? 'sense dades per valorar-lo' : (r.punts !== null && r.punts !== undefined ? r.punts + ' punts' : '');
+            const meta = [r.genere, r.data, punts].filter(Boolean).map(esc).join(' · ');
+            const motius = r.senyal ? (r.motius || []).slice(0, 2).map(esc).join(' · ') : '';
             h += `<div class="opc ${jaHi ? 'triada' : ''}">${img}<div class="opc-info">
                 <div class="opc-tipus">#${k + 1} ${esc(r.nom)}</div>
                 <div class="opc-titol">${esc(r.artista)}</div>
@@ -788,6 +807,7 @@ G.carregarRecomanacions = async function () {
         const temes = (Array.isArray(data.temes) ? data.temes : []).filter(x => x && typeof x.nom === 'string' && x.nom.trim()).map(x => ({
             nom: x.nom, artista: String(x.artista || ''), genere: String(x.genere || ''), data: String(x.data || ''),
             punts: (typeof x.punts === 'number') ? x.punts : null,
+            senyal: x.senyal !== false,
             motius: Array.isArray(x.motius) ? x.motius.map(String) : [],
             spotify_url: urlSegura(x.spotify_url, ['open.spotify.com']) ? x.spotify_url : '',
             portada: urlSegura(x.portada, ['www.hdrr.info', 'hdrr.info']) ? x.portada : ''
@@ -837,7 +857,9 @@ G.omplirAmbRecom = function () {
     }
     renderTracks();
     pintarRecom();
-    mostrarStatus(`✅ ${n} temes omplerts. Revisa l'ordre, que el #1 és el millor, i els temps.`, 'ok');
+    const senseDades = recom.temes.slice(0, n).filter(r => !r.senyal).length;
+    mostrarStatus(`✅ ${n} temes omplerts. Revisa l'ordre, que el #1 és el millor, i els temps.` +
+        (senseDades ? `<br>⚠️ ${senseDades} no tenen dades per valorar-los: van ordenats per data, així que decideix tu.` : ''), senseDades ? 'info' : 'ok');
 };
 
 G.veureRecom = function (k, camp) {
