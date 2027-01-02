@@ -95,3 +95,73 @@
         }
     });
 })();
+
+
+/* ======================================================================================================
+ * Then vs Now — les cançons d'un artista d'abans i després d'un any de tall
+ * ====================================================================================================== */
+(function () {
+    G.tvnEra = function (i, v) { G.estat().tracks[i].era = v; G.refrescar(); };
+
+    G.registrar({
+        id: 'thenvsnow',
+        familia: 'Comparatives',
+        nom: 'Then vs Now',
+        subtitol: 'Abans i després d\'un any de tall',
+        workflow: 'thenvsnow.yml',
+        tarda: '15-20 min',
+        config: [
+            { id: 'artista', tipus: 'text', etiqueta: 'Artista', placeholder: 'Hardwell', requerit: true },
+            { id: 'any_tall', tipus: 'text', etiqueta: 'Any de tall (THEN abans / NOW després)', placeholder: '2018', valor: '2018' },
+            { id: 'estil', tipus: 'select', etiqueta: 'Estil de detecció', opcions: [
+                ['energetic', '⚡ Energètic (EDM, House, Techno)'],
+                ['melodic', '🎵 Melòdic (Hardstyle, Trance)'],
+                ['vocal', '🎤 Vocal (Pop, cançons amb veu)']
+            ] },
+            { id: 'genere', tipus: 'select', etiqueta: 'Gènere (només per a la descripció)', opcions: [
+                ['hard', '🔥 Hard (hardstyle, hardcore, hard techno...)'],
+                ['electronic', '🎧 Electronic Dance']
+            ] }
+        ],
+        cerca: {
+            workflow: 'thenvsnow_buscar.yml',
+            json: 'thenvsnow_data.json',
+            artistaCfg: 'artista',
+            missatge: 'Buscant cançons (Last.fm + MusicBrainz)...',
+            espera: 'Espera 1-2 min',
+            nota: 'Busca les cançons més conegudes de l\'artista i les separa en THEN i NOW segons l\'any de tall.',
+            entrades: cfg => ({ artista: String(cfg.artista || '').trim(), any_tall: String(cfg.any_tall || '').trim() }),
+            alCarregar: (data) => data.any_tall ? { any_tall: String(data.any_tall) } : {}
+        },
+        temes: {
+            titol: 'Les cançons (THEN i NOW)',
+            min: 2, inicials: 0, afegir: true,
+            camps: { artista: false, any: true, nomManual: true },
+            artistaCfg: 'artista',
+            pegaEtiqueta: 'un tema per línia',
+            campsExtra: { era: 'THEN' },
+            htmlMarca: (t) => `<span class="badge ${t.era === 'NOW' ? 'badge-now' : 'badge-then'}">${t.era === 'NOW' ? 'NOW' : 'THEN'}</span>`,
+            htmlExtraAlt: (t, i) => `<div class="track-full"><select onchange="G.tvnEra(${i}, this.value)">` +
+                `<option value="THEN" ${t.era !== 'NOW' ? 'selected' : ''}>THEN 🔵</option><option value="NOW" ${t.era === 'NOW' ? 'selected' : ''}>NOW 🟠</option></select></div>`,
+            sortidaTrack: (t, o) => { o.era = t.era === 'NOW' ? 'NOW' : 'THEN'; if (o.any === undefined) o.any = t.any; }
+        },
+        entrades: (cfg, tracks) => ({
+            artista: String(cfg.artista || '').trim(), any_tall: String(cfg.any_tall || '').trim(), estil: cfg.estil || 'energetic',
+            tracks: JSON.stringify(tracks)
+        }),
+        descripcio: {
+            workflow: 'descripcio.yml', json: 'descripcio_thenvsnow.json',
+            descripcio_video: 'A vertical video that compares the older tracks (THEN) and the newer tracks (NOW) of an artist around a cut-off year.',
+            focus: 'Mention the artist and ask viewers whether they prefer the THEN or the NOW era.',
+            dades: (temes, cfg) => ({ artista: String(cfg.artista || '').trim(), any: String(cfg.any_tall || '').trim() }),
+            frases: [
+                '{artista}: then vs now 🔥 Which era do you prefer? 👇',
+                '{artista} before and after {any}. Old school or new school? 👇',
+                'Then or now? The two eras of {artista}. Pick a side 👇'
+            ],
+            hashtags: { hard: ['#harddance'], electronic: ['#edm'], defecte: ['#harddance'] },
+            extres: ['#thenvsnow', '#hardstyle', '#rave', '#music']
+        },
+        sortida: { tag: cfg => 'thenvsnow_' + String(cfg.artista || '').trim().toLowerCase().replace(/ /g, '_'), video: 'thenvsnow_final.mp4', portada: 'thenvsnow_portada.png', portades: 'thenvsnow_portada' }
+    });
+})();
