@@ -252,6 +252,15 @@ function render() {
             <textarea id="dades-paste" rows="6" placeholder="Enganxa aquí les dades copiades"></textarea>
             <button class="btn btn-secondary" onclick="G.importarDades()">✅ Carregar</button>
         </div></div>`;
+    if (F.descripcio) {
+        h += `<div class="card"><h2>📝 Descripció i hashtags</h2>
+            <p class="nota">Text per enganxar a TikTok: una frase i exactament 4 hashtags a partir dels temes. La pots editar abans de copiar-la.</p>
+            ${F.descripcio.workflow ? `<button class="btn btn-accent" onclick="G.generarDescripcioIA()">✨ Generar amb Gemini</button>
+            <button class="btn btn-secondary" onclick="G.carregarDescripcio()">🔄 Carregar descripció</button>` : ''}
+            <button class="btn btn-secondary" onclick="G.generarDescripcio()">⚡ Versió ràpida (sense IA)</button>
+            <textarea id="desc-box" rows="8" placeholder="Prem «Generar descripció»"></textarea>
+            <button class="btn btn-secondary" onclick="G.copiarDescripcio()">📋 Copiar descripció</button></div>`;
+    }
     h += `<button class="btn btn-green" onclick="G.generarVideo()">🎬 Generar vídeo</button>`;
     h += `<div class="card"><h2>⬇️ Descarregar / Esborrar</h2>
         <button class="btn btn-secondary" onclick="G.veureEstat()">📊 Consultar estat</button>
@@ -688,6 +697,127 @@ G.recuperarAutodesat = function (i) {
 G.descartarAutodesat = function () {
     try { localStorage.removeItem(clau('autodesat')); } catch (e) {}
     mostrarStatus('Dades desades descartades.', 'info');
+};
+
+
+// ------------------------------------------------------------------ descripció i 4 hashtags
+function netejaTag(s) {
+    const t = String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    return t.length >= 3 ? '#' + t.slice(0, 24) : '';
+}
+
+function primerArtista(a) {
+    return String(a || '').split(/\s*(?:&|,|\bx\b|\bfeat\.?|\bft\.?|\bvs\.?|\band\b|\bwith\b)\s*/i)[0].trim();
+}
+
+function llistaArtistes(a) {
+    return String(a || '').split(/\s*(?:&|,|\bx\b|\bfeat\.?|\bft\.?|\bvs\.?|\band\b|\bwith\b)\s*/i).map(x => x.trim()).filter(Boolean);
+}
+
+let darreraFrase = -1;
+
+G.generarDescripcio = function () {
+    try {
+        const D = F.descripcio || {};
+        const temes = estat.tracks.filter(t => t.nom && t.nom.trim()).sort((a, b) => a.pos - b.pos);
+        if (!temes.length) { mostrarStatus('❌ Omple primer els temes (nom i artista).', 'error'); return; }
+        const t1 = temes[0];
+        const setmana = (estat.cfg.setmana_text || '').trim();
+        const dades = {
+            n1: t1.nom.trim(), a1: llistaArtistes(t1.artista).slice(0, 2).join(' & '), total: temes.length,
+            genere: estat.cfg.genere === 'hard' ? 'hard dance' : 'electronic dance',
+            setmana: setmana ? ' (' + setmana + ')' : ''
+        };
+        const frases = D.frases && D.frases.length ? D.frases : ['{n1} by {a1}: which one is your #1? 👇'];
+        let k = Math.floor(Math.random() * frases.length);
+        if (frases.length > 1 && k === darreraFrase) k = (k + 1) % frases.length;
+        darreraFrase = k;
+        let frase = frases[k].replace(/\{(\w+)\}/g, (m, c) => dades[c] !== undefined ? dades[c] : m);
+        if (!dades.a1) frase = frase.replace(/\s+by\s+(?=[:,.!?\s]|$)/i, ' ').replace(/\s+/g, ' ');
+        const base = (D.hashtags && (D.hashtags[estat.cfg.genere] || D.hashtags.defecte)) || ['#harddance', '#newreleases'];
+        const tags = [];
+        const posa = x => { const n = netejaTag(x); if (n && !tags.includes(n) && tags.length < 4) tags.push(n); };
+        base.slice(0, 2).forEach(posa);
+        temes.forEach(t => posa(primerArtista(t.artista)));       // artistes dels primers temes
+        (D.extres || ['#music', '#edm', '#newmusic', '#rave']).forEach(posa);
+        $('desc-box').value = frase.trim() + '\n\n' + tags.join(' ');
+        mostrarStatus('✅ Descripció generada. Edita-la si vols i copia-la.', 'ok');
+    } catch (err) {
+        mostrarStatus('❌ No s\'ha pogut generar la descripció: ' + esc(err.message), 'error');
+    }
+};
+
+let sondeigDesc = 0;
+
+G.generarDescripcioIA = async function () {
+    const D = F.descripcio;
+    const temes = estat.tracks.filter(t => t.nom && t.nom.trim()).sort((a, b) => a.pos - b.pos)
+        .map(t => ({ pos: t.pos, nom: t.nom.trim(), artista: (t.artista || '').trim() }));
+    if (!temes.length) { mostrarStatus('❌ Omple primer els temes (nom i artista).', 'error'); return; }
+    mostrarStatus('⏳ Demanant la descripció a Gemini...', 'info');
+    const res = await dispararWorkflow(D.workflow, {
+        format_id: F.id, format_nom: F.nom, format_desc: D.descripcio_video || '',
+        genere: String(estat.cfg.genere || 'hard'), setmana: String(estat.cfg.setmana_text || ''),
+        temes: JSON.stringify(temes)
+    });
+    if (res.status !== 204) { mostrarStatus(`❌ Error ${res.status}: ${esc(res.detall)}`, 'error'); return; }
+    try { localStorage.setItem(clau('desc_cerca'), JSON.stringify({ ts: Date.now() })); } catch (e) {}
+    mostrarStatus('✅ Gemini hi està treballant.<br>⏳ Triga uns 40-60 segons: la descripció apareixerà sola al quadre.', 'ok');
+    const meu = ++sondeigDesc;
+    let intents = 0;
+    const bucle = async () => {
+        if (meu !== sondeigDesc) return;
+        intents++;
+        const fet = await G.carregarDescripcio(true);
+        if (!fet && intents < 20 && meu === sondeigDesc) setTimeout(bucle, 10000);
+        else if (!fet && meu === sondeigDesc) mostrarStatus('⏱️ Encara no està. Mira «Consultar estat» i toca «Carregar descripció» quan acabi.', 'info');
+    };
+    setTimeout(bucle, 25000);
+};
+
+// silenci=true: no diu res si encara no hi és (ho fa servir el sondeig). Torna true si s'ha carregat.
+G.carregarDescripcio = async function (silenci) {
+    const D = F.descripcio;
+    try {
+        const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${D.json}?t=${Date.now()}`,
+            { headers: { 'Authorization': `token ${TOKEN}`, 'Accept': 'application/vnd.github.v3.raw' } });
+        if (r.status !== 200) {
+            if (!silenci) mostrarStatus('❌ Encara no hi ha cap descripció generada amb Gemini.', 'error');
+            return false;
+        }
+        const data = await r.json();
+        let cerca = null;
+        try { cerca = JSON.parse(localStorage.getItem(clau('desc_cerca'))); } catch (e) {}
+        const generat = Date.parse(data.generat || '');
+        if (cerca && isFinite(generat) && generat < cerca.ts - 120000) {
+            if (!silenci) mostrarStatus('⏳ Aquesta descripció és d\'una petició anterior: la nova encara no ha acabat. Torna-ho a provar d\'aquí a un moment.', 'info');
+            return false;
+        }
+        const caption = String(data.caption || '').replace(/#/g, '').trim();
+        const tags = (Array.isArray(data.hashtags) ? data.hashtags : []).map(netejaTag).filter(Boolean).slice(0, 4);
+        if (!caption || tags.length < 4) {
+            if (!silenci) mostrarStatus('⚠️ La descripció que hi ha no és vàlida. Torna a generar-la.', 'error');
+            return false;
+        }
+        $('desc-box').value = caption + '\n\n' + tags.join(' ');
+        mostrarStatus('✅ Descripció de Gemini carregada. Edita-la si vols i copia-la.', 'ok');
+        return true;
+    } catch (e) {
+        if (!silenci) mostrarStatus('❌ Error carregant: ' + esc(e.message), 'error');
+        return false;
+    }
+};
+
+G.copiarDescripcio = async function () {
+    const box = $('desc-box');
+    if (!box || !box.value.trim()) { mostrarStatus('❌ Genera primer la descripció.', 'error'); return; }
+    try {
+        await navigator.clipboard.writeText(box.value);
+        mostrarStatus('✅ Descripció copiada al porta-retalls.', 'ok');
+    } catch (e) {
+        box.focus(); box.select();
+        mostrarStatus('Selecciona el text del quadre i copia\'l manualment.', 'info');
+    }
 };
 
 // ------------------------------------------------------------------ còpia de seguretat manual
