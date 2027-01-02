@@ -22,6 +22,10 @@ on:
         description: 'Text de la setmana (opcional)'
         required: false
         default: ''
+      focus:
+        description: 'Que ha de destacar la frase (opcional)'
+        required: false
+        default: ''
       temes:
         description: 'Temes JSON'
         required: true
@@ -53,6 +57,7 @@ jobs:
           GENERE: ${{ github.event.inputs.genere }}
           SETMANA: ${{ github.event.inputs.setmana }}
           TEMES: ${{ github.event.inputs.temes }}
+          FOCUS: ${{ github.event.inputs.focus }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python3 -u odov_descripcio.py
 
