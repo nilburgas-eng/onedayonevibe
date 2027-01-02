@@ -1,10 +1,12 @@
 import os, json, re, subprocess, base64, shutil, random
 try:
-    from portada import genera_portada, separa_titol_event
+    from portada import genera_portada, genera_portades, separa_titol_event
 except Exception as _e:      # si falta portada.py al repo, el video es fa igualment sense portada
     print(f"AVIS: no es pot carregar portada.py ({_e}); no es generara la portada")
     def genera_portada(*a, **k):
         return None
+    def genera_portades(*a, **k):
+        return []
     def separa_titol_event(t):
         return (t, "")
 PORTADA_SRCS = {}            # pos -> (video, t_ini, t_fi): d'on es treu el fotograma de la portada
@@ -529,14 +531,24 @@ for track in tracks:
     txt_str = ",".join(txt)
     has_thumb = os.path.exists(thumb_path) and os.path.getsize(thumb_path) > 1000
 
-    usar_fons = bool(FONS_URL) and not video_manual and pos in offsets_fons
+    # imatge triada a la cerca d'imatges: te prioritat sobre el video de fons compartit
+    _v_url, _v_ini = track.get('visual_url'), track.get('visual_inici')
+    _triada = False
+    if _v_url and _v_ini not in (None, '') and not video_manual:
+        try:
+            offsets_fons[pos] = max(0.0, float(_v_ini))
+            _triada = True
+            print(f"   Imatge triada ({track.get('visual_tipus') or 'cerca'}): {_v_url} a {int(offsets_fons[pos]//60):02d}:{offsets_fons[pos]%60:04.1f}")
+        except Exception as _e:
+            print(f"   AVIS: imatge triada no valida ({_e})")
+    usar_fons = (bool(FONS_URL) and not video_manual and pos in offsets_fons) or _triada
     fons_path = None
     if usar_fons:
         fons_path = os.path.expanduser(f"~/videos/{pos:02d}_fons.mp4")
         offset_fons = offsets_fons[pos]
         inici_baixada = max(0, offset_fons - PADDING_FONS)
         durada_baixada = durada + 2 * PADDING_FONS
-        ok_fons = baixar_tros_fons(FONS_URL, inici_baixada, durada_baixada, fons_path)
+        ok_fons = baixar_tros_fons(_v_url if _triada else FONS_URL, inici_baixada, durada_baixada, fons_path)
         if ok_fons:
             print(f"   Tram de fons OK ({int(offset_fons//60):02d}:{int(offset_fons%60):02d})")
         else:
@@ -544,6 +556,7 @@ for track in tracks:
             usar_fons = False
             fons_path = None
 
+    print(f"   VISUAL #{pos}: " + ("imatge en moviment (" + ("triada" if _triada else "video de fons compartit") + ")" if (usar_fons and fons_path) else "videoclip original del tema"))
     PORTADA_SRCS[pos] = ((fons_path, PADDING_FONS + 0.1 * durada, PADDING_FONS + 0.9 * durada) if (usar_fons and fons_path)
                          else (video_path, inici + 0.1 * durada, inici + 0.9 * durada))
     input_parts = [f'-ss {inici} -i "{video_path}"']
@@ -727,14 +740,14 @@ cmd = f'ffmpeg {inputs_str}{extra_inputs} -filter_complex "{filter_complex}" -ma
 os.system(cmd)
 print("Video final generat!")
 
-# ---------------- portada de TikTok (extra; si falla, el video ja esta fet) ----------------
+# ---------------- portades de TikTok (extra; si falla, el video ja esta fet) ----------------
 try:
-    _src = PORTADA_SRCS.get(1) or (PORTADA_SRCS[min(PORTADA_SRCS)] if PORTADA_SRCS else None)
-    if _src and os.path.exists(output_final):
-        print("\nGenerant la portada...")
-        _k, _t, _s = subtitol_complet, titol_complet, ""
-        genera_portada(video=_src[0], t_ini=_src[1], t_fi=_src[2], kicker=_k, titol=_t, subtitol=_s,
-                       sortida=f"{OUTPUT}/top10drops_portada.png")
+    if PORTADA_SRCS and os.path.exists(output_final):
+        print("\nGenerant les portades...")
+        _fonts = [PORTADA_SRCS[k] for k in sorted(PORTADA_SRCS)]          # primer el #1
+        _fets = genera_portades(_fonts, titol=titol_complet, subtitol=subtitol_complet, kicker="",
+                                sortida=f"{OUTPUT}/top10drops_portada.png", etiqueta="DROPS", marca="", n=4)
+        print(f"   {len(_fets)} portades generades")
     else:
         print("\nPortada: no hi ha cap video d'on treure el fotograma")
 except Exception as _e:
