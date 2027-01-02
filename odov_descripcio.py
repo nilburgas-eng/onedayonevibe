@@ -6,6 +6,7 @@
 #  FORMAT_DESC  que es el video (frase en angles, opcional)
 #  GENERE       hard | electronic
 #  SETMANA      text de la setmana (opcional)
+#  FOCUS        que ha de destacar la frase (opcional). Per defecte: el tema numero 1 i el seu artista
 #  TEMES        JSON  [{pos, nom, artista}]   (pos 1 = el primer de la llista)
 #  OUT_JSON     fitxer de sortida (per defecte descripcio_<FORMAT_ID>.json)
 #  GEMINI_API_KEY  (secret del repo)
@@ -20,6 +21,8 @@ FORMAT_NOM = (os.environ.get('FORMAT_NOM') or 'Top 5').strip()
 FORMAT_DESC = (os.environ.get('FORMAT_DESC') or '').strip()
 GENERE = (os.environ.get('GENERE') or 'hard').strip()
 SETMANA = (os.environ.get('SETMANA') or '').strip()
+FOCUS = (os.environ.get('FOCUS') or '').strip() or 'Mention the top track (number one) and its artist(s) naturally.'
+FIX = '#harddance' if (os.environ.get('GENERE') or 'hard').strip() == 'hard' else '#edm'      # l'unic hashtag fix; els altres 3 son dinamics
 OUT_JSON = os.environ.get('OUT_JSON') or f'descripcio_{FORMAT_ID}.json'
 MAX_CAPTION = 180
 NUMS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten'}
@@ -54,13 +57,13 @@ def neteja_caption(c):
 
 
 def hashtags_valids(llista, temes):
-    tags = []
+    """Exactament 4: el fix (#harddance / #edm) primer i 3 de dinamics (els que proposa Gemini; si en falten, artistes i generics)."""
+    tags = [FIX]
     for h in llista or []:
         t = tag(str(h))
-        if t and t not in tags:
+        if t and t not in tags and len(tags) < 4:
             tags.append(t)
-    base = ['#harddance', '#newreleases'] if GENERE == 'hard' else ['#edm', '#newmusic']
-    extra = base + [tag(a) for t in temes for a in artistes(t.get('artista'))[:1]] + ['#hardstyle', '#rave', '#music']
+    extra = [tag(a) for t in temes for a in artistes(t.get('artista'))[:1]] + ['#newreleases', '#hardstyle', '#rave', '#music']
     for t in extra:
         if t and t not in tags and len(tags) < 4:
             tags.append(t)
@@ -81,12 +84,12 @@ def prompt(temes):
         f"VIDEO FORMAT: {FORMAT_NOM}. {FORMAT_DESC}\n"
         f"GENRE: {'hard dance (hardstyle, rawstyle, hardcore, hard techno...)' if GENERE == 'hard' else 'electronic dance music'}\n"
         + (f"PERIOD: {SETMANA}\n" if SETMANA else '') +
-        f"TRACKS, in the order of the list (1 is the top one):\n{llista}\n\n"
+        f"TRACKS, in the order of the list:\n{llista}\n\n"
         "Write:\n"
-        "- caption: ONE or TWO short sentences, maximum 150 characters in total. Mention the top track (number one) and its artist(s) naturally "
-        "and end with a hook or question that makes people comment (e.g. which one is their favourite). At most two emojis.\n"
-        "- hashtags: exactly 4 relevant lowercase hashtags, each starting with # and with no spaces, mixing the genre/topic with the names of the "
-        "artists of the top tracks.\n\n"
+        f"- caption: ONE or TWO short sentences, maximum 150 characters in total. {FOCUS} "
+        "End with a hook or question that makes people comment (e.g. which one is their favourite). At most two emojis.\n"
+        f"- hashtags: exactly 4 lowercase hashtags, each starting with # and with no spaces. The FIRST must be {FIX}. The other 3 are chosen by you "
+        "from the content: artist names, the subgenre, the topic.\n\n"
         "STRICT RULES: the character # must NEVER appear in the caption (TikTok turns it into a hashtag), so never write '#1', write 'number one' "
         "or 'the top spot'. Do not invent facts about the tracks or the artists (only use the information above). Do not use quotation marks "
         "around the caption. Vary the wording: avoid the cliché 'This week's'.\n\nReturn JSON with caption and hashtags.")
