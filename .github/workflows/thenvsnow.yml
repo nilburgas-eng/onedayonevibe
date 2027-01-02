@@ -41,6 +41,7 @@ jobs:
           wget -q "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-ExtraBold.ttf" -O ~/fonts/Montserrat-ExtraBold.ttf
           wget -q "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Medium.ttf" -O ~/fonts/Montserrat-Medium.ttf
           wget -q "https://github.com/JulietaUla/Montserrat/raw/master/fonts/ttf/Montserrat-Bold.ttf" -O ~/fonts/Montserrat-Bold.ttf
+          wget -q "https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf" -O ~/fonts/Anton.ttf
           echo "Fonts: $(ls ~/fonts/ | wc -l)"
 
       - name: Descarregar credencials des del Drive
@@ -88,6 +89,7 @@ jobs:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
           LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python3 thenvsnow.py
 
       - name: Pujar video final a GitHub Releases
@@ -135,4 +137,36 @@ jobs:
                   data=f
               )
           print(f"Pujat: {r2.status_code}")
+          PYEOF
+
+      - name: Pujar portades a GitHub Releases
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 << 'PYEOF'
+          import os, glob, requests
+          repo = "${{ github.repository }}"
+          artista = "${{ github.event.inputs.artista }}"
+          tag = "thenvsnow_" + artista.lower().replace(' ', '_')
+          headers = {"Authorization": f"token {os.environ['GITHUB_TOKEN']}"}
+          fitxers = sorted(glob.glob(os.path.expanduser("~/output/*_portada*.png")))
+          if not fitxers:
+              print("Sense portada (no s'ha generat)")
+              raise SystemExit(0)
+          r = requests.get(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", headers=headers)
+          if r.status_code != 200:
+              print(f"AVIS: no trobo el release {tag} ({r.status_code}), no es puja la portada")
+              raise SystemExit(0)
+          release = r.json()
+          upload_url = release['upload_url'].split('{')[0]
+          for a in release.get('assets', []):          # les portades d'una generacio anterior es treuen totes (fins a 4 per generacio)
+              if '_portada' in a['name'] and a['name'].endswith('.png'):
+                  requests.delete(f"https://api.github.com/repos/{repo}/releases/assets/{a['id']}", headers=headers)
+          for p in fitxers:
+              nom = os.path.basename(p)
+              with open(p, 'rb') as f:
+                  r3 = requests.post(f"{upload_url}?name={nom}",
+                      headers={**headers, "Content-Type": "image/png"}, data=f)
+              print(f"Portada pujada ({nom}): {r3.status_code}")
           PYEOF
