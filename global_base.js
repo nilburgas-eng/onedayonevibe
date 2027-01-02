@@ -26,6 +26,9 @@ const G = window.G = {};
     .marca.down { background: rgba(255,72,72,.18); color: #ff6b6b; }
     .marca.new { background: #ffc21a; color: #000; }
     .marca.same { background: rgba(255,255,255,.12); color: #ddd; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 5px; margin-left: 8px; }
+    .badge-then { background: #00BFFF; color: #000; }
+    .badge-now { background: #FF6B00; color: #000; }
     .track-extra { border-top: 1px solid #333; margin-top: 8px; padding-top: 6px; }
     .track-extra label { font-size: 12px; color: #aaa; }
     .extra-estat { font-size: 12px; color: #666; margin: -6px 0 8px; }
@@ -169,6 +172,7 @@ function tagSortida() {
 
 // artista d'un tema: el seu, o el de la configuració (formats d'un sol artista, com Evolució)
 function art(t) {
+    if (F && F.temes.artistaFn) return String(F.temes.artistaFn(estat.cfg, t) || '').trim();
     return F && F.temes.artistaCfg ? String(estat.cfg[F.temes.artistaCfg] || '').trim() : String((t && t.artista) || '').trim();
 }
 
@@ -261,8 +265,8 @@ G.registrar = function (def) {
     def.config = def.config || [];
     def.temes = Object.assign({ titol: 'Els temes', min: 2, inicials: 5, afegir: false, checks: [], pegaEtiqueta: 'Nom - Artista',
         camps: {}, artistaCfg: null, ordenarPerAny: false, parseLlista: null,
-        maxVideo: null, intercanviar: false, campsExtra: {}, htmlExtra: null, htmlAbans: null, alCanviar: null, sortidaTrack: null }, def.temes || {});
-    def.temes.camps = Object.assign({ artista: true, any: false, nomManual: false }, def.temes.camps);
+        maxVideo: null, max: null, tsRequerit: false, artistaFn: null, urlVideo: null, htmlGrid2: null, intercanviar: false, campsExtra: {}, htmlExtra: null, htmlAbans: null, alCanviar: null, sortidaTrack: null }, def.temes || {});
+    def.temes.camps = Object.assign({ artista: true, any: false, nomManual: false, yt: true }, def.temes.camps);
     def.sortida = def.sortida || null;
     formats[def.id] = def;
     if (!ordre.includes(def.id)) ordre.push(def.id);
@@ -301,7 +305,7 @@ function htmlCfg(c) {
     } else {
         inp = `<input type="text" id="cfg-${c.id}" placeholder="${esc(c.placeholder || '')}" value="${esc(v)}" oninput="G.canviCfg('${c.id}', this.value)" />`;
     }
-    return `<label>${esc(c.etiqueta)}</label>${inp}`;
+    return `<label>${esc(c.etiqueta)}</label>${inp}${c.nota ? `<p class="nota">${esc(c.nota)}</p>` : ''}`;
 }
 
 G.canviCfg = function (id, valor) {
@@ -318,7 +322,8 @@ function render() {
         h += `<div class="card"><h2>✏️ Pas 1 — Configuració</h2>${F.config.map(htmlCfg).join('')}
             ${F.cerca ? `<button class="btn btn-primary" onclick="G.cercarCancons()">${esc(F.cerca.boto || '🔍 Buscar cançons')}</button>
             <button class="btn btn-secondary" onclick="G.carregarCancons()">🔄 Carregar llista</button>
-            <p class="nota">${esc(F.cerca.nota || '')}</p>` : ''}</div>`;
+            <p class="nota">${esc(F.cerca.nota || '')}</p>` : ''}
+            ${(F.enllacos || []).map((e, k) => `<button class="btn btn-secondary" onclick="G.obrirEnllacFormat(${k})">${esc(e.text)}</button>${e.nota ? `<p class="nota">${esc(e.nota)}</p>` : ''}`).join('')}</div>`;
     }
     h += `<div class="card"><h2>🎵 Pas 2 — ${esc(T.titol)}</h2>
         ${F.recomanacions ? '<div id="recom-box"></div>' : ''}
@@ -419,7 +424,7 @@ function renderTracks() {
             ${C.nomManual ? `<div class="track-full"><input type="text" placeholder="Nom que es mostra (opcional)" value="${esc(t.nom_manual || '')}" oninput="G.actualitzar(${i}, 'nom_manual', this.value)" /></div>` : ''}
             <div class="track-grid">
                 <input type="text" id="ts-${i}" placeholder="Timestamp (mm:ss, opcional)" value="${esc(t.ts_invalid ? t.ts_text : segonsAStr(t.timestamp_manual))}" oninput="G.actualitzar(${i}, 'ts', this.value, false)" onchange="G.actualitzar(${i}, 'ts', this.value, true)" />
-                <input type="text" placeholder="URL YouTube (opcional)" value="${esc(t.yt_url)}" oninput="G.actualitzar(${i}, 'yt', this.value)" />
+                ${C.yt === false ? (T.htmlGrid2 ? T.htmlGrid2(t, i) : '') : `<input type="text" placeholder="URL YouTube (opcional)" value="${esc(t.yt_url)}" oninput="G.actualitzar(${i}, 'yt', this.value)" />`}
             </div>
             <div class="ts-hint" id="tsh-${i}"></div>
             ${T.htmlExtra ? T.htmlExtra(t, i) : ''}
@@ -468,8 +473,12 @@ G.actualitzar = function (i, camp, valor, final) {
     if (F.temes.alCanviar) F.temes.alCanviar(t, i, camp, valor);
 };
 
+G.obrirEnllacFormat = function (k) { const e = (F.enllacos || [])[k]; if (e) obrirEnllac(e.url); };
+
 G.obrirYoutube = function (i) {
     const t = estat.tracks[i];
+    const directa = F.temes.urlVideo ? F.temes.urlVideo(t, Object.assign({}, estat.cfg)) : null;
+    if (directa) { obrirEnllac(directa); return; }
     obrirEnllac(t.yt_url
         ? t.yt_url
         : `https://www.youtube.com/results?search_query=${encodeURIComponent(`${art(t)} ${t.nom_manual || t.nom} official video`.replace(/\s+/g, ' ').trim())}`);
@@ -542,7 +551,7 @@ G.eliminarTrack = function (i) {
 G.omplirDesDeLlista = function () {
     const raw = $('llista-paste').value;
     if (F.temes.parseLlista) {                        // formats amb llista pròpia (p. ex. «2015 - Nom https://youtu.be/…» a Evolució): substitueix tota la llista
-        const { temes, avisos } = F.temes.parseLlista(raw);
+        const { temes, avisos } = F.temes.parseLlista(raw, Object.assign({}, estat.cfg));
         if (temes.length < F.temes.min) { mostrarStatus(`❌ Escriu almenys ${F.temes.min} temes (un per línia).`, 'error'); return; }
         estat.tracks = temes.map((x, k) => Object.assign(trackBuit(k + 1), x));
         propostes = {}; desarPropostes();
@@ -559,8 +568,9 @@ G.omplirDesDeLlista = function () {
         const neta = linia.replace(/^\s*\d+\s*[\.\)\:]\s*/, '').trim();
         let nom = neta, artista = '';
         const idx = neta.indexOf(' - ');
-        if (idx !== -1) { nom = neta.slice(0, idx).trim(); artista = neta.slice(idx + 3).trim(); }
+        if (idx !== -1 && F.temes.camps.artista !== false) { nom = neta.slice(0, idx).trim(); artista = neta.slice(idx + 3).trim(); }
         if (!nom) return;
+        if (F.temes.max && i >= F.temes.max) return;
         if (estat.tracks[i]) {
             estat.tracks[i].nom = nom;
             estat.tracks[i].artista = artista;
@@ -602,6 +612,13 @@ G.generarVideo = async function () {
     if (valids.length < F.temes.min) {
         mostrarStatus(`❌ Omple com a mínim ${F.temes.min} temes ${F.temes.camps.artista === false ? "(amb nom)" : "(nom i artista)"}`, "error");
         return;
+    }
+    if (F.temes.tsRequerit) {
+        const sense = valids.filter(t => !t.ts_invalid && (t.timestamp_manual === null || t.timestamp_manual === undefined));
+        if (sense.length) {
+            mostrarStatus('❌ Aquests moments tenen nom però no timestamp i no sortirien al vídeo: ' + sense.map(t => '#' + t.pos).join(', ') + '. Posa\'ls el temps o esborra el nom.', 'error');
+            return;
+        }
     }
     for (const c of F.config.filter(c => c.requerit)) {
         if (!String(estat.cfg[c.id] || '').trim()) { mostrarStatus(`❌ Omple «${esc(c.etiqueta)}».`, 'error'); return; }
