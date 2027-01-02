@@ -1,0 +1,97 @@
+name: Evolucio - Buscar imatges
+
+on:
+  workflow_dispatch:
+    inputs:
+      genere:
+        description: 'Genere: hard o electronic'
+        required: false
+        default: 'hard'
+      tracks:
+        description: 'Tracks JSON'
+        required: true
+
+concurrency:
+  group: evolucio-visuals
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout codi
+        uses: actions/checkout@v4
+
+      - name: Instal·lar dependencies
+        run: |
+          pip install -U "yt-dlp[default]" requests numpy google-auth google-api-python-client
+          sudo apt-get update
+          sudo apt-get install -y --fix-missing ffmpeg
+
+      - name: Descarregar cookies des del Drive
+        env:
+          GDRIVE_FILE_ID: ${{ secrets.GDRIVE_FILE_ID }}
+        run: |
+          python3 << 'PYEOF'
+          import os
+          import requests
+          from google.oauth2.service_account import Credentials
+          from googleapiclient.discovery import build
+
+          r = requests.get(
+              "https://drive.google.com/uc?export=download&id=" + os.environ["GDRIVE_FILE_ID"],
+              timeout=60
+          )
+          r.raise_for_status()
+
+          with open("credentials.json", "wb") as f:
+              f.write(r.content)
+
+          creds = Credentials.from_service_account_file(
+              "credentials.json",
+              scopes=["https://www.googleapis.com/auth/drive"]
+          )
+          service = build("drive", "v3", credentials=creds)
+          files = service.files().list(
+              q="name='cookies.txt'",
+              fields="files(id, name)"
+          ).execute().get("files", [])
+
+          if not files:
+              raise SystemExit("No s'ha trobat cookies.txt al Drive")
+
+          with open("cookies.txt", "wb") as f:
+              f.write(service.files().get_media(fileId=files[0]["id"]).execute())
+
+          print("Cookies OK")
+          PYEOF
+
+      - name: Buscar imatges
+        timeout-minutes: 50
+        env:
+          TRACKS: ${{ github.event.inputs.tracks }}
+          GENERE: ${{ github.event.inputs.genere }}
+          OUT_JSON: evolucio_visuals.json
+          VISUALS_MAX_ANYS: '15'
+          TEMPS_MAX: '2700'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 -u odov_visuals.py
+
+      - name: Guardar les propostes al repo
+        if: always()
+        run: |
+          [ -f evolucio_visuals.json ] || { echo "Sense propostes per guardar"; exit 0; }
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add evolucio_visuals.json
+          git commit -m "Propostes d'imatge Evolucio" || echo "Sense canvis"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && break
+            echo "Torno a provar ($i)"
+            sleep 5
+          done
