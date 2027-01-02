@@ -42,6 +42,8 @@ VISIO_MIN = 6            # nota minima (0-10) perque una proposta dj/festival es
 VISIO_BONA = 7           # a partir d'aqui la confianca es 'mitjana' (o 'alta' en el nivell exacte)
 VISIO_FALLS = [0]        # fallades seguides: a la tercera es deixa de provar
 MIN_INICI_EXACTE = 20.0  # un 'exacte' que cau als primers segons d'un set es gairebe sempre una falsa coincidencia (intro, veu, ambient)
+MAX_ANYS_SET = int(os.environ.get('VISUALS_MAX_ANYS') or 2)       # sets mes vells que aixo es penalitzen (temes nous: 2; per a un clàssic, puja-ho)
+MAX_ANYS_FESTIVAL = MAX_ANYS_SET + 1
 USATS = []               # (url, segon) ja proposats a altres temes: un mateix moment no es proposa dues vegades
 
 PENALITZA = ('reaction', 'tutorial', 'lyric', 'slowed', 'reverb', 'karaoke', 'nightcore', '8d audio', 'loop', 'mashup',
@@ -434,7 +436,7 @@ def puntua_candidat(c, artistes, nom):
         s -= 5
     if GENERE == 'hard' and any(k in t for k in FORA_GENERE) and not any(k in t for k in ('hard techno', 'hardtechno', 'hardstyle', 'hardcore', 'uptempo', 'rawstyle')):
         s -= 5                                              # un set de techno o tech house no es hard dance
-    if c['data'][:4].isdigit() and datetime.date.today().year - int(c['data'][:4]) > 2:
+    if c['data'][:4].isdigit() and datetime.date.today().year - int(c['data'][:4]) > MAX_ANYS_SET:
         s -= 5                                              # un set vell no porta el tema nou, i la imatge queda antiga
     s += min(2.0, math.log10(c['vistes'] + 10) / 3.5)
     if c['data'][:4].isdigit():
@@ -493,7 +495,7 @@ def candidats_festival(tema):
             vistos.add(c['id'])
             c['nota'] = math.log10(c['vistes'] + 10) + (2 if artistes[0].lower() in t else 0) + (1 if 'official' in t else 0)
             anys = datetime.date.today().year - int(c['data'][:4]) if c['data'][:4].isdigit() else 3
-            if anys > 3 or any(str(y) in t for y in range(2005, datetime.date.today().year - 3)):
+            if anys > MAX_ANYS_FESTIVAL or any(str(y) in t for y in range(2005, datetime.date.today().year - MAX_ANYS_FESTIVAL)):
                 continue                                    # aftermovies vells (Qlimax 2012, Defqon.1 2016...): la imatge queda antiga
             c['nota'] += 1.5 if anys <= 1 else 0
             llista.append(c)
