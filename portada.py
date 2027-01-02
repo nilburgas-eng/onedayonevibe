@@ -18,7 +18,7 @@ COLORS = {            # color de l'etiqueta segons el format (RELEASES, CHART i 
     'NEWS': '#10B981', 'SETS': '#8B5CF6', 'DROPS': '#EC4899', 'TOP 10': '#14B8A6', 'TOP 5': '#FFB000',
     'GUESS': '#84CC16', 'ICONIC': '#D4AF37', 'HOOK': '#F43F5E',
     'REWIND': '#F5B700', 'TALK': '#FF8A1F', 'STORIES': '#2F8FE0',
-    'EVOLUTION': '#06B6D4',
+    'EVOLUTION': '#06B6D4', 'THEN VS NOW': '#6366F1',
 }
 MESOS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
@@ -320,7 +320,21 @@ def linies_titol(text, ample=AMPLE_TEXT, max_linies=2):
         linies.append(cur)
         if len(linies) <= max_linies and all(amplada(l, font) * 1.08 <= ample for l in linies):
             return linies, mida
-    return [text], 70
+    if max_linies < 3:          # titol molt llarg: s'accepta una tercera linia abans de reduir-lo fins a fer-lo il·legible
+        return linies_titol(text, ample, max_linies + 1)
+    for mida in range(66, 39, -4):      # darrer recurs: tres linies cada cop mes petites fins que hi capiguen
+        font = f_titol(mida)
+        linies, cur = [], ''
+        for p in text.split(' '):
+            prova = (cur + ' ' + p).strip()
+            if cur and amplada(prova, font) * 1.08 > ample:
+                linies.append(cur); cur = p
+            else:
+                cur = prova
+        linies.append(cur)
+        if all(amplada(l, font) * 1.08 <= ample for l in linies):
+            return linies, mida
+    return [text], 40
 
 
 def _compon(fr, titol, subtitol, kicker, etiqueta, color, marca, sortida):
