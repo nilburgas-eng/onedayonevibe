@@ -33,6 +33,7 @@ const G = window.G = {};
     .track-extra label { font-size: 12px; color: #aaa; }
     .extra-estat { font-size: 12px; color: #666; margin: -6px 0 8px; }
     .btn-petit { background: #2a2a2a; color: #999; border: 1px solid #444; border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; margin-bottom: 10px; }
+    .resum-error { color: #ff6b6b; }
     `;
     document.head.appendChild(st);
 })();
@@ -313,11 +314,19 @@ G.canviCfg = function (id, valor) {
     estat.cfg[id] = valor;
     if (F.recomanacions && recomActiu() !== abans) pintarRecom();
     if (F.alCanviarCfg) F.alCanviarCfg(id, valor);
+    pintarResum();
 };
 
 function render() {
     const T = F.temes;
     let h = '';
+    if (F.extern) {                       // format que encara viu a la seva pàgina pròpia: Global només l'obre (no es perd res)
+        $('app').innerHTML = `<div class="card"><h2>🧰 ${esc(F.nom)}</h2><p class="nota">${esc(F.extern.nota || 'Aquest format té una eina pròpia amb el seu flux.')}</p>
+            ${(F.extern.botons || [{ text: '▶ Obrir ' + F.nom, url: F.extern.url }]).map((b, k) => `<button class="btn btn-green" onclick="G.obrirExtern(${k})">${esc(b.text)}</button>`).join('')}</div>
+            <div class="card"><button class="btn btn-secondary" onclick="G.canviarToken()">🔑 Canviar token</button></div>`;
+        $('subtitol').textContent = `${F.nom}${F.subtitol ? ' — ' + F.subtitol : ''}`;
+        return;
+    }
     if (F.config.length) {
         h += `<div class="card"><h2>✏️ Pas 1 — Configuració</h2>${F.config.map(htmlCfg).join('')}
             ${F.cerca ? `<button class="btn btn-primary" onclick="G.cercarCancons()">${esc(F.cerca.boto || '🔍 Buscar cançons')}</button>
@@ -325,7 +334,8 @@ function render() {
             <p class="nota">${esc(F.cerca.nota || '')}</p>` : ''}
             ${(F.enllacos || []).map((e, k) => `<button class="btn btn-secondary" onclick="G.obrirEnllacFormat(${k})">${esc(e.text)}</button>${e.nota ? `<p class="nota">${esc(e.nota)}</p>` : ''}`).join('')}</div>`;
     }
-    h += `<div class="card"><h2>🎵 Pas 2 — ${esc(T.titol)}</h2>
+    if (F.resum) h = h.replace(/<\/div>$/, '') + '<div id="resum-fmt" class="nota"></div></div>';
+    if (!F.senseTemes) h += `<div class="card"><h2>🎵 Pas 2 — ${esc(T.titol)}</h2>
         ${F.recomanacions ? '<div id="recom-box"></div>' : ''}
         <label>📋 O enganxa la llista sencera (una per línia, "${esc(T.pegaEtiqueta)}")</label>
         <textarea id="llista-paste" rows="5" placeholder="${esc(T.pegaExemple || 'Dragonborn - Headhunterz\nThe Vandal - Da Tweekaz')}"></textarea>
@@ -334,7 +344,7 @@ function render() {
         <div id="tracks-list"></div>
         ${T.afegir ? '<button class="btn btn-secondary" onclick="G.afegirTrack()">➕ Afegir tema</button>' : ''}
     </div>`;
-    if (F.imatges) {
+    if (F.imatges && !F.senseTemes) {
         h += `<div class="card"><h2>🔎 Pas 3 — Imatges alternatives</h2>
             <p class="nota">Marca «Buscar imatge» als temes que no tinguin un bon videoclip. El sistema busca, per ordre: un set on sona aquest mateix tema just en aquest tros, el mateix DJ punxant, o un festival/aftermovie, i alinea la imatge amb el drop. Triga uns 10-25 minuts. Quan acabi, carrega les propostes i tria.</p>
             <button class="btn btn-secondary" onclick="G.buscarImatges()">🔎 Buscar imatges</button>
@@ -373,6 +383,15 @@ function render() {
     $('subtitol').textContent = `${F.nom}${F.subtitol ? ' — ' + F.subtitol : ''}`;
     renderTracks();
     pintarRecom();
+    pintarResum();
+}
+
+function pintarResum() {
+    const el = $('resum-fmt');
+    if (!el || !F.resum) return;
+    const r = F.resum(Object.assign({}, estat.cfg)) || {};
+    el.className = 'nota' + (r.error ? ' resum-error' : '');
+    el.innerHTML = r.html || '';
 }
 
 function renderTracks() {
@@ -473,7 +492,14 @@ G.actualitzar = function (i, camp, valor, final) {
     if (F.temes.alCanviar) F.temes.alCanviar(t, i, camp, valor);
 };
 
-G.obrirEnllacFormat = function (k) { const e = (F.enllacos || [])[k]; if (e) obrirEnllac(e.url); };
+G.obrirEnllacFormat = function (k) { const e = (F.enllacos || [])[k]; if (e) obrirEnllac(typeof e.url === 'function' ? e.url(Object.assign({}, estat.cfg)) : e.url); };
+G.obrirExtern = function (k) {
+    const b = (F.extern.botons || [{ url: F.extern.url }])[k];
+    if (!b) return;
+    const u = b.url;
+    if (/^https?:/i.test(u)) { obrirEnllac(u); return; }
+    const a = document.createElement('a'); a.href = u; a.target = '_self'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+};
 
 G.obrirYoutube = function (i) {
     const t = estat.tracks[i];
@@ -608,6 +634,18 @@ function suplentsSortida() {
 }
 
 G.generarVideo = async function () {
+    if (F.senseTemes) {                   // formats d'un sol clip (Hook): només configuració
+        for (const c of F.config.filter(c => c.requerit)) {
+            if (!String(estat.cfg[c.id] || '').trim()) { mostrarStatus(`❌ Omple «${esc(c.etiqueta)}».`, 'error'); return; }
+        }
+        const err = F.valida ? F.valida(Object.assign({}, estat.cfg)) : '';
+        if (err) { mostrarStatus('❌ ' + esc(err), 'error'); return; }
+        mostrarStatus('⏳ Generant vídeo...', 'info');
+        const res = await dispararWorkflow(F.workflow, F.entrades(Object.assign({}, estat.cfg), [], []));
+        if (res.status === 204) mostrarStatus(`✅ Generació iniciada!<br>⏳ Tarda ${F.tarda || 'uns minuts'}. Després "Descarregar vídeo final".`, 'ok');
+        else mostrarStatus(`❌ Error ${res.status}: ${esc(res.detall)}`, 'error');
+        return;
+    }
     const valids = videoTracks().filter(t => t.nom && t.nom.trim());
     if (valids.length < F.temes.min) {
         mostrarStatus(`❌ Omple com a mínim ${F.temes.min} temes ${F.temes.camps.artista === false ? "(amb nom)" : "(nom i artista)"}`, "error");
