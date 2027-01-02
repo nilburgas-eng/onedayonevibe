@@ -1,5 +1,14 @@
 import os, json, re, subprocess, shutil, time
 import requests
+try:
+    from portada import genera_portades, separa_titol_event
+except Exception as _e:      # si falta portada.py al repo, el video es fa igualment sense portada
+    print(f"AVIS: no es pot carregar portada.py ({_e}); no es generara la portada")
+    def genera_portades(*a, **k):
+        return []
+    def separa_titol_event(t):
+        return (t, "")
+PORTADA_SRCS = {}            # numero -> (video, t_ini, t_fi): d'on es treu el fotograma de la portada
 
 OUTPUT = os.path.expanduser("~/output")
 FONTS  = os.path.expanduser("~/fonts")
@@ -359,6 +368,7 @@ for i, track in enumerate(tracks_ordenats):
         continue
 
     offset_dins_tram = min(PADDING, timestamp)
+    PORTADA_SRCS[numero] = (tram_path, offset_dins_tram + 0.1 * durada, offset_dins_tram + 0.9 * durada)
 
     titol1 = "TOP 5 MOMENTS"
     titol2 = DJ.upper().replace("'", "").replace('"', '')
@@ -602,3 +612,18 @@ else:
     r = subprocess.run(["ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", output_final], capture_output=True, text=True)
     durada_total = float(json.loads(r.stdout)['format']['duration'])
     print(f"Video final generat! Durada: {durada_total:.1f}s amb {n_clips} clips")
+
+    # ---------------- portades de TikTok (extra; si falla, el video ja esta fet) ----------------
+    try:
+        if PORTADA_SRCS:
+            print("\nGenerant les portades...")
+            _t, _ev = separa_titol_event(DJ)                 # 'Sub Zero Project @ Defqon.1 2025' -> artista gran, esdeveniment petit
+            _sub, _kick = (_ev, "TOP 5 MOMENTS") if _ev else ("TOP 5 MOMENTS", "")
+            _fonts = [PORTADA_SRCS[k] for k in sorted(PORTADA_SRCS)]          # primer el #1, el millor moment
+            _fets = genera_portades(_fonts, titol=_t.upper(), subtitol=_sub, kicker=_kick,
+                                    sortida=f"{OUTPUT}/top5_portada.png", etiqueta="SETS", marca="", n=4)
+            print(f"   {len(_fets)} portades generades")
+        else:
+            print("\nPortada: no hi ha cap video d'on treure el fotograma")
+    except Exception as _e:
+        print(f"AVIS: portada no generada ({type(_e).__name__}: {_e})")
