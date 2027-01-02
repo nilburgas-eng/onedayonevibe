@@ -15,6 +15,25 @@ const REPO = 'nilburgas-eng/onedayonevibe';
 const TRES_DIES = 3 * 24 * 3600 * 1000;
 const G = window.G = {};
 
+// estils dels elements que només fan servir alguns formats (suplents, marques NEW/fletxes): així global.html no ha de canviar
+(function () {
+    const st = document.createElement('style');
+    st.textContent = `
+    .track.suplent { border-left-color: #666; background: #1c1c1c; }
+    .divisor { text-align: center; font-size: 12px; color: #00BFFF; letter-spacing: 1px; margin: 18px 0 14px; padding: 10px; border-top: 2px dashed #00BFFF; border-bottom: 2px dashed #00BFFF; }
+    .marca { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin-left: 8px; vertical-align: middle; letter-spacing: .5px; }
+    .marca.up { background: rgba(36,224,112,.18); color: #24e070; }
+    .marca.down { background: rgba(255,72,72,.18); color: #ff6b6b; }
+    .marca.new { background: #ffc21a; color: #000; }
+    .marca.same { background: rgba(255,255,255,.12); color: #ddd; }
+    .track-extra { border-top: 1px solid #333; margin-top: 8px; padding-top: 6px; }
+    .track-extra label { font-size: 12px; color: #aaa; }
+    .extra-estat { font-size: 12px; color: #666; margin: -6px 0 8px; }
+    .btn-petit { background: #2a2a2a; color: #999; border: 1px solid #444; border-radius: 6px; padding: 6px 10px; font-size: 12px; cursor: pointer; margin-bottom: 10px; }
+    `;
+    document.head.appendChild(st);
+})();
+
 let TOKEN = localStorage.getItem('github_token') || '';
 const formats = {};
 const ordre = [];
@@ -153,6 +172,16 @@ function art(t) {
     return F && F.temes.artistaCfg ? String(estat.cfg[F.temes.artistaCfg] || '').trim() : String((t && t.artista) || '').trim();
 }
 
+// Temes que surten al vídeo (els de després són suplents, només per a l'historial) i accés per als fitxers de família
+function maxVideo() { return F && F.temes.maxVideo ? F.temes.maxVideo : Infinity; }
+function videoTracks() { return estat.tracks.slice(0, maxVideo()); }
+G.estat = () => estat;
+G.cfg = () => estat.cfg;
+G.refrescar = () => renderTracks();
+G.repo = REPO;
+G.token = () => TOKEN;
+G.normNom = s => normNom(s);
+
 async function releasePerTag(tag) {
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases/tags/${tag}`,
         { headers: { 'Authorization': `token ${TOKEN}` } });
@@ -231,7 +260,8 @@ G.esborrarRelease = async function () {
 G.registrar = function (def) {
     def.config = def.config || [];
     def.temes = Object.assign({ titol: 'Els temes', min: 2, inicials: 5, afegir: false, checks: [], pegaEtiqueta: 'Nom - Artista',
-        camps: {}, artistaCfg: null, ordenarPerAny: false, parseLlista: null }, def.temes || {});
+        camps: {}, artistaCfg: null, ordenarPerAny: false, parseLlista: null,
+        maxVideo: null, intercanviar: false, campsExtra: {}, htmlExtra: null, htmlAbans: null, alCanviar: null, sortidaTrack: null }, def.temes || {});
     def.temes.camps = Object.assign({ artista: true, any: false, nomManual: false }, def.temes.camps);
     def.sortida = def.sortida || null;
     formats[def.id] = def;
@@ -243,7 +273,7 @@ function clau(tipus) { return `global_${tipus}_${F.id}_v1`; }
 function cfgPerDefecte() {
     const cfg = {};
     F.config.forEach(c => {
-        if (c.valor !== undefined) cfg[c.id] = c.valor;
+        if (c.valor !== undefined) cfg[c.id] = typeof c.valor === 'function' ? c.valor() : c.valor;
         else if (c.tipus === 'select' && c.opcions && c.opcions.length) cfg[c.id] = c.opcions[0][0];
         else cfg[c.id] = '';
     });
@@ -251,7 +281,10 @@ function cfgPerDefecte() {
 }
 
 function trackBuit(pos) {
-    return { pos, nom: '', artista: '', any: '', nom_manual: null, timestamp_manual: null, yt_url: null, visual_general: false, buscar_imatge: false };
+    const o = { pos, nom: '', artista: '', any: '', nom_manual: null, timestamp_manual: null, yt_url: null, visual_general: false, buscar_imatge: false };
+    const ex = F && F.temes.campsExtra || {};
+    Object.keys(ex).forEach(k => { o[k] = ex[k]; });
+    return o;
 }
 
 // ------------------------------------------------------------------ pintar la pàgina del format
@@ -262,6 +295,9 @@ function htmlCfg(c) {
         inp = `<select id="cfg-${c.id}" onchange="G.canviCfg('${c.id}', this.value)">` +
             c.opcions.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(v) ? 'selected' : ''}>${esc(o[1])}</option>`).join('') +
             `</select>`;
+    } else if (c.tipus === 'check') {
+        return `<div class="check-row"><input type="checkbox" id="cfg-${c.id}" ${v === true || v === 'true' ? 'checked' : ''} onchange="G.canviCfg('${c.id}', this.checked)" /><label for="cfg-${c.id}">${esc(c.etiqueta)}</label></div>` +
+            (c.nota ? `<p class="nota" id="cfgnota-${c.id}">${esc(c.nota)}</p>` : '');
     } else {
         inp = `<input type="text" id="cfg-${c.id}" placeholder="${esc(c.placeholder || '')}" value="${esc(v)}" oninput="G.canviCfg('${c.id}', this.value)" />`;
     }
@@ -272,6 +308,7 @@ G.canviCfg = function (id, valor) {
     const abans = recomActiu();
     estat.cfg[id] = valor;
     if (F.recomanacions && recomActiu() !== abans) pintarRecom();
+    if (F.alCanviarCfg) F.alCanviarCfg(id, valor);
 };
 
 function render() {
@@ -279,7 +316,7 @@ function render() {
     let h = '';
     if (F.config.length) {
         h += `<div class="card"><h2>✏️ Pas 1 — Configuració</h2>${F.config.map(htmlCfg).join('')}
-            ${F.cerca ? `<button class="btn btn-primary" onclick="G.cercarCancons()">🔍 Buscar cançons</button>
+            ${F.cerca ? `<button class="btn btn-primary" onclick="G.cercarCancons()">${esc(F.cerca.boto || '🔍 Buscar cançons')}</button>
             <button class="btn btn-secondary" onclick="G.carregarCancons()">🔄 Carregar llista</button>
             <p class="nota">${esc(F.cerca.nota || '')}</p>` : ''}</div>`;
     }
@@ -288,6 +325,7 @@ function render() {
         <label>📋 O enganxa la llista sencera (una per línia, "${esc(T.pegaEtiqueta)}")</label>
         <textarea id="llista-paste" rows="5" placeholder="${esc(T.pegaExemple || 'Dragonborn - Headhunterz\nThe Vandal - Da Tweekaz')}"></textarea>
         <button class="btn btn-secondary" onclick="G.omplirDesDeLlista()">📋 Omplir des de la llista</button>
+        <div id="abans-tracks"></div>
         <div id="tracks-list"></div>
         ${T.afegir ? '<button class="btn btn-secondary" onclick="G.afegirTrack()">➕ Afegir tema</button>' : ''}
     </div>`;
@@ -340,22 +378,43 @@ function renderTracks() {
     if (F.imatges) checks.push({ id: 'buscar_imatge', text: '🔎 Buscar imatge (set, DJ o festival)' });
     cont.innerHTML = '';
     const C = T.camps;
+    const ev = T.alCanviar ? 'onchange' : 'oninput';      // si el format reacciona al canviar nom/artista, es fa en sortir del camp (no a cada lletra)
+    const abans = $('abans-tracks');
+    if (abans) abans.innerHTML = T.htmlAbans ? T.htmlAbans(estat.cfg) : '';
     estat.tracks.forEach((t, i) => {
+        const suplent = i >= maxVideo();
+        if (i === maxVideo()) {
+            const sep = document.createElement('div');
+            sep.className = 'divisor';
+            sep.textContent = '—— SUPLENTS · no surten al vídeo ——';
+            cont.appendChild(sep);
+        }
         const div = document.createElement('div');
-        div.className = 'track';
+        div.className = 'track' + (suplent ? ' suplent' : '');
+        div.id = 'track-' + i;
         const fletxes = !T.ordenarPerAny;
-        div.innerHTML = `
+        const etiqueta = suplent ? 'Suplent ' + (i - maxVideo() + 1) : '#' + t.pos;
+        const intercanvi = T.intercanviar ? `<div class="track-full"><select onchange="G.intercanviar(${i}, this.value)"><option value="">⇄ Intercanviar amb…</option>` +
+            estat.tracks.map((u, j) => j === i ? '' : `<option value="${j}">${j < maxVideo() ? '#' + (j + 1) : 'Suplent ' + (j - maxVideo() + 1)} — ${esc(u.nom || 'sense nom')}</option>`).join('') + `</select></div>` : '';
+        const cap = `
             <div class="track-head">
-                <span>#${t.pos}${C.any && t.any !== '' && t.any !== undefined ? ' · ' + esc(t.any) : ''}</span>
+                <span>${etiqueta}${C.any && t.any !== '' && t.any !== undefined ? ' · ' + esc(t.any) : ''}<span id="marca-${i}">${T.htmlMarca && !suplent ? T.htmlMarca(t, i) : ''}</span></span>
                 <span>
                     ${fletxes ? `<button class="btn-icona btn-icona-gris" ${i === 0 ? 'disabled' : ''} onclick="G.moure(${i}, -1)" aria-label="Pujar">▲</button>
                     <button class="btn-icona btn-icona-gris" ${i === estat.tracks.length - 1 ? 'disabled' : ''} onclick="G.moure(${i}, 1)" aria-label="Baixar">▼</button>` : ''}
                     <button class="btn-icona" onclick="G.obrirYoutube(${i})">🎬</button>
                     ${T.afegir ? `<button class="btn-icona btn-icona-gris" onclick="G.eliminarTrack(${i})">✕</button>` : ''}
                 </span>
-            </div>
-            <div class="track-full"><input type="text" placeholder="Nom cançó" value="${esc(t.nom)}" oninput="G.actualitzar(${i}, 'nom', this.value)" /></div>
-            ${C.artista ? `<div class="track-full"><input type="text" placeholder="Artista" value="${esc(t.artista)}" oninput="G.actualitzar(${i}, 'artista', this.value)" /></div>` : ''}
+            </div>`;
+        const noms = `
+            <div class="track-full"><input type="text" placeholder="Nom cançó" value="${esc(t.nom)}" ${ev}="G.actualitzar(${i}, 'nom', this.value)" /></div>
+            ${C.artista ? `<div class="track-full"><input type="text" placeholder="Artista" value="${esc(t.artista)}" ${ev}="G.actualitzar(${i}, 'artista', this.value)" /></div>` : ''}`;
+        if (suplent) {                       // els suplents només necessiten nom i artista
+            div.innerHTML = cap + intercanvi + noms;
+            cont.appendChild(div);
+            return;
+        }
+        div.innerHTML = cap + intercanvi + (T.htmlExtraAlt ? T.htmlExtraAlt(t, i) : '') + noms + `
             ${C.any ? `<div class="track-full"><input type="number" inputmode="numeric" id="any-${i}" placeholder="Any (ordena la llista)" value="${esc(t.any)}" onchange="G.actualitzar(${i}, 'any', this.value)" /></div>` : ''}
             ${C.nomManual ? `<div class="track-full"><input type="text" placeholder="Nom que es mostra (opcional)" value="${esc(t.nom_manual || '')}" oninput="G.actualitzar(${i}, 'nom_manual', this.value)" /></div>` : ''}
             <div class="track-grid">
@@ -363,6 +422,7 @@ function renderTracks() {
                 <input type="text" placeholder="URL YouTube (opcional)" value="${esc(t.yt_url)}" oninput="G.actualitzar(${i}, 'yt', this.value)" />
             </div>
             <div class="ts-hint" id="tsh-${i}"></div>
+            ${T.htmlExtra ? T.htmlExtra(t, i) : ''}
             ${checks.map(c => `<div class="check-row"><input type="checkbox" id="ck-${c.id}-${i}" ${t[c.id] ? 'checked' : ''} onchange="G.actualitzar(${i}, '${c.id}', this.checked)" /><label for="ck-${c.id}-${i}">${esc(c.text)}</label></div>`).join('')}
             ${F.imatges ? `<div id="prop-${i}">${htmlPropostes(i)}</div>` : ''}
         `;
@@ -405,6 +465,7 @@ G.actualitzar = function (i, camp, valor, final) {
     else if (camp === 'any') { t.any = String(valor).trim() === '' ? '' : parseInt(valor, 10); if (F.temes.ordenarPerAny) ordenarPerAny(); }
     else if (camp === 'yt') t.yt_url = valor.trim() || null;
     else t[camp] = valor;
+    if (F.temes.alCanviar) F.temes.alCanviar(t, i, camp, valor);
 };
 
 G.obrirYoutube = function (i) {
@@ -435,6 +496,21 @@ G.moure = function (i, d) {
     if (F.temes.ordenarPerAny) return;
     const j = i + d;
     if (j < 0 || j >= estat.tracks.length) return;
+    intercanvia(i, j);
+    if (F.temes.maxVideo) setTimeout(() => { const el = $('track-' + j); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, 50);
+};
+
+G.intercanviar = function (i, j) {
+    j = parseInt(j, 10);
+    if (isNaN(j) || j === i || j < 0 || j >= estat.tracks.length) return;
+    intercanvia(i, j);
+    setTimeout(() => {
+        const el = $('track-' + j);
+        if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.style.outline = '2px solid #00BFFF'; setTimeout(() => { el.style.outline = ''; }, 1400); }
+    }, 50);
+};
+
+function intercanvia(i, j) {
     const a = estat.tracks[i], b = estat.tracks[j];
     const pa = a.pos, pb = b.pos;
     estat.tracks[i] = b; estat.tracks[j] = a;
@@ -445,7 +521,7 @@ G.moure = function (i, d) {
     if (xb) propostes[pa] = xb;
     desarPropostes();
     renderTracks();
-};
+}
 
 G.afegirTrack = function () {
     estat.tracks.push(trackBuit(estat.tracks.length + 1));
@@ -501,7 +577,7 @@ G.omplirDesDeLlista = function () {
 
 // ------------------------------------------------------------------ generar
 function netejarTracks() {
-    return estat.tracks.map(t => {
+    return videoTracks().map(t => {
         const o = { pos: t.pos, nom: t.nom };
         if (F.temes.camps.artista) o.artista = t.artista;
         if (F.temes.camps.any) o.any = (t.any === '' || t.any === undefined) ? '' : t.any;
@@ -512,12 +588,17 @@ function netejarTracks() {
         if (t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined) {
             o.visual_url = t.visual_url; o.visual_inici = t.visual_inici; o.visual_tipus = t.visual_tipus || 'cerca';
         }
+        if (F.temes.sortidaTrack) F.temes.sortidaTrack(t, o);
         return o;
     });
 }
 
+function suplentsSortida() {
+    return estat.tracks.slice(maxVideo()).filter(t => t.nom && t.nom.trim()).map(t => ({ pos: t.pos, nom: t.nom.trim(), artista: (t.artista || '').trim() }));
+}
+
 G.generarVideo = async function () {
-    const valids = estat.tracks.filter(t => t.nom && t.nom.trim());
+    const valids = videoTracks().filter(t => t.nom && t.nom.trim());
     if (valids.length < F.temes.min) {
         mostrarStatus(`❌ Omple com a mínim ${F.temes.min} temes ${F.temes.camps.artista === false ? "(amb nom)" : "(nom i artista)"}`, "error");
         return;
@@ -529,7 +610,7 @@ G.generarVideo = async function () {
         mostrarStatus('❌ Has marcat «imatge del link general» en algun tema però no has posat el link general (a dalt).', 'error');
         return;
     }
-    const dolents = estat.tracks.filter(t => t.ts_invalid && t.nom && t.nom.trim());
+    const dolents = videoTracks().filter(t => t.ts_invalid && t.nom && t.nom.trim());
     if (dolents.length) {
         mostrarStatus('❌ El temps d\'aquests temes no té un format vàlid: ' +
             dolents.map(t => '#' + t.pos + ' (' + esc(t.ts_text) + ')').join(', ') +
@@ -551,12 +632,12 @@ G.generarVideo = async function () {
     }
     const tracks = netejarTracks();
     const entrades = F.entrades
-        ? F.entrades(Object.assign({}, estat.cfg), tracks)
+        ? F.entrades(Object.assign({}, estat.cfg), tracks, suplentsSortida())
         : Object.assign({}, estat.cfg, { tracks: JSON.stringify(tracks) });
     mostrarStatus('⏳ Generant vídeo...', 'info');
     const res = await dispararWorkflow(F.workflow, entrades);
     if (res.status === 204) {
-        mostrarStatus('✅ Generació iniciada!<br>⏳ Tarda uns minuts. Després "Descarregar vídeo final".', 'ok');
+        mostrarStatus(`✅ Generació iniciada${F.temes.maxVideo ? ' amb els ' + tracks.length + ' primers temes' : ''}!<br>⏳ Tarda ${F.tarda || 'uns minuts'}. Després "Descarregar vídeo final".`, 'ok');
     } else {
         mostrarStatus(`❌ Error ${res.status}: ${esc(res.detall)}`, 'error');
     }
@@ -632,12 +713,12 @@ G.veureImatge = function (i, k) {
 };
 
 G.marcarBuscar = function (v) {
-    estat.tracks.forEach(t => { t.buscar_imatge = !!v; });
+    videoTracks().forEach(t => { t.buscar_imatge = !!v; });
     renderTracks();
 };
 
 G.buscarImatges = async function () {
-    const sel = estat.tracks.filter(t => t.buscar_imatge && t.nom && t.nom.trim() && art(t));
+    const sel = videoTracks().filter(t => t.buscar_imatge && t.nom && t.nom.trim() && art(t));
     if (!sel.length) {
         mostrarStatus(F.temes.artistaCfg ? '❌ Marca «🔎 Buscar imatge» en algun tema i omple l\'artista de dalt' : '❌ Marca «🔎 Buscar imatge» en algun tema (amb nom i artista)', 'error');
         return;
@@ -782,6 +863,8 @@ function normalitzaTrack(t, k) {
         o.visual_general = false;
     }
     if (t.ts_invalid && t.ts_text) { o.ts_invalid = true; o.ts_text = String(t.ts_text); }
+    const ex = F && F.temes.campsExtra || {};
+    Object.keys(ex).forEach(k => { o[k] = (t[k] === undefined) ? ex[k] : t[k]; });
     return o;
 }
 
@@ -813,43 +896,65 @@ G.descartarAutodesat = function () {
 // ------------------------------------------------------------------ cerca de cançons d'un artista (Evolució)
 G.cercarCancons = async function () {
     const C = F.cerca;
-    const cid = C.artistaCfg || 'artista';
-    const artista = String(estat.cfg[cid] || '').trim();
-    if (!artista) { mostrarStatus('❌ Omple el nom de l\'artista', 'error'); return; }
-    mostrarStatus('⏳ Buscant cançons...', 'info');
-    const res = await dispararWorkflow(C.workflow, C.entrades ? C.entrades(Object.assign({}, estat.cfg)) : { artista });
+    const cid = C.artistaCfg;
+    if (cid && !String(estat.cfg[cid] || '').trim()) { mostrarStatus('❌ Omple el nom de l\'artista', 'error'); return; }
+    mostrarStatus('⏳ ' + (C.missatge || 'Buscant cançons...'), 'info');
+    const res = await dispararWorkflow(C.workflow, C.entrades ? C.entrades(Object.assign({}, estat.cfg)) : {});
     if (res.status === 204) {
-        mostrarStatus('✅ Cerca iniciada!<br>⏳ Espera 1-2 min i toca «🔄 Carregar llista».', 'ok');
+        try { localStorage.setItem(clau('cerca_llista'), JSON.stringify({ ts: Date.now() })); } catch (e) {}
+        mostrarStatus(`✅ Cerca iniciada!<br>⏳ ${esc(C.espera || 'Espera 1-2 min')} i toca «🔄 Carregar llista».`, 'ok');
     } else {
         mostrarStatus(`❌ Error ${res.status}: ${esc(res.detall)}`, 'error');
     }
 };
 
+const CAMPS_CERCA = ['nom', 'any', 'yt_url', 'nom_manual', 'timestamp_manual'];
+
 G.carregarCancons = async function () {
     const C = F.cerca;
-    const cid = C.artistaCfg || 'artista';
+    const cid = C.artistaCfg;
     mostrarStatus('⏳ Carregant llista...', 'info');
     try {
         const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${C.json}?t=${Date.now()}`,
             { headers: { 'Authorization': `token ${TOKEN}`, 'Accept': 'application/vnd.github.v3.raw' } });
         if (r.status !== 200) { mostrarStatus('❌ Encara no hi ha llista. Espera que acabi la cerca.', 'error'); return; }
         const data = await r.json();
-        const actual = String(estat.cfg[cid] || '').trim();
+        const actual = cid ? String(estat.cfg[cid] || '').trim() : '';
         if (actual && data.artista && normNom(data.artista) !== normNom(actual)) {
             mostrarStatus(`⏳ La llista que hi ha és de «${esc(data.artista)}», no de «${esc(actual)}». Potser la cerca encara no ha acabat: torna-ho a provar d'aquí a un moment.`, 'info');
             return;
         }
+        const avis = C.valida ? C.valida(data, Object.assign({}, estat.cfg)) : null;
+        if (avis) { mostrarStatus('⏳ ' + esc(avis), 'info'); return; }
+        let cercaTs = 0;
+        try { cercaTs = (JSON.parse(localStorage.getItem(clau('cerca_llista'))) || {}).ts || 0; } catch (e) {}
+        const generat = (data.generat && String(data.generat).includes('T')) ? Date.parse(data.generat) : NaN;     // només si porta hora (data sola no serveix per comparar)
+        if (cercaTs && isFinite(generat) && generat < cercaTs - 120000) {
+            mostrarStatus('⏳ Aquesta llista és anterior a la cerca que has llançat: encara no ha acabat. Espera una mica i torna a tocar «Carregar llista».', 'info');
+            return;
+        }
         const llista = (Array.isArray(data.tracks) ? data.tracks : []).filter(x => x && typeof x.nom === 'string' && x.nom.trim());
         if (!llista.length) { mostrarStatus('❌ La cerca no ha trobat cap cançó.', 'error'); return; }
-        estat.cfg[cid] = data.artista || actual;
-        estat.tracks = llista.map((x, k) => Object.assign(trackBuit(k + 1), {
-            nom: x.nom, any: isFinite(Number(x.any)) && x.any !== '' && x.any !== null ? Number(x.any) : '',
-            yt_url: x.yt_url || null, nom_manual: x.nom_manual || null
-        }));
+        if (cid) estat.cfg[cid] = data.artista || actual;
+        const extres = Object.keys(F.temes.campsExtra || {}).filter(k => k !== '_auto' && k !== 'prev');
+        estat.tracks = llista.map((x, k) => {
+            const t = trackBuit(k + 1);
+            CAMPS_CERCA.forEach(c => { if (x[c] !== undefined && x[c] !== null && x[c] !== '') t[c] = x[c]; });
+            if (F.temes.camps.artista && typeof x.artista === 'string') t.artista = x.artista;
+            t.any = isFinite(Number(t.any)) && t.any !== '' ? Number(t.any) : '';
+            extres.forEach(c => { if (x[c] !== undefined) t[c] = x[c]; });
+            if ('_auto' in (F.temes.campsExtra || {})) {       // què portava el tema en carregar-lo: si després el canvies, es descarta
+                t._auto = { nom: t.nom, artista: t.artista, cover_url: t.cover_url || null, yt_url: t.yt_url || null,
+                    ts: t.timestamp_manual === undefined ? null : t.timestamp_manual };
+            }
+            return t;
+        });
+        if (C.alCarregar) Object.assign(estat.cfg, C.alCarregar(data, Object.assign({}, estat.cfg)) || {});
         propostes = {}; desarPropostes();
         render();
         if (F.temes.ordenarPerAny) ordenarPerAny();
-        mostrarStatus(`✅ ${estat.tracks.length} cançons carregades. Ajusta-les i genera!`, 'ok');
+        if (C.despres) C.despres(data);
+        mostrarStatus(`✅ ${estat.tracks.length} cançons carregades${C.resum ? ' ' + esc(C.resum(data)) : ''}. ${esc(C.seguent || 'Ajusta-les i genera!')}`, 'ok');
     } catch (e) {
         mostrarStatus('❌ Error carregant: ' + esc(e.message), 'error');
     }
@@ -874,7 +979,7 @@ let darreraFrase = -1;
 G.generarDescripcio = function () {
     try {
         const D = F.descripcio || {};
-        const temes = estat.tracks.filter(t => t.nom && t.nom.trim()).sort((a, b) => a.pos - b.pos);
+        const temes = videoTracks().filter(t => t.nom && t.nom.trim()).sort((a, b) => a.pos - b.pos);
         if (!temes.length) { mostrarStatus('❌ Omple primer els temes (nom i artista).', 'error'); return; }
         const t1 = temes[0];
         const setmana = (estat.cfg.setmana_text || '').trim();
@@ -907,7 +1012,7 @@ let sondeigDesc = 0;
 
 G.generarDescripcioIA = async function () {
     const D = F.descripcio;
-    const temes = estat.tracks.filter(t => t.nom && t.nom.trim()).sort((a, b) => a.pos - b.pos)
+    const temes = videoTracks().filter(t => t.nom && t.nom.trim()).sort((a, b) => a.pos - b.pos)
         .map(t => ({ pos: t.pos, nom: D.nomTema ? D.nomTema(t) : t.nom.trim(), artista: art(t) }));
     if (!temes.length) { mostrarStatus('❌ Omple primer els temes (nom i artista).', 'error'); return; }
     mostrarStatus('⏳ Demanant la descripció a Gemini...', 'info');
