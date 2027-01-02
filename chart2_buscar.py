@@ -1,4 +1,4 @@
-import os, json, re
+import os, json, re, datetime
 import requests
 
 GENERE = os.environ.get('GENERE', 'electronica')
@@ -201,6 +201,7 @@ for t in tracks:
     print(f"  #{t['pos']}: {t['nom']} - {t['artista']}")
 
 data = {
+    'generat': datetime.datetime.now(datetime.timezone.utc).isoformat(),     # moment de la cerca: la pagina el fa servir per no carregar una llista antiga
     'genere': GENERE,
     'setmana_text': setmana_text,
     'tracks': tracks
