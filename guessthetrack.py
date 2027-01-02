@@ -1,10 +1,12 @@
 import os, json, re, subprocess, base64, shutil, random
 try:
-    from portada import genera_portada, separa_titol_event
+    from portada import genera_portada, genera_portades, separa_titol_event
 except Exception as _e:      # si falta portada.py al repo, el video es fa igualment sense portada
     print(f"AVIS: no es pot carregar portada.py ({_e}); no es generara la portada")
     def genera_portada(*a, **k):
         return None
+    def genera_portades(*a, **k):
+        return []
     def separa_titol_event(t):
         return (t, "")
 PORTADA_SRCS = {}            # pos -> (video, t_ini, t_fi): d'on es treu el fotograma de la portada
@@ -701,14 +703,15 @@ else:
     durada_total = float(json.loads(r.stdout)['format']['duration'])
     print(f"Video final generat! Durada: {durada_total:.1f}s amb {n_clips} rondes")
 
-# ---------------- portada de TikTok (extra; si falla, el video ja esta fet) ----------------
+# ---------------- portades de TikTok (extra; si falla, el video ja esta fet) ----------------
 try:
-    _src = PORTADA_SRCS.get(1) or (PORTADA_SRCS[min(PORTADA_SRCS)] if PORTADA_SRCS else None)
-    if _src and os.path.exists(output_final):
-        print("\nGenerant la portada...")
-        _k, _t, _s = "", (f"GUESS THE {TITOL_X.upper()} DROP" if TITOL_X else "GUESS THE DROP"), ""
-        genera_portada(video=_src[0], t_ini=_src[1], t_fi=_src[2], kicker=_k, titol=_t, subtitol=_s,
-                       sortida=f"{OUTPUT}/guessthetrack_portada.png")
+    if PORTADA_SRCS and os.path.exists(output_final):
+        print("\nGenerant les portades...")
+        _fonts = [PORTADA_SRCS[k] for k in sorted(PORTADA_SRCS, reverse=True)]     # primer la mes facil
+        _t = f"GUESS THE {TITOL_X.upper()} DROP" if TITOL_X else "GUESS THE DROP"
+        _fets = genera_portades(_fonts, titol=_t, subtitol=f"CAN YOU GET {len(PORTADA_SRCS)}/{len(PORTADA_SRCS)}?", kicker="",
+                                sortida=f"{OUTPUT}/guessthetrack_portada.png", etiqueta="GUESS", marca="", n=4)
+        print(f"   {len(_fets)} portades generades")
     else:
         print("\nPortada: no hi ha cap video d'on treure el fotograma")
 except Exception as _e:
