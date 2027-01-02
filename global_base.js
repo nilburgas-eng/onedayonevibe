@@ -420,12 +420,12 @@ G.generarVideo = async function () {
             '. Escriu-lo com mm:ss, per exemple 1:25, o buida el camp.', 'error');
         return;
     }
-    // temes que quedaran amb la imatge quieta (portada): sense imatge triada ni link general
+    // temes marcats «Buscar imatge» que encara no en tenen cap de triada (els que no es marquen conserven el seu videoclip original)
     if (F.imatges) {
-        const quiets = valids.filter(t => !(t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined) && !t.visual_general);
+        const quiets = valids.filter(t => t.buscar_imatge && !(t.visual_url && t.visual_inici !== null && t.visual_inici !== undefined) && !t.visual_general);
         if (quiets.length) {
             const llista = quiets.map(t => '#' + t.pos + ' ' + (t.nom || '')).join('\n');
-            if (!confirm('Aquests temes no tenen imatge triada i el vídeo quedarà QUIET (només la portada):\n\n' + llista +
+            if (!confirm('Has marcat «Buscar imatge» en aquests temes però encara no n\'has triat cap, i quedaran amb la portada QUIETA:\n\n' + llista +
                 '\n\nVols generar-lo igualment?\n(Cancel·la per triar-hi una imatge o marcar el link general.)')) {
                 mostrarStatus('⏸️ Generació cancel·lada: ' + quiets.length + ' tema(es) sense imatge en moviment (' +
                     quiets.map(t => '#' + t.pos).join(', ') + ').', 'info');
