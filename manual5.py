@@ -1,10 +1,12 @@
 import os, json, re, subprocess, base64, shutil, random
 try:
-    from portada import genera_portada, separa_titol_event
+    from portada import genera_portada, genera_portades, separa_titol_event
 except Exception as _e:      # si falta portada.py al repo, el video es fa igualment sense portada
     print(f"AVIS: no es pot carregar portada.py ({_e}); no es generara la portada")
     def genera_portada(*a, **k):
         return None
+    def genera_portades(*a, **k):
+        return []
     def separa_titol_event(t):
         return (t, "")
 PORTADA_SRCS = {}            # pos -> (video, t_ini, t_fi): d'on es treu el fotograma de la portada
@@ -524,7 +526,19 @@ for track in tracks:
         inici = trobar_moment_impactant(audio_path, duracio_total, ESTIL) if os.path.exists(audio_path) else 30.0
 
     usar_fons_visual = False
-    if visual_general and FONS_URL and pos in offsets_fons:
+    # imatge triada a la cerca d'imatges (un moment d'un set, del mateix DJ o d'un festival): te prioritat sobre el video generic
+    _v_url, _v_ini = track.get('visual_url'), track.get('visual_inici')
+    if _v_url and _v_ini not in (None, ''):
+        try:
+            offsets_fons[pos] = max(0.0, float(_v_ini))
+            print(f"   Imatge triada ({track.get('visual_tipus') or 'cerca'}): {_v_url} a {int(offsets_fons[pos]//60):02d}:{offsets_fons[pos]%60:04.1f}")
+            if baixar_tros_fons(_v_url, max(0, offsets_fons[pos] - PADDING_FONS), durada + 2 * PADDING_FONS, fons_path):
+                usar_fons_visual = True
+            else:
+                print("   AVIS: no s'ha pogut baixar la imatge triada; es prova el video generic o el videoclip propi")
+        except Exception as _e:
+            print(f"   AVIS: imatge triada no valida ({_e}); es prova el video generic o el videoclip propi")
+    if not usar_fons_visual and visual_general and FONS_URL and pos in offsets_fons:
         offset_fons = offsets_fons[pos]
         inici_baixada = max(0, offset_fons - PADDING_FONS)
         durada_baixada = durada + 2 * PADDING_FONS
@@ -535,6 +549,7 @@ for track in tracks:
         else:
             print(f"   AVIS: no s'ha pogut baixar el tram generic, s'usa la imatge propia")
 
+    print(f"   VISUAL #{pos}: " + ("imatge en moviment (triada o video generic)" if usar_fons_visual else "videoclip original del tema"))
     PORTADA_SRCS[pos] = ((fons_path, PADDING_FONS + 0.1 * durada, PADDING_FONS + 0.9 * durada) if usar_fons_visual
                          else (video_path, inici + 0.1 * durada, inici + 0.9 * durada))
 
@@ -753,19 +768,14 @@ cmd = f'ffmpeg {inputs_str}{extra_inputs} -filter_complex "{filter_complex}" -ma
 os.system(cmd)
 print("Video final generat!")
 
-# ---------------- portada de TikTok (extra; si falla, el video ja esta fet) ----------------
+# ---------------- portades de TikTok (extra; si falla, el video ja esta fet) ----------------
 try:
-    _src = PORTADA_SRCS.get(1) or (PORTADA_SRCS[min(PORTADA_SRCS)] if PORTADA_SRCS else None)
-    if _src and os.path.exists(output_final):
-        print("\nGenerant la portada...")
-        # titol = 'Top 5 moments'; subtitol = 'Sub Zero Project @ Defqon.1 2025' -> artista gran, esdeveniment petit
-        if SUBTITOL_ENV:
-            _gran, _esdev = separa_titol_event(SUBTITOL_ENV)
-            _k, _t, _s = TITOL_ENV, _gran, _esdev
-        else:
-            _k, _t, _s = "", TITOL_ENV, ""
-        genera_portada(video=_src[0], t_ini=_src[1], t_fi=_src[2], kicker=_k, titol=_t, subtitol=_s,
-                       sortida=f"{OUTPUT}/manual5_portada.png")
+    if PORTADA_SRCS and os.path.exists(output_final):
+        print("\nGenerant les portades...")
+        _fonts = [PORTADA_SRCS[k] for k in sorted(PORTADA_SRCS)]          # primer el #1
+        _fets = genera_portades(_fonts, titol=TITOL_ENV.upper(), subtitol=SUBTITOL_ENV, kicker="",
+                                sortida=f"{OUTPUT}/manual5_portada.png", etiqueta="TOP 5", marca="", n=4)
+        print(f"   {len(_fets)} portades generades")
     else:
         print("\nPortada: no hi ha cap video d'on treure el fotograma")
 except Exception as _e:
