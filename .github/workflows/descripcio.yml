@@ -1,0 +1,74 @@
+name: Descripcio i hashtags (Gemini)
+
+on:
+  workflow_dispatch:
+    inputs:
+      format_id:
+        description: 'Id del format (p. ex. top5releases)'
+        required: true
+      format_nom:
+        description: 'Nom del format'
+        required: false
+        default: 'Top 5'
+      format_desc:
+        description: 'Que es el video (opcional)'
+        required: false
+        default: ''
+      genere:
+        description: 'Genere: hard o electronic'
+        required: false
+        default: 'hard'
+      setmana:
+        description: 'Text de la setmana (opcional)'
+        required: false
+        default: ''
+      temes:
+        description: 'Temes JSON'
+        required: true
+
+concurrency:
+  group: descripcio-${{ github.event.inputs.format_id }}
+  cancel-in-progress: false
+
+jobs:
+  descripcio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout codi
+        uses: actions/checkout@v4
+
+      - name: Instal·lar dependencies
+        run: pip install requests
+
+      - name: Generar descripcio
+        env:
+          FORMAT_ID: ${{ github.event.inputs.format_id }}
+          FORMAT_NOM: ${{ github.event.inputs.format_nom }}
+          FORMAT_DESC: ${{ github.event.inputs.format_desc }}
+          GENERE: ${{ github.event.inputs.genere }}
+          SETMANA: ${{ github.event.inputs.setmana }}
+          TEMES: ${{ github.event.inputs.temes }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 -u odov_descripcio.py
+
+      - name: Guardar la descripcio al repo
+        if: success()
+        env:
+          FORMAT_ID: ${{ github.event.inputs.format_id }}
+        run: |
+          F="descripcio_$(echo "$FORMAT_ID" | tr -cd 'a-z0-9_').json"
+          [ -f "$F" ] || { echo "Sense descripcio per guardar"; exit 0; }
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add "$F"
+          git commit -m "Descripcio $FORMAT_ID" || echo "Sense canvis"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && break
+            echo "Torno a provar ($i)"
+            sleep 5
+          done
