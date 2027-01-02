@@ -2,6 +2,13 @@ import os, json, re, glob, shutil, subprocess, time, base64
 import librosa, numpy as np
 from scipy.signal import find_peaks, butter, filtfilt
 import requests
+try:
+    from portada import genera_portades
+except Exception as _e:      # si falta portada.py al repo, el video es fa igualment sense portada
+    print(f"AVIS: no es pot carregar portada.py ({_e}); no es generara la portada")
+    def genera_portades(*a, **k):
+        return []
+PORTADA_SRCS = {}            # pos -> (video, t_ini, t_fi): d'on es treu el fotograma de la portada
 
 OUTPUT = os.path.expanduser("~/output")
 FONTS  = os.path.expanduser("~/fonts")
@@ -234,6 +241,8 @@ for track in tracks:
     else:
         inici = trobar_moment_impactant(audio_path, duracio_total, ESTIL) if os.path.exists(audio_path) else 30.0
 
+    PORTADA_SRCS[pos] = (video_path, inici + 0.1 * durada, inici + 0.9 * durada)
+
     output_path = f"{OUTPUT}/clip_{pos:02d}.mp4"
     titol1 = f"{ARTISTA.upper()} THEN vs NOW"
     nom = nom_manual if nom_manual else nom
@@ -345,3 +354,16 @@ output_final = f"{OUTPUT}/thenvsnow_final.mp4"
 cmd = f'ffmpeg {inputs_str} -filter_complex "{filter_complex}" -map "[vfinal]" -map "[afinal]" {VIDEO_OPTS} -c:a aac -b:a 192k "{output_final}" -y -loglevel error'
 os.system(cmd)
 print("Video final generat!")
+
+# ---------------- portades de TikTok (extra; si falla, el video ja esta fet) ----------------
+try:
+    if PORTADA_SRCS and os.path.exists(output_final):
+        print("\nGenerant les portades...")
+        _fonts = [PORTADA_SRCS[k] for k in sorted(PORTADA_SRCS)]          # primer el #1
+        _fets = genera_portades(_fonts, titol=ARTISTA.upper(), subtitol=(f"BEFORE & AFTER {os.environ.get('ANY_TALL', '').strip()}" if os.environ.get('ANY_TALL', '').strip() else "THEN VS NOW"), kicker="",
+                                sortida=f"{OUTPUT}/thenvsnow_portada.png", etiqueta="THEN VS NOW", marca="", n=4)
+        print(f"   {len(_fets)} portades generades")
+    else:
+        print("\nPortada: no hi ha cap video d'on treure el fotograma")
+except Exception as _e:
+    print(f"AVIS: portada no generada ({type(_e).__name__}: {_e})")
