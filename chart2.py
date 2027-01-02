@@ -4,6 +4,14 @@ from scipy.signal import find_peaks, butter, filtfilt
 import requests
 
 import odov_comu as OC
+try:
+    from portada import genera_portades, setmana_dates
+except Exception as _e:      # si falta portada.py al repo, el video es fa igualment sense portada
+    print(f"AVIS: no es pot carregar portada.py ({_e}); no es generara la portada")
+    def genera_portades(*a, **k):
+        return []
+    setmana_dates = None
+PORTADA_SRCS = {}            # pos -> (video, t_ini, t_fi): d'on es treu el fotograma de la portada
 OUTPUT = os.path.expanduser("~/output")
 FONTS  = os.path.expanduser("~/fonts")
 os.makedirs(OUTPUT, exist_ok=True)
@@ -721,6 +729,7 @@ for track in tracks:
 
     if ret != 0 or not os.path.exists(video_path) or os.path.getsize(video_path) < 10000:
         print(f"   No s'ha trobat videoclip - usant portada")
+        print(f"   VISUAL #{pos}: ATENCIO, cap video: el clip sortira amb la portada quieta")
         output_path = f"{OUTPUT}/clip_{pos:02d}.mp4"
         if os.path.exists(thumb_path):
             os.system(f'ffmpeg -loop 1 -i "{thumb_path}" -f lavfi -i anullsrc=r=48000:cl=stereo -t {durada} -vf "scale=1080:1920:flags=lanczos:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" {VIDEO_OPTS_CLIP} -r 30 -c:a aac -b:a 320k -ar 48000 -shortest "{output_path}" -y -loglevel error')
@@ -771,6 +780,12 @@ for track in tracks:
             print("   Fons alternatiu aplicat (imatge del fons + so del tema)")
         else:
             print(f"   AVIS: no s'ha pogut combinar el fons alternatiu; es fa servir el vídeo del tema ({res_mix.stderr[-300:]})")
+
+    if fons_path and not fons_sense_so_del_tema:
+        print(f"   VISUAL #{pos}: imatge en moviment (fons alternatiu{' de YouTube' if fons_alt_yt and not fons_alt else ''})")
+    else:
+        print(f"   VISUAL #{pos}: videoclip original del tema")
+    PORTADA_SRCS[pos] = (video_path, inici + 0.1 * durada, inici + 0.9 * durada)     # per triar el fotograma de la portada de TikTok
 
     output_path = f"{OUTPUT}/clip_{pos:02d}.mp4"
     setmana_disp = setmana_text if setmana_text else "TOP 10 OF THE WEEK"
@@ -1021,3 +1036,26 @@ else:
             print(f"AVIS: no s'ha pogut guardar l'historial ({e})")
     else:
         print("Historial: no es guarda (desactivat)")
+
+    # ---------------- portades de TikTok (extra; si falla, el video ja esta fet) ----------------
+    try:
+        if PORTADA_SRCS:
+            print("\nGenerant les portades...")
+            _sub = "AUTO_SETMANA"
+            _m = re.search(r'(?i)week\s+of\s+([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})', setmana_text or '')
+            if _m and setmana_dates:
+                try:
+                    import datetime as _dt
+                    _d = _dt.datetime.strptime(f"{_m.group(1)} {_m.group(2)} {_m.group(3)}", "%B %d %Y").date()
+                    _sub = setmana_dates(_d)
+                except Exception as _e:
+                    print(f"   AVIS: no s'ha pogut llegir la data de la setmana ({_e}); s'usa la setmana en curs")
+            _fonts = [PORTADA_SRCS[k] for k in sorted(PORTADA_SRCS)]          # primer el #1
+            _titol = f"{'HARDSTYLE' if GENERE == 'hardstyle' else 'EDM'} TOP {len(tracks)}"
+            _fets = genera_portades(_fonts, titol=_titol, subtitol=_sub, kicker="",
+                                    sortida=f"{OUTPUT}/chart_portada.png", etiqueta="CHART", marca="", n=4)
+            print(f"   {len(_fets)} portades generades")
+        else:
+            print("\nPortada: no hi ha cap video d'on treure el fotograma")
+    except Exception as _e:
+        print(f"AVIS: portada no generada ({type(_e).__name__}: {_e})")
