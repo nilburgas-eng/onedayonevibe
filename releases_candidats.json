@@ -1,88 +1,41 @@
 {
- "data": "2027-01-01",
- "generat": "2027-01-01T19:46:44+00:00",
+ "data": "2027-01-02",
+ "generat": "2027-01-02T13:51:52+00:00",
  "font": "hdrr.info",
  "candidats": [
   {
-   "titol": "Dreams Ascend",
+   "titol": "Miracles - Original Mix",
    "artistes": [
-    "Ephoric",
-    "Last Word"
+    "AfterChain"
    ],
    "genere": "Hardstyle",
-   "data": "2027-01-01",
-   "punts": 27.5,
-   "motius": [
-    "Ephoric: #46 al Top 100 de HDRR (+27.5)"
-   ],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/dreams-ascend",
-   "spotify_id": "5xQMhDB9gLnp1xv0y7ciY2",
-   "spotify_url": "https://open.spotify.com/track/5xQMhDB9gLnp1xv0y7ciY2",
-   "popularitat_hdrr": 0,
-   "isrc": "GXBNP2644546",
-   "portada": "https://www.hdrr.info/media/img/covers/480/ephoric-dreams-ascend-cover-art-aba9a58b.webp"
-  },
-  {
-   "titol": "All For The Tribe",
-   "artistes": [
-    "BITCRUSHR"
-   ],
-   "genere": "Hardstyle",
-   "data": "2027-01-01",
+   "data": "2027-01-02",
    "punts": 0.0,
    "motius": [],
    "versio": false,
    "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/all-for-the-tribe",
-   "spotify_id": "4kt8IzFPhBlRKhfxbsHDek",
-   "spotify_url": "https://open.spotify.com/track/4kt8IzFPhBlRKhfxbsHDek",
+   "hdrr_url": "https://www.hdrr.info/tracks/miracles-original-mix",
+   "spotify_id": "1Uax2ewrrnPm1IBfaSSi6l",
+   "spotify_url": "https://open.spotify.com/track/1Uax2ewrrnPm1IBfaSSi6l",
    "popularitat_hdrr": 0,
-   "isrc": "SE62M2678463",
-   "portada": "https://www.hdrr.info/media/img/covers/480/bitcrushr-all-for-the-tribe-cover-art-14e4787b.webp"
-  },
-  {
-   "titol": "BURNING SOUL",
-   "artistes": [
-    "NAYDM"
-   ],
-   "genere": "Rawstyle",
-   "data": "2027-01-01",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": false,
-   "hdrr_url": "https://www.hdrr.info/tracks/burning-soul",
-   "spotify_id": "3FEg3XrrZqtaQcwIhCv4pR",
-   "spotify_url": "https://open.spotify.com/track/3FEg3XrrZqtaQcwIhCv4pR",
-   "popularitat_hdrr": 0,
-   "isrc": "SE62M2667266",
-   "portada": "https://www.hdrr.info/media/img/covers/480/naydm-burning-soul-cover-art-194e3446.webp"
-  },
-  {
-   "titol": "OVERDOSE",
-   "artistes": [
-    "Kloon",
-    "Caratohard",
-    "ZAMO"
-   ],
-   "genere": "Hardstyle",
-   "data": "2027-01-01",
-   "punts": 0.0,
-   "motius": [],
-   "versio": false,
-   "comodi": true,
-   "hdrr_url": "https://www.hdrr.info/tracks/overdose-23",
-   "spotify_id": "0igtctbcBvxm7eRCwsPqch",
-   "spotify_url": "https://open.spotify.com/track/0igtctbcBvxm7eRCwsPqch",
-   "popularitat_hdrr": 0,
-   "isrc": "QZMHN2683467",
-   "portada": "https://www.hdrr.info/media/img/covers/480/kloon-overdose-cover-art-e9504ba8.webp"
+   "isrc": "CA5KR2689213",
+   "portada": "https://www.hdrr.info/media/img/covers/480/afterchain-miracles-original-mix-cover-art-40df4385.webp"
   }
  ],
  "tots": [
   {
+   "titol": "Miracles - Original Mix",
+   "artistes": [
+    "AfterChain"
+   ],
+   "genere": "Hardstyle",
+   "data": "2027-01-02",
+   "punts": 0.0,
+   "versio": false,
+   "spotify_id": "1Uax2ewrrnPm1IBfaSSi6l",
+   "hdrr_url": "https://www.hdrr.info/tracks/miracles-original-mix"
+  },
+  {
    "titol": "Dreams Ascend",
    "artistes": [
     "Ephoric",
@@ -90,7 +43,7 @@
    ],
    "genere": "Hardstyle",
    "data": "2027-01-01",
-   "punts": 27.5,
+   "punts": 27.0,
    "versio": false,
    "spotify_id": "5xQMhDB9gLnp1xv0y7ciY2",
    "hdrr_url": "https://www.hdrr.info/tracks/dreams-ascend"
@@ -244,152 +197,14 @@
    "versio": true,
    "spotify_id": "1ByUzEmDe7JKWxHxGng4A3",
    "hdrr_url": "https://www.hdrr.info/tracks/come-into-my-dream-alphachoice-extended"
-  },
-  {
-   "titol": "Cap'tain",
-   "artistes": [
-    "Loic D",
-    "The Un4given",
-    "Coly"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "data": "2026-12-31",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "2GbGBXjLQ6ZSfjHJj9b1hX",
-   "hdrr_url": "https://www.hdrr.info/tracks/cap-tain"
-  },
-  {
-   "titol": "Astral",
-   "artistes": [
-    "BAQ"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-31",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "0xh9dG5VS19ONybcoXe9H4",
-   "hdrr_url": "https://www.hdrr.info/tracks/astral-6"
-  },
-  {
-   "titol": "Time Will Tell",
-   "artistes": [
-    "Tolite"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-31",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "2HKvTb9nKC0e4GWzEiN2a6",
-   "hdrr_url": "https://www.hdrr.info/tracks/time-will-tell-3"
-  },
-  {
-   "titol": "BASS TAKE CONTROL",
-   "artistes": [
-    "K-bron"
-   ],
-   "genere": "Rawstyle",
-   "data": "2026-12-31",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "1hpVltfWLdeEhY5D46UnB8",
-   "hdrr_url": "https://www.hdrr.info/tracks/bass-take-control"
-  },
-  {
-   "titol": "MIRAGE",
-   "artistes": [
-    "43"
-   ],
-   "genere": "Hardstyle",
-   "data": "2026-12-31",
-   "punts": 0.0,
-   "versio": false,
-   "spotify_id": "5YrBXhu514hxTPzUcegnOF",
-   "hdrr_url": "https://www.hdrr.info/tracks/mirage-11"
   }
  ],
- "resta": [
-  {
-   "titol": "Digital Domination",
-   "artistes": [
-    "B-Stork"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "DR BASS",
-   "artistes": [
-    "MAXADE EMMI",
-    "Hexus"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Embrace",
-   "artistes": [
-    "Kinetic Firefliez"
-   ],
-   "genere": "Euphoric Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Flags Up",
-   "artistes": [
-    "Ravon"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Kickdrum Paradise",
-   "artistes": [
-    "B-Stork"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "OVERDOSE",
-   "artistes": [
-    "Kloon",
-    "Caratohard",
-    "ZAMO"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "THE RULE BREAKER",
-   "artistes": [
-    "Qriminal"
-   ],
-   "genere": "Rawstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "We'll Come Alive",
-   "artistes": [
-    "B-Stork"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  },
-  {
-   "titol": "Zaag Overdrive",
-   "artistes": [
-    "B-Stork"
-   ],
-   "genere": "Hardstyle",
-   "punts": 0.0
-  }
- ],
+ "resta": [],
  "estadistiques": {
   "llegits": 40,
-  "del_dia": 14,
-  "despres_filtre": 12,
-  "artistes_top100": 140,
+  "del_dia": 1,
+  "despres_filtre": 1,
+  "artistes_top100": 141,
   "temes_chart_propi": 22
  },
  "avisos": []
