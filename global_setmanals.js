@@ -44,12 +44,9 @@ G.registrar({
             "5 new tracks, 1 winner: {n1} by {a1} 🏆 Drop your own number one in the comments!",
             "The best new {genere} releases of the week{setmana}. Would you put {n1} at number one? 👇"
         ],
-        hashtags: {
-            hard: ['#harddance', '#newreleases'],
-            electronic: ['#edm', '#newmusic'],
-            defecte: ['#harddance', '#newreleases']
-        },
-        extres: ['#hardstyle', '#rave', '#music', '#edm']
+        focus: 'Mention the top track (number one) and its artist(s) naturally.',
+        hashtags: { hard: ['#harddance'], electronic: ['#edm'], defecte: ['#harddance'] },
+        extres: ['#newreleases', '#hardstyle', '#rave', '#music']
     },
-    sortida: { tag: 'top5releases_generat', video: 'top5releases_final.mp4', portada: 'top5releases_portada.png' }
+    sortida: { tag: 'top5releases_generat', video: 'top5releases_final.mp4', portada: 'top5releases_portada.png', portades: 'top5releases_portada' }
 });
