@@ -1,8 +1,10 @@
 import os, json, re, subprocess, base64, shutil, random
 try:
-    from portada import genera_portada, separa_titol_event
+    from portada import genera_portada, genera_portades, separa_titol_event
 except Exception as _e:      # si falta portada.py al repo, el video es fa igualment sense portada
     print(f"AVIS: no es pot carregar portada.py ({_e}); no es generara la portada")
+    def genera_portades(*a, **k):
+        return []
     def genera_portada(*a, **k):
         return None
     def separa_titol_event(t):
@@ -746,9 +748,14 @@ try:
     _src = PORTADA_SRCS.get(1) or (PORTADA_SRCS[min(PORTADA_SRCS)] if PORTADA_SRCS else None)
     if _src and os.path.exists(output_final):
         print("\nGenerant la portada...")
-        _k, _t, _s = subtitol_setmana, f"{titol_l1} {titol_l2}", ""
-        genera_portada(video=_src[0], t_ini=_src[1], t_fi=_src[2], kicker=_k, titol=_t, subtitol=_s,
-                       sortida=f"{OUTPUT}/top5releases_portada.png")
+        # estil HARD [RELEASES] + titol + dates de la setmana (si no n'has escrit cap a "Text de la setmana", es posen soles)
+        # es fan 4 portades (fotogrames diferents): la 1a es la que Gemini recomana; les altres es poden triar des del web
+        _marca = ""          # RELEASES no porta prefix: nomes logo + etiqueta de color
+        _dates = SETMANA_TEXT if SETMANA_TEXT else "AUTO_SETMANA"
+        _fonts = [PORTADA_SRCS[k] for k in sorted(PORTADA_SRCS)]
+        _fets = genera_portades(_fonts, titol="BEST RELEASES OF THE WEEK", subtitol=_dates, kicker="",
+                                sortida=f"{OUTPUT}/top5releases_portada.png", etiqueta="RELEASES", marca=_marca, n=4)
+        print(f"   {len(_fets)} portades generades")
     else:
         print("\nPortada: no hi ha cap video d'on treure el fotograma")
 except Exception as _e:
