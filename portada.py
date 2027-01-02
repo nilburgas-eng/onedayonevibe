@@ -141,10 +141,11 @@ def puntua_fotograma(im):
     lap = (np.abs(g[1:-1, 1:-1] * 4 - g[:-2, 1:-1] - g[2:, 1:-1] - g[1:-1, :-2] - g[1:-1, 2:])).mean()
     hsv = np.asarray(im.convert('HSV'), dtype=np.float32)
     sat, llum = hsv[..., 1].mean() / 255, g.mean() / 255
-    if llum < 0.12 or llum > 0.80:
-        return 0.0
     equilibri = 1 - abs(llum - 0.42) * 1.2
-    return float(lap ** 0.5 * (0.4 + sat) * max(0.2, equilibri))
+    punts = float(lap ** 0.5 * (0.4 + sat) * max(0.2, equilibri)) + 0.01
+    if llum < 0.12 or llum > 0.80:      # fotograma fosc o cremat: queda darrer a la llista, pero no s'exclou (un festival de nit pot ser fosc del tot)
+        punts *= 0.05
+    return punts
 
 
 def _candidats_font(video, t_ini, t_fi, n=12):
@@ -170,7 +171,7 @@ def tria_candidats(fonts, n=4):
     for k, (video, ti, tf) in enumerate(fonts):
         if not os.path.exists(video):
             continue
-        punts = [p for p in _candidats_font(video, float(ti or 0), float(tf if tf is not None else (ti or 0) + 5)) if p[0] > 0]
+        punts = _candidats_font(video, float(ti or 0), float(tf if tf is not None else (ti or 0) + 5))
         quota = n if len(fonts) == 1 else (2 if k == 0 else 1)
         sep = 2.0 if len(fonts) == 1 else 3.0
         agafats = []
