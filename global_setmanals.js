@@ -34,5 +34,22 @@ G.registrar({
         actiu: cfg => cfg.genere === 'hard',
         avisInactiu: 'Les recomanacions només funcionen amb el gènere Hard (la font és HDRR, de hardstyle).'
     },
+    descripcio: {
+        workflow: 'descripcio.yml',
+        json: 'descripcio_top5releases.json',
+        descripcio_video: 'A weekly vertical video ranking the 5 most important new releases of the week, from number five to number one.',
+        frases: [
+            "This week's {genere} top 5 is out 🔥 number one is {n1} by {a1}. Which one is your favourite? 👇",
+            "Top 5 new {genere} releases{setmana}. {n1} by {a1} takes the top spot. Agree? 👇",
+            "5 new tracks, 1 winner: {n1} by {a1} 🏆 Drop your own number one in the comments!",
+            "The best new {genere} releases of the week{setmana}. Would you put {n1} at number one? 👇"
+        ],
+        hashtags: {
+            hard: ['#harddance', '#newreleases'],
+            electronic: ['#edm', '#newmusic'],
+            defecte: ['#harddance', '#newreleases']
+        },
+        extres: ['#hardstyle', '#rave', '#music', '#edm']
+    },
     sortida: { tag: 'top5releases_generat', video: 'top5releases_final.mp4', portada: 'top5releases_portada.png' }
 });
